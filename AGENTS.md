@@ -244,3 +244,14 @@ After every engineering change:
 2. Verify that **no destructive git commands** were run.
 3. Review whether the corresponding scoped `AGENTS.md` or durable architecture document requires an update to stay synchronized with code reality.
 For detailed domain rules, UI specifications, and feature guides, consult [`docs/index.md`](docs/index.md).
+
+---
+
+## 8. Preferred Feature Workflow (design first, two workers)
+
+This is the team's default way to ship any feature that touches the UI and the API. Follow it unless the user says otherwise.
+
+1. **Design first (Stitch).** Design the UI/UX screens in the Sloty Stitch project (mobile first, desktop when it matters), following [`DESIGN.md`](DESIGN.md). Write no code until the user approves the screens.
+2. **Contract.** After the design is approved, write the API contract and a short model review (lean fields, no duplication), and ask every open question in one batch. Wait for approval.
+3. **Two workers in parallel.** Start one **Backend worker** (works only in `../sloty-backend`, backend tests) and one **Frontend worker** (works only in this repo, Vitest + lint + build). Both build against the approved contract; neither edits the other repo. The Frontend worker codes against the contract (mocked API) until the Backend lands.
+4. **Lead integrates.** The main session reviews both diffs, runs both test suites, checks the real flow in the browser (390px and desktop), updates the md files, and reports.
