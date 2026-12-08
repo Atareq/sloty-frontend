@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowRight, Check, Save } from 'lucide-react'
+import { ArrowRight, Check, RotateCcw, Save } from 'lucide-react'
 import {
   getApiErrorMessage,
   getApiFieldErrors,
@@ -215,7 +215,9 @@ export function SettingsCourtDetailsPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [justSaved, setJustSaved] = useState(false)
   /** True once the header's Home/Burger row has scrolled away. */
-  const [isPastHeaderControls, setIsPastHeaderControls] = useState(false)
+  /** Viewport top of the back-icon row; the save pills line up with it. */
+  const [backRowTop, setBackRowTop] = useState<number | null>(null)
+  const backLinkRef = useRef<HTMLAnchorElement>(null)
   const hoursRef = useRef<CourtWorkingHoursSectionHandle>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const canEdit = canManageCancellationRefundPolicy(role)
@@ -316,12 +318,16 @@ export function SettingsCourtDetailsPage() {
 
   useEffect(() => {
     function updatePosition(): void {
-      setIsPastHeaderControls(window.scrollY > 64)
+      setBackRowTop(backLinkRef.current?.getBoundingClientRect().top ?? null)
     }
 
     updatePosition()
     window.addEventListener('scroll', updatePosition, { passive: true })
-    return () => window.removeEventListener('scroll', updatePosition)
+    window.addEventListener('resize', updatePosition)
+    return () => {
+      window.removeEventListener('scroll', updatePosition)
+      window.removeEventListener('resize', updatePosition)
+    }
   }, [])
 
   useEffect(() => {
@@ -562,6 +568,27 @@ export function SettingsCourtDetailsPage() {
     }
   }
 
+  /**
+   * «تراجع»: puts every section back to what was last loaded or saved.
+   * Nothing is sent; only the local edits are dropped.
+   */
+  function handleDiscard(): void {
+    if (isSaving || baseline === null) {
+      return
+    }
+    setDraft(baseline)
+    setAddress(club?.address ?? '')
+    setSelectedImage(null)
+    if (imageInputRef.current) {
+      imageInputRef.current.value = ''
+    }
+    setPaymentDrafts(buildPaymentMethodDrafts(savedPaymentMethods))
+    hoursRef.current?.discard()
+    setFieldErrors({})
+    setSectionErrors({})
+    setSummary(null)
+  }
+
   const imagePreviewUrl = selectedImage?.previewUrl ?? currentImage?.image.thumbnail_url ?? null
   const showSaved = justSaved && !isDirty
   const showSaveButton = canEdit && (isDirty || isSaving || justSaved)
@@ -581,35 +608,57 @@ export function SettingsCourtDetailsPage() {
   return (
     <div className="space-y-4">
       {showSaveButton ? (
-        <button
-          aria-label={showSaved ? copy.saved : copy.saveLabel}
-          className={`fixed left-4 z-40 inline-flex h-12 items-center gap-2 rounded-full border-2 px-5 text-sm font-black shadow-[0_8px_24px_rgba(6,78,59,0.35)] transition focus:outline-none focus:ring-4 focus:ring-[var(--sloty-primary)]/30 disabled:opacity-90 sm:left-6 ${
-            // Under the header's Home button at the top; the very corner once
-            // the header has scrolled away.
-            isPastHeaderControls
-              ? 'top-[calc(env(safe-area-inset-top,0px)+1rem)]'
-              : 'top-[calc(env(safe-area-inset-top,0px)+4.75rem)]'
-          } ${
-            showSaved
-              ? 'border-white bg-emerald-600 text-white'
-              : 'sloty-green-surface-button border-white text-white hover:bg-[var(--sloty-primary-dark)]'
-          }`}
-          data-testid="court-settings-save"
-          disabled={isSaving || !isDirty}
-          onClick={() => void handleSave()}
-          type="button"
+        <div
+          className="fixed left-4 top-[calc(env(safe-area-inset-top,0px)+1rem)] z-40 flex items-center gap-2 sm:left-6"
+          // Level with the back icon (the row's empty side, never over the
+          // header title), then pinned to the top corner once it scrolls away.
+          style={
+            backRowTop === null
+              ? undefined
+              : {
+                  top: `max(calc(env(safe-area-inset-top, 0px) + 1rem), ${backRowTop - 2}px)`,
+                }
+          }
         >
-          {showSaved ? (
-            <Check aria-hidden="true" className="h-5 w-5 shrink-0" />
-          ) : (
-            <Save aria-hidden="true" className="h-5 w-5 shrink-0" />
-          )}
-          <span>{isSaving ? copy.saving : showSaved ? copy.saved : copy.save}</span>
-        </button>
+          {/* RTL: «تراجع» sits beside «حفظ», which keeps the corner (Rule 1). */}
+          {isDirty || isSaving ? (
+            <button
+              aria-label={copy.discardLabel}
+              className="inline-flex h-12 items-center gap-2 rounded-full border-2 border-white bg-[var(--sloty-hold)] px-4 text-sm font-black text-amber-950 shadow-[0_8px_24px_rgba(180,83,9,0.35)] transition hover:bg-amber-400 focus:outline-none focus:ring-4 focus:ring-[var(--sloty-hold)]/40 disabled:opacity-60"
+              data-testid="court-settings-discard"
+              disabled={isSaving}
+              onClick={handleDiscard}
+              type="button"
+            >
+              <RotateCcw aria-hidden="true" className="h-5 w-5 shrink-0" />
+              <span>{copy.discard}</span>
+            </button>
+          ) : null}
+          <button
+            aria-label={showSaved ? copy.saved : copy.saveLabel}
+            className={`inline-flex h-12 items-center gap-2 rounded-full border-2 px-5 text-sm font-black shadow-[0_8px_24px_rgba(6,78,59,0.35)] transition focus:outline-none focus:ring-4 focus:ring-[var(--sloty-primary)]/30 disabled:opacity-90 ${
+              showSaved
+                ? 'border-white bg-emerald-600 text-white'
+                : 'sloty-green-surface-button border-white text-white hover:bg-[var(--sloty-primary-dark)]'
+            }`}
+            data-testid="court-settings-save"
+            disabled={isSaving || !isDirty}
+            onClick={() => void handleSave()}
+            type="button"
+          >
+            {showSaved ? (
+              <Check aria-hidden="true" className="h-5 w-5 shrink-0" />
+            ) : (
+              <Save aria-hidden="true" className="h-5 w-5 shrink-0" />
+            )}
+            <span>{isSaving ? copy.saving : showSaved ? copy.saved : copy.save}</span>
+          </button>
+        </div>
       ) : null}
 
       <Link
         aria-label={copy.back}
+        ref={backLinkRef}
         className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--sloty-border)] bg-[var(--sloty-surface)] text-[var(--sloty-text-primary)] shadow-xs transition hover:bg-[var(--sloty-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)]/30"
         title={copy.back}
         to="/settings/courts"

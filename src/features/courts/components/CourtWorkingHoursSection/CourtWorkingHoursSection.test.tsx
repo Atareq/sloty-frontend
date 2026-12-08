@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createRef } from 'react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiClientError } from '../../../../core/api/apiClient'
@@ -19,7 +20,10 @@ import {
   toApiTimeString,
   weekdays,
 } from './courtWorkingHours.helpers'
-import { CourtWorkingHoursSection } from './CourtWorkingHoursSection'
+import {
+  CourtWorkingHoursSection,
+  type CourtWorkingHoursSectionHandle,
+} from './CourtWorkingHoursSection'
 
 vi.mock('../../../../core/auth/useAuth', () => ({
   useAuth: vi.fn(),
@@ -793,6 +797,35 @@ describe('CourtWorkingHoursSection', () => {
     expect(saturdayTab).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('button', { name: 'إغلاق اليوم' })).toBeInTheDocument()
     expect(screen.getAllByText('مفتوح').length).toBeGreaterThan(0)
+  })
+
+  it('discard puts the week back to the loaded hours and reports it clean', async () => {
+    const ref = createRef<CourtWorkingHoursSectionHandle>()
+    const onDirtyChange = vi.fn()
+    render(
+      <MemoryRouter>
+        <CourtWorkingHoursSection
+          canEdit
+          clubSlug="nasr-club"
+          courtId="7"
+          embedded
+          isCreateMode={false}
+          onDirtyChange={onDirtyChange}
+          ref={ref}
+          slotDurationMinutes={60}
+        />
+      </MemoryRouter>,
+    )
+
+    const price = await screen.findByLabelText('فترة العمل 1 السعر')
+    fireEvent.change(price, { target: { value: '400' } })
+    await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(true))
+
+    act(() => ref.current?.discard())
+
+    expect(screen.getByLabelText('فترة العمل 1 السعر')).toHaveValue(250)
+    await waitFor(() => expect(onDirtyChange).toHaveBeenLastCalledWith(false))
+    expect(mockedSaveCourtWorkingHours).not.toHaveBeenCalled()
   })
 
   it('renders period cards with their values in the inputs and a quiet delete', async () => {

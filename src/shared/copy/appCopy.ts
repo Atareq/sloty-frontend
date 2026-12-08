@@ -239,6 +239,8 @@ export const courtSettingsCopy = {
   saving: 'بنحفظ...',
   saved: 'اتحفظ',
   saveLabel: 'احفظ كل التعديلات',
+  discard: 'تراجع',
+  discardLabel: 'تراجع عن كل التعديلات',
   fixErrors: 'فيه حاجات محتاجة تتصلح. افتح الأقسام اللي عليها علامة حمرا.',
   partialSaveFailed: 'فيه حاجات متحفظتش. راجع الأقسام اللي عليها علامة حمرا وجرّب تاني.',
   leaveWarning: 'فيه تعديلات متحفظتش.',
@@ -295,7 +297,6 @@ export const playerMenuCopy = {
   courts: 'الملاعب',
   myBookings: 'طلباتي',
   about: 'عن سلوتي',
-  callUs: 'كلّم خدمة العملاء',
   logout: 'تسجيل الخروج',
   logoutMessage: 'هتخرج من حسابك. تقدر تدخل تاني برقمك وكلمة المرور.',
 } as const

@@ -62,6 +62,8 @@ export interface CourtWorkingHoursSectionHandle {
    * false when invalid or the request failed (errors are shown inline).
    */
   save: () => Promise<boolean>
+  /** Puts the week back to the last loaded/saved hours and clears errors. */
+  discard: () => void
 }
 
 export interface CourtWorkingHoursSectionProps {
@@ -300,6 +302,11 @@ export function CourtWorkingHoursSection({
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(
     isCreateMode ? JSON.stringify(weeklyPayload) : null,
   )
+  /** The last loaded/saved week, for «تراجع». `null` until the first load. */
+  const [savedDrafts, setSavedDrafts] = useState<Record<
+    CourtWeekday,
+    WorkingDayDraft
+  > | null>(null)
   const isDirty =
     savedSnapshot !== null && JSON.stringify(weeklyPayload) !== savedSnapshot
   const onDirtyChangeRef = useRef(onDirtyChange)
@@ -335,6 +342,7 @@ export function CourtWorkingHoursSection({
           const nextDrafts = buildDraftsFromRecords(response.working_hours)
 
           setDrafts(nextDrafts)
+          setSavedDrafts(nextDrafts)
           setSavedSnapshot(JSON.stringify(snapshotPayload(nextDrafts)))
         }
       } catch (error) {
@@ -642,6 +650,7 @@ export function CourtWorkingHoursSection({
       const nextDrafts = buildDraftsFromRecords(response.working_hours)
 
       setDrafts(nextDrafts)
+      setSavedDrafts(nextDrafts)
       setSavedSnapshot(JSON.stringify(snapshotPayload(nextDrafts)))
       if (!embedded) {
         setSuccessToast(successMessage)
@@ -682,6 +691,15 @@ export function CourtWorkingHoursSection({
           return false
         }
         return persistDrafts(drafts, '', false)
+      },
+      discard: () => {
+        if (savedDrafts === null) {
+          return
+        }
+        setDrafts(savedDrafts)
+        setRowErrors({})
+        setPeriodErrors({})
+        resetMessages()
       },
     }),
   )

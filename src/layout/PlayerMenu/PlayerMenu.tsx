@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router'
-import { ClipboardList, Home, Info, LogOut, Phone, X } from 'lucide-react'
+import { ClipboardList, Home, Info, LogOut, X } from 'lucide-react'
 import { useAuth } from '../../core/auth/useAuth'
 import { LogoutConfirmationSheet } from '../../features/auth/LogoutConfirmationSheet/LogoutConfirmationSheet'
 import { useAppOverlayRegistration } from '../../shared/components/AppSheet/appSheetOverlay'
-import { slotyCallCenter } from '../../shared/config/contact'
+import { CallCenterIconLink } from '../../shared/components/CallCenterLink/CallCenterIconLink'
 import { playerMenuCopy as copy } from '../../shared/copy/appCopy'
 
 const playerMenuItems = [
@@ -156,14 +156,7 @@ export function PlayerMenu({ isOpen, onClose }: PlayerMenuProps) {
                 <span>{copy.logout}</span>
               </button>
               {/* Call center in the bottom corner: dials, never shows the number. */}
-              <a
-                aria-label={copy.callUs}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--sloty-primary)] text-white shadow-sm transition hover:bg-[var(--sloty-primary-dark)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sloty-primary)]"
-                href={slotyCallCenter.href}
-                title={copy.callUs}
-              >
-                <Phone aria-hidden="true" className="h-5 w-5" />
-              </a>
+              <CallCenterIconLink />
             </section>
           </aside>
         </div>

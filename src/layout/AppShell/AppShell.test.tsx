@@ -8,6 +8,7 @@ import { getFrontendBuildInfo } from '../../core/config/buildInfo'
 import { useBackendBuildInfo } from '../../core/system/useBackendBuildInfo'
 import { PageActions } from '../../shared/components/PageActions/PageActions'
 import { AppSheet } from '../../shared/components/AppSheet/AppSheet'
+import { slotyCallCenter } from '../../shared/config/contact'
 import { HEADER_COLLAPSE_END_PX } from '../../shared/hooks/usePageHeaderScroll'
 import type { OfflineSyncContextValue } from '../../offline/sync/offlineSyncContext'
 import { PageHeaderAction } from '../../shared/components/PageHeader/PageHeaderAction'
@@ -646,6 +647,28 @@ describe('AppShell', () => {
       logout.compareDocumentPosition(buildInfo) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
+  })
+
+  it('puts the call-center button next to logout in the owner burger and desktop sidebar', async () => {
+    const user = userEvent.setup()
+    mockedUseAuth.mockReturnValue(getAuthValue(0, { role: 'OWNER' }))
+
+    renderAppShell('/schedule')
+
+    await user.click(screen.getByRole('button', { name: 'فتح القائمة' }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('link', { name: 'كلّم خدمة العملاء' })).toHaveAttribute(
+      'href',
+      slotyCallCenter.href,
+    )
+    cleanup()
+
+    window.localStorage.setItem('sloty:view-mode', 'desktop')
+    renderAppShell('/schedule')
+    expect(screen.getByRole('link', { name: 'كلّم خدمة العملاء' })).toHaveAttribute(
+      'href',
+      slotyCallCenter.href,
+    )
   })
 
   it('shows FE and API build info in the admin desktop sidebar footer', () => {

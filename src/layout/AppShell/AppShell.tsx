@@ -22,6 +22,7 @@ import {
 } from '../../shared/components/AppSheet/appSheetOverlay'
 import { AppButton } from '../../shared/components/AppButton/AppButton'
 import { AdminBuildInfoFooter } from '../../shared/components/BuildInfo/BuildInfo'
+import { CallCenterIconLink } from '../../shared/components/CallCenterLink/CallCenterIconLink'
 import { NewBookingFAB } from '../../shared/components/NewBookingFAB/NewBookingFAB'
 import { PageHeader } from '../../shared/components/PageHeader/PageHeader'
 import { PageHeaderActionContext } from '../../shared/components/PageHeader/pageHeaderActionContext'
@@ -373,14 +374,17 @@ function AppShellInner() {
             >
               عرض الهاتف
             </button>
-            <button
-              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--sloty-danger)]/20 bg-[var(--sloty-danger-soft)] px-3 py-2 text-sm font-black text-[var(--sloty-danger)] transition hover:border-[var(--sloty-danger)]/35 hover:bg-[var(--sloty-danger-soft)]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sloty-danger)]"
-              onClick={handleLogoutRequest}
-              type="button"
-            >
-              <LogOut aria-hidden="true" className="h-4 w-4" />
-              <span>تسجيل الخروج</span>
-            </button>
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-[var(--sloty-danger)]/20 bg-[var(--sloty-danger-soft)] px-3 py-2 text-sm font-black text-[var(--sloty-danger)] transition hover:border-[var(--sloty-danger)]/35 hover:bg-[var(--sloty-danger-soft)]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sloty-danger)]"
+                onClick={handleLogoutRequest}
+                type="button"
+              >
+                <LogOut aria-hidden="true" className="h-4 w-4" />
+                <span>تسجيل الخروج</span>
+              </button>
+              <CallCenterIconLink />
+            </div>
             {isAdmin ? (
               <AdminBuildInfoFooter
                 backendBuildInfo={backendBuildInfo}
@@ -542,14 +546,18 @@ function AppShellInner() {
                   تغيير النادي
                 </button>
               ) : null}
-              <button
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--sloty-danger)]/20 bg-[var(--sloty-danger-soft)] px-3 py-2 text-[15px] font-black text-[var(--sloty-danger)] transition hover:border-[var(--sloty-danger)]/35 hover:bg-[var(--sloty-danger-soft)]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sloty-danger)]"
-                onClick={handleLogoutRequest}
-                type="button"
-              >
-                <LogOut aria-hidden="true" className="h-4 w-4" />
-                <span>تسجيل الخروج</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-[var(--sloty-danger)]/20 bg-[var(--sloty-danger-soft)] px-3 py-2 text-[15px] font-black text-[var(--sloty-danger)] transition hover:border-[var(--sloty-danger)]/35 hover:bg-[var(--sloty-danger-soft)]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sloty-danger)]"
+                  onClick={handleLogoutRequest}
+                  type="button"
+                >
+                  <LogOut aria-hidden="true" className="h-4 w-4" />
+                  <span>تسجيل الخروج</span>
+                </button>
+                {/* Call center next to logout: dials, never shows the number. */}
+                <CallCenterIconLink />
+              </div>
               {isAdmin ? (
                 <AdminBuildInfoFooter
                   backendBuildInfo={backendBuildInfo}

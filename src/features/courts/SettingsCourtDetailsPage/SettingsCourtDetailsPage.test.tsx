@@ -23,6 +23,7 @@ import { SettingsCourtDetailsPage } from './SettingsCourtDetailsPage'
 const hours = vi.hoisted(() => ({
   validate: vi.fn(() => true),
   save: vi.fn(async () => true),
+  discard: vi.fn(),
 }))
 
 vi.mock('../../../core/auth/useAuth', () => ({ useAuth: vi.fn() }))
@@ -54,7 +55,14 @@ vi.mock('../components/CourtWorkingHoursSection/CourtWorkingHoursSection', () =>
     onDirtyChange?: (dirty: boolean) => void
     ref?: Ref<CourtWorkingHoursSectionHandle>
   }) => {
-    useImperativeHandle(ref, () => ({ validate: hours.validate, save: hours.save }))
+    useImperativeHandle(ref, () => ({
+      validate: hours.validate,
+      save: hours.save,
+      discard: () => {
+        hours.discard()
+        onDirtyChange?.(false)
+      },
+    }))
     return (
       <div>
         <span>{canEdit ? 'can-edit-hours' : 'cannot-edit-hours'}</span>
@@ -258,6 +266,36 @@ describe('SettingsCourtDetailsPage', () => {
     expect(mockedReplaceImage).not.toHaveBeenCalled()
     expect(mockedCreateMethod).not.toHaveBeenCalled()
     expect(await screen.findByRole('button', { name: 'اتحفظ' })).toBeInTheDocument()
+  })
+
+  it('shows «تراجع» beside the save after a change and puts every section back without saving', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await openSection(user, 'بيانات الملعب')
+
+    expect(screen.queryByTestId('court-settings-discard')).not.toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText('اسم الملعب'))
+    await user.type(screen.getByLabelText('اسم الملعب'), 'ملعب جديد')
+    await user.clear(screen.getByLabelText('العنوان'))
+    await user.type(screen.getByLabelText('العنوان'), 'شارع مكرم عبيد')
+    await openSection(user, 'مواعيد العمل والأسعار')
+    await user.click(screen.getByRole('button', { name: 'change-hours' }))
+
+    const discard = screen.getByRole('button', { name: 'تراجع عن كل التعديلات' })
+    expect(discard).toHaveTextContent('تراجع')
+    expect(saveButton()).toBeInTheDocument()
+
+    await user.click(discard)
+
+    expect(screen.getByLabelText('اسم الملعب')).toHaveValue(baseCourt.name)
+    expect(screen.getByLabelText('العنوان')).toHaveValue('شارع عباس العقاد')
+    expect(hours.discard).toHaveBeenCalledTimes(1)
+    expect(screen.queryByTestId('court-settings-discard')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('court-settings-save')).not.toBeInTheDocument()
+    expect(mockedUpdateCourt).not.toHaveBeenCalled()
+    expect(mockedUpdateClub).not.toHaveBeenCalled()
+    expect(hours.save).not.toHaveBeenCalled()
   })
 
   it('blocks saving with short field errors and opens the sections that need fixing', async () => {
@@ -480,6 +518,7 @@ describe('SettingsCourtDetailsPage', () => {
     await openSection(user, 'مواعيد العمل والأسعار')
     await user.click(screen.getByRole('button', { name: 'change-hours' }))
     expect(screen.queryByTestId('court-settings-save')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('court-settings-discard')).not.toBeInTheDocument()
   })
 
   it('shows a short error when the receiving numbers fail to load', async () => {
