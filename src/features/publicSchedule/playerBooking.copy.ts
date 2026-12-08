@@ -61,6 +61,7 @@ export const playerBookingCopy = {
   stepConfirmed: 'تأكيد الحجز',
   paymentMethod: 'طريقة الدفع',
   fromNumber: 'من رقم',
+  problemTitle: 'عندك مشكلة؟',
   refundNote: 'لو التحويل مش واضح أو الميعاد اتحجز قبلك، الملعب هيتواصل معاك ويرجعلك المبلغ.',
   backToSchedule: 'رجوع للجدول',
   callCourt: 'اتصل بالملعب',

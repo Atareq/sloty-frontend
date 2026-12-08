@@ -1,9 +1,10 @@
-import { Check, Hourglass, Info, Phone } from 'lucide-react'
+import { useState } from 'react'
+import { Check, Hourglass, Phone } from 'lucide-react'
 import { Link } from 'react-router'
 import { AppButton } from '../../../shared/components/AppButton/AppButton'
 import { getAppButtonClassName } from '../../../shared/components/AppButton/appButtonStyles'
+import { AppCollapsibleSection } from '../../../shared/components/AppCollapsibleSection/AppCollapsibleSection'
 import { AppSheet } from '../../../shared/components/AppSheet/AppSheet'
-import { CallCenterLink } from '../../../shared/components/CallCenterLink/CallCenterLink'
 import { formatArabicDateWithWeekday } from '../../../shared/utils/date'
 import { formatMoneyAmount } from '../../../shared/utils/money'
 import { playerBookingCopy as copy } from '../playerBooking.copy'
@@ -14,7 +15,7 @@ import type { PlayerBookingRequest } from '../publicSchedule.types'
 
 export interface PublicBookingRequestSuccessSheetProps {
   request: PlayerBookingRequest
-  /** Court/club contact for «اتصل بالملعب»; hidden when unknown. */
+  /** The court's phone (Club `phone_number`) for «اتصل بالملعب»; hidden when unknown. */
   courtPhone: string | null
   onClose: () => void
 }
@@ -34,12 +35,17 @@ function egyptDate(isoDateTime: string): string {
  * Confirmation after a player request: the slot is on hold until the court
  * manager decides. Shows the summary and a 3-step tracker; the main action
  * returns to the schedule (the scroll position is kept — Rule 4).
+ *
+ * Help stays closed under «عندك مشكلة؟»: the refund note and a call to the
+ * court itself. Booking problems belong to the court, so there is no Sloty
+ * call-center link here.
  */
 export function PublicBookingRequestSuccessSheet({
   request,
   courtPhone,
   onClose,
 }: PublicBookingRequestSuccessSheetProps) {
+  const [isHelpOpen, setIsHelpOpen] = useState(false)
   const methodLabel =
     request.payment_method.method_type === 'INSTAPAY' ? 'InstaPay' : copy.methodWalletSubtitle
 
@@ -131,21 +137,28 @@ export function PublicBookingRequestSuccessSheet({
           </li>
         </ol>
 
-        <p className="flex items-start gap-2 rounded-2xl bg-[var(--sloty-bg)] p-3 text-right text-sm font-semibold text-[var(--sloty-text-muted)]">
-          <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-          {copy.refundNote}
-        </p>
-
-        {courtPhone ? (
-          <a
-            className={getAppButtonClassName({ variant: 'ghost', fullWidth: true, className: 'gap-2' })}
-            href={`tel:${courtPhone}`}
-          >
-            <Phone aria-hidden="true" className="h-4 w-4" />
-            {copy.callCourt}
-          </a>
-        ) : null}
-        <CallCenterLink />
+        <AppCollapsibleSection
+          isOpen={isHelpOpen}
+          onToggle={() => setIsHelpOpen((open) => !open)}
+          title={copy.problemTitle}
+        >
+          <p className="text-right text-sm font-semibold leading-6 text-[var(--sloty-text-muted)]">
+            {copy.refundNote}
+          </p>
+          {courtPhone ? (
+            <a
+              className={getAppButtonClassName({
+                variant: 'outline',
+                fullWidth: true,
+                className: 'gap-2',
+              })}
+              href={`tel:${courtPhone}`}
+            >
+              <Phone aria-hidden="true" className="h-4 w-4" />
+              {copy.callCourt}
+            </a>
+          ) : null}
+        </AppCollapsibleSection>
       </div>
     </AppSheet>
   )

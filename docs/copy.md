@@ -228,9 +228,9 @@ Copy for public discovery (`/`) and About (`/about/`) lives in `src/features/pub
 | Public pending slot | `قيد المراجعة` (disabled, amber) |
 | Request sheet | title `طلب حجز` · steps `بياناتك` / `ادفع العربون` / `أكّد التحويل` · CTA `اطلب الحجز` |
 | Request statuses (player) | `قيد المراجعة` · `اتأكد الحجز` · `اترفض الطلب` (+ `السبب: …`) |
-| Success | `طلبك وصل للملعب` · `الميعاد متعلّق باسمك ومحدش يقدر يحجزه لحد ما مدير الملعب يقرر.` |
+| Success | `طلبك وصل للملعب` · `الميعاد متعلّق باسمك ومحدش يقدر يحجزه لحد ما مدير الملعب يقرر.` · closed `عندك مشكلة؟` → refund note + `اتصل بالملعب` (`tel:` the court's Club phone). No call-center link here. |
 | Staff notice | `طلب لاعب` · `مستني قرار مدير الملعب` |
-| Call center | `كلّم خدمة العملاء` (a `tel:` link that opens the dialer; never print the number) |
+| Call center | `كلّم خدمة العملاء` (a `tel:` link that opens the dialer; never print the number). Only for Sloty's own problems (account, app); booking problems go to the court. |
 | Player menu (burger) | `الملاعب` · `طلباتي` · `عن سلوتي` · bottom row: `تسجيل الخروج` (confirm: `هتخرج من حسابك. تقدر تدخل تاني برقمك وكلمة المرور.`) + round call icon (aria `كلّم خدمة العملاء`) |
 | Court settings switch | `اللاعبين يحجزوا أونلاين` · on+ready: `شغال: زرار الحجز ظاهر للاعبين.` · off: `مقفول: اللاعبين بيشوفوا المواعيد بس.` |
 | Court receiving numbers | `أرقام استلام العربون` · rows `InstaPay` / `فودافون كاش` · `مش متضاف` · `إضافة` / `تعديل` · sheet `تمام` · remove `شيل …` (saved with the page) |
