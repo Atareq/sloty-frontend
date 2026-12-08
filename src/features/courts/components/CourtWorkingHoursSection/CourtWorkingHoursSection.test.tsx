@@ -308,7 +308,7 @@ describe('CourtWorkingHoursSection', () => {
     fireEvent.change(screen.getByLabelText('فترة العمل 1 السعر'), {
       target: { value: '200' },
     })
-    await user.click(screen.getByRole('button', { name: '+ إضافة فترة جديدة' }))
+    await user.click(screen.getByRole('button', { name: 'إضافة فترة' }))
     fireEvent.change(screen.getByLabelText('فترة العمل 2 من'), {
       target: { value: '17:00' },
     })
@@ -346,7 +346,7 @@ describe('CourtWorkingHoursSection', () => {
     renderWorkingHoursSection()
 
     await screen.findByLabelText('اليوم')
-    await user.click(screen.getByRole('button', { name: '+ إضافة فترة جديدة' }))
+    await user.click(screen.getByRole('button', { name: 'إضافة فترة' }))
     fireEvent.change(screen.getByLabelText('فترة العمل 2 من'), {
       target: { value: '11:00' },
     })
@@ -575,7 +575,7 @@ describe('CourtWorkingHoursSection', () => {
       screen.queryByText('تم التطبيق على باقي أيام الأسبوع'),
     ).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: '+ إضافة فترة جديدة' }))
+    await user.click(screen.getByRole('button', { name: 'إضافة فترة' }))
     fireEvent.change(screen.getByLabelText('فترة العمل 2 من'), {
       target: { value: '18:00' },
     })
@@ -795,16 +795,19 @@ describe('CourtWorkingHoursSection', () => {
     expect(screen.getAllByText('مفتوح').length).toBeGreaterThan(0)
   })
 
-  it('renders period cards with formatted time and price summary badges', async () => {
+  it('renders period cards with their values in the inputs and a quiet delete', async () => {
     renderWorkingHoursSection()
 
     await screen.findByLabelText('اليوم')
 
-    // Period 1 is 10:00 - 12:00 at 250.00 EGP
+    // Period 1 is 10:00 - 12:00 at 250.00 EGP; the values live in the inputs
+    // only (no duplicate summary chip).
     expect(screen.getByText('فترة 1')).toBeInTheDocument()
-    expect(
-      screen.getByText('من 10:00 ص إلى 12:00 م · 250.00 ج.م'),
-    ).toBeInTheDocument()
+    expect(screen.getByLabelText('فترة العمل 1 من')).toHaveValue('10:00')
+    expect(screen.getByLabelText('فترة العمل 1 إلى')).toHaveValue('12:00')
+    expect(screen.getByLabelText('فترة العمل 1 السعر')).toHaveValue(250)
+    expect(screen.queryByText(/· 250.00 ج.م/)).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'حذف الفترة' })[0]).toHaveTextContent('حذف')
   })
 
   it('renders the entire save-and-apply block as a clickable button beside the back button', async () => {

@@ -232,7 +232,7 @@ describe('SettlementPreviewPage', () => {
       screen.getByText('المبلغ المستحق للتسليم: 700.00 ج.م'),
     ).toBeInTheDocument()
     expect(screen.getByText('تفصيل طرق الدفع')).toBeInTheDocument()
-    expect(screen.getAllByText('500.00 جنيه')).not.toHaveLength(0)
+    expect(screen.getAllByText('500.00 ج.م')).not.toHaveLength(0)
     expect(screen.getAllByText('نقدي')).not.toHaveLength(0)
     expect(screen.getAllByText('محفظة إلكترونية')).not.toHaveLength(0)
     expect(screen.getByText('المعاملات المرتبطة')).toBeInTheDocument()
@@ -340,10 +340,13 @@ describe('SettlementPreviewPage', () => {
 
     renderPage()
 
-    expect(await screen.findByText('-200.00 ج.م')).toHaveAttribute(
-      'data-custody-state',
-      'negative',
-    )
+    // The custody total and the per-method rows now share the same ج.م label.
+    const negativeAmounts = await screen.findAllByText('-200.00 ج.م')
+    expect(
+      negativeAmounts.some(
+        (element) => element.getAttribute('data-custody-state') === 'negative',
+      ),
+    ).toBe(true)
     expect(
       screen.queryByText('المبلغ المستحق للتسليم: 200.00 ج.م'),
     ).not.toBeInTheDocument()
@@ -452,7 +455,7 @@ describe('SettlementPreviewPage', () => {
     expect(dialog).toBeInTheDocument()
     expect(screen.getAllByText('تأكيد استلام المبلغ')).not.toHaveLength(0)
     expect(within(dialog).getByText(/أحمد المحصل/)).toBeInTheDocument()
-    expect(within(dialog).getByText(/700.00 جنيه/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/700.00 ج.م/)).toBeInTheDocument()
     expect(within(dialog).getByText('عدد العمليات: 2')).toBeInTheDocument()
 
     await user.type(screen.getByLabelText('ملاحظات اختيارية'), 'مراجعة الوردية')

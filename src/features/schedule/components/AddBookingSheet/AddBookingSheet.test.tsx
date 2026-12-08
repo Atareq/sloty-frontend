@@ -45,7 +45,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -73,7 +73,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -94,7 +94,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring={null}
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -121,7 +121,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -153,7 +153,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -164,7 +164,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('السعر 350.00 جنيه')).toBeInTheDocument()
+    expect(screen.getByText('السعر 350.00 ج.م')).toBeInTheDocument()
     expect(screen.queryByLabelText('السعر')).not.toBeInTheDocument()
   })
 
@@ -172,7 +172,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="01:00"
         error={null}
         isSubmitting={false}
@@ -203,7 +203,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="13:00"
         error={null}
         isSubmitting={false}
@@ -225,7 +225,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="13:00"
         error={null}
         isSubmitting={false}
@@ -251,7 +251,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -273,7 +273,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting
@@ -295,7 +295,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -342,7 +342,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring={null}
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -371,7 +371,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -414,7 +414,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring={false}
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         firstRecurringConflictStart="2026-09-08T18:00:00+03:00"
@@ -442,7 +442,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring={false}
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         firstRecurringConflictStart="2026-09-08T18:00:00+03:00"
@@ -468,7 +468,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -499,7 +499,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -530,7 +530,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -562,7 +562,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error="يرجى مراجعة البيانات المدخلة."
         fieldErrors={{
@@ -599,7 +599,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -637,7 +637,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -666,7 +666,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -702,7 +702,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -738,7 +738,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -786,7 +786,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -823,7 +823,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         initialValues={{
@@ -886,7 +886,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -970,7 +970,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1035,7 +1035,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1081,7 +1081,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1153,7 +1153,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1204,7 +1204,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1257,7 +1257,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1320,7 +1320,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1378,7 +1378,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1411,7 +1411,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1461,7 +1461,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1505,7 +1505,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1544,7 +1544,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}

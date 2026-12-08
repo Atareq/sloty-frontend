@@ -315,6 +315,7 @@ export function mapBookingSlotToScheduleBooking(
         paid_amount: slot.booking.total_paid_amount,
         remaining_amount: slot.booking.remaining_amount,
         ...(slot.booking.source ? { source: slot.booking.source } : {}),
+        payment_review_status: slot.booking.payment_review_status ?? null,
         is_recurring: slot.booking.is_recurring,
         recurrence_status: slot.booking.recurrence_status,
         previous_recurring_booking_id: null,

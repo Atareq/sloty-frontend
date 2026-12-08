@@ -5,6 +5,8 @@ Unique feature paragraphs stay local to their respective screens.
 
 Tone: **مصري بسيط ومحترف** (Simple, professional Egyptian Arabic). Explain the employee's next task directly, without exposing technical backend internals.
 
+Digits: Latin (0-9) in every string, including copy (`اكتب 6 حروف`, `آخر 7 أيام`) and formatted dates (`الخميس، 2 يوليو`). Never Arabic-Indic (٠-٩). See `APP_DISPLAY_LOCALE` in `src/shared/utils/locale.ts`.
+
 ---
 
 ## 1. Navigation
@@ -29,6 +31,8 @@ Tone: **مصري بسيط ومحترف** (Simple, professional Egyptian Arabic).
 > Do not use `عهد الموظفين`, `التحصيلات`, `تحصيلاتي`, or `مبالغ الموظفين` as sidebar/burger destinations.
 > Do not use `التقارير الاستهلاكية للملاعب` as the Reports nav label.
 > Do not alternate Audit with `سجل النشاطات`, `Audit Logs`, or `سجل التدقيق`.
+
+**Logout confirmation (staff / owner / admin):** title `تسجيل الخروج؟` · message `الحجوزات والمواعيد المحفوظة على الجهاز هتتمسح.` · buttons `رجوع` / `تسجيل الخروج` (busy: `بنسجّل خروجك...`). Players get their own message (see §12).
 
 ---
 
@@ -105,6 +109,7 @@ Tone: **مصري بسيط ومحترف** (Simple, professional Egyptian Arabic).
 | Total Price | `إجمالي الحجز` | Total agreed booking price. |
 | Paid Amount | `المدفوع` | Sum of confirmed payments. |
 | Remaining Balance | `المتبقي دلوقتي` | Remaining unpaid balance. |
+| Currency suffix | `ج.م` | Default suffix of `formatMoneyAmount()` for every amount. Never `جنيه`. |
 
 ---
 
@@ -151,6 +156,7 @@ Tone: **مصري بسيط ومحترف** (Simple, professional Egyptian Arabic).
 - **Mobile Number:** `رقم الموبايل`
 - **Phone Placeholder:** `01X XXX XXXX` (display as muted placeholder text, never default input value)
 - **Search Placeholder:** `اسم العميل أو رقم الموبايل`
+- **Quick shortcuts trigger:** visible `اختصارات`; the full `searchCopy.quickShortcuts` stays as its accessible name.
 - **Phone required (ar):** `رقم الموبايل مطلوب`
 - **Phone invalid (ar):** `رقم الموبايل غير صحيح`
 - **Phone required (en):** `Mobile number is required`
@@ -164,8 +170,10 @@ Phone validation copy is resolved from `src/shared/copy/phoneValidation.ts` usin
 
 - **Section Header:** `إعدادات الملاعب`
 - **Digital Reference Toggle:** `طلب مرجع للدفع الإلكتروني`
-- **Digital Reference Helper:** `عند التفعيل، يجب إدخال مرجع العملية عند الدفع بمحفظة إلكترونية أو تحويل بنكي.`
-- **Add Pricing Period:** `+ إضافة فترة جديدة`
+- **Digital Reference Helper (admin court form only):** `عند التفعيل، يجب إدخال مرجع العملية عند الدفع بمحفظة إلكترونية أو تحويل بنكي.`
+- **Add Pricing Period:** `إضافة فترة` (the `+` is the icon; never repeat it in the text) · delete: quiet `حذف` (aria `حذف الفترة`)
+- **Court settings page (`courtSettingsCopy`):** sections `بيانات الملعب` · `مواعيد العمل والأسعار` · `الحجز والدفع`; floating save `حفظ` → `بنحفظ...` → `✓ اتحفظ`; back icon `رجوع للملاعب`; fields `صورة الملعب` · `اسم الملعب` · `العنوان` (helper `عنوان النادي، بيظهر مع كل ملاعبه.`) · `نوع الملعب` (`خماسي` / `سداسي` / `سباعي`) · `نوع النجيلة` (`نجيلة طبيعية` / `نجيلة صناعي`, same labels on player cards and the Public Schedule subtitle) · `وصف الملعب (بيظهر للاعبين)` (same label on the Admin court form) · `أقل عربون` · `مهلة دفع العربون` · `استرداد العربون (أيام قبل الميعاد)`; errors `فيه حاجات محتاجة تتصلح…` / `فيه حاجات متحفظتش…`
+- **Embedded hours editor:** no title or description; `طبّق مواعيد [اليوم] على كل الأيام` changes the draft only; closed day `اليوم ده مقفول.`
 - **Apply Day to Week:** `حفظ وتطبيق مواعيد [اليوم] على باقي الأسبوع`
 - **Apply Day Helper:** `يحفظ التعديلات الحالية ويطبق نفس الفترات والأسعار على الأيام الأخرى`
 - **Save Validation Error:** `حصلت مشكلة في بعض البيانات. راجع الحقول المحددة.`
@@ -180,7 +188,7 @@ Copy for public discovery (`/`) and About (`/about/`) lives in `src/features/pub
 - **Brand:** Always pair `Sloty` and `سلوتي` in identity text (`سلوتي (Sloty)`, `Sloty | سلوتي`). Treat سلوتي as feminine (`منصة`): `تساعد`، `بدأت`.
 - **Location:** Visible copy uses `مصر`. Do not write misspellings or repeat spelling variants for ranking.
 - **Discovery first:** On `/`, one short identity sentence comes before the Courts; brand and feature content belongs on `/about/`.
-- **Truthfulness:** Players browse real Courts, see available times, and contact the court to confirm (`تواصل مع الملعب لتأكيد الحجز`). Do not promise player self-booking, prices, ratings, or availability on Court cards.
+- **Truthfulness:** Players browse real Courts, see available times, and contact the court to confirm (`تواصل مع الملعب لتأكيد الحجز`). Say `احجز أونلاين` on a Court card only when Backend `accepts_player_booking` is true. Do not promise prices, ratings, or availability on Court cards.
 
 | Element | Copy |
 | :--- | :--- |
@@ -190,21 +198,41 @@ Copy for public discovery (`/`) and About (`/about/`) lives in `src/features/pub
 | Discovery H1 | `سلوتي لحجز ملاعب كرة القدم` |
 | Discovery Courts heading | `ملاعب كرة القدم` |
 | Discovery Courts hint | `اختر الملعب لتشاهد جدول مواعيده، ثم تواصل مع الملعب لتأكيد الحجز.` |
-| Phase 2/4 filter triggers | `اختار ملعب معين` · `اختار اليوم` · `اختار المواعيد` (no `بحث` and no clear-all button; filters apply immediately) |
+| Phase 2/4 filter triggers | `اختار ملعب معين` · `اختار اليوم` · `اختار المواعيد` · toggle chip `احجز أونلاين بس` (no `بحث` and no clear-all button; filters apply immediately) |
+| Court card booking flag | `احجز أونلاين` (players can book) · `المواعيد بس` (schedule only) |
 | Selector sheet sticky footer (Court, day, times) | `مسح الاختيار` (clears only that selector; disabled when empty) |
 | Phase 2 time selection | `اختار اليوم الأول عشان نعرض مواعيده` · `اختار حتى 5 مواعيد` · `تم اختيار 5 مواعيد` · `تم` |
-| Phase 2/3/4 filtered headings & labels | `الملاعب المناسبة لمواعيدك` (day + times) · `الملاعب المتاحة في اليوم المختار` (day only) · `الملعب المختار` (Court only) · `المواعيد المتاحة` |
+| Phase 2/3/4 filtered headings & labels | `الملاعب المناسبة لمواعيدك` (day + times) · `الملاعب المتاحة في اليوم المختار` (day only) · `الملعب المختار` (Court only) · `ملاعب بتتحجز أونلاين` (online chip only) · `المواعيد المتاحة` |
 | Court list loading | `جاري تحميل الملاعب...` |
 | Court list error / retry | `تعذر تحميل الملاعب الآن. حاول مرة أخرى.` · `إعادة المحاولة` |
-| Court list empty (default / day+times / day-only / Court+day+times / Court+day-only) | `مفيش ملاعب متاحة حاليًا.` · `مفيش ملاعب متاحة في المواعيد دي حاليًا.` · `مفيش ملاعب متاحة في اليوم ده حاليًا.` · `الملعب ده مش متاح في المواعيد دي حاليًا.` · `الملعب ده مش متاح في اليوم ده حاليًا.` |
+| Court list empty (default / online chip only / day+times / day-only / Court+day+times / Court+day-only) | `مفيش ملاعب متاحة حاليًا.` · `مفيش ملاعب بتتحجز أونلاين حاليًا.` · `مفيش ملاعب متاحة في المواعيد دي حاليًا.` · `مفيش ملاعب متاحة في اليوم ده حاليًا.` · `الملعب ده مش متاح في المواعيد دي حاليًا.` · `الملعب ده مش متاح في اليوم ده حاليًا.` |
 | Court list next page | `عرض ملاعب أكثر` · `جاري تحميل المزيد...` · `تعذر تحميل المزيد من الملاعب. حاول مرة أخرى.` |
 | About title / H1 | `عن سلوتي \| Sloty` · `عن سلوتي` |
 | About link text | `عن سلوتي` |
 | About content | Minimal and exact: hero `إحنا Sloty ⚽️`, `من نحن؟`, `ليه Sloty؟`, `مين Sloty ليه؟`, `هدفنا`, `مجاني 100% 🤍`, `عايز تبدأ مع Sloty؟` (source: `aboutPageCopy`). Do not add feature or audience descriptions. |
 | About CTA / contact sheet | `ابدأ مجانًا` (only primary CTA) · sheet `ابدأ مع Sloty` · `اختار الطريقة المناسبة ليك:` · `اتصل بنا` · `راسلنا` |
 | Login primary action | `تسجيل الدخول` |
-| Login guest block (always shown) | `مش من فريق العمل في الملعب؟` · `تقدر تدخل كزائر وتشوف المواعيد المتاحة فقط.` · `المتابعة كزائر` |
 | Header login | `تسجيل الدخول` |
-| Footer / CTA login | `تسجيل الدخول لفريق العمل` |
 | Public schedule tab title | `جدول مواعيد الملعب \| Sloty` |
 | Private app tab title | `Sloty \| سلوتي` |
+
+---
+
+## 12. Player Self-Booking
+
+| Element | Copy |
+| :--- | :--- |
+| Sign-up title / CTA | `اعمل حساب` · `اعمل الحساب` · login link `عندك حساب؟ سجّل دخول` |
+| Login new-player CTA | `لاعب جديد؟` · `اعمل حساب لاعب` |
+| Guest slot prompt | `احجز بنفسك` · `اعمل حساب أو سجّل دخول عشان تحجز الميعاد ده. هنرجعك هنا تاني.` |
+| Public pending slot | `قيد المراجعة` (disabled, amber) |
+| Request sheet | title `طلب حجز` · steps `بياناتك` / `ادفع العربون` / `أكّد التحويل` · CTA `اطلب الحجز` |
+| Request statuses (player) | `قيد المراجعة` · `اتأكد الحجز` · `اترفض الطلب` (+ `السبب: …`) |
+| Success | `طلبك وصل للملعب` · `الميعاد متعلّق باسمك ومحدش يقدر يحجزه لحد ما مدير الملعب يقرر.` |
+| Staff notice | `طلب لاعب` · `مستني قرار مدير الملعب` |
+| Call center | `كلّم خدمة العملاء` (a `tel:` link that opens the dialer; never print the number) |
+| Player menu (burger) | `الملاعب` · `طلباتي` · `عن سلوتي` · bottom row: `تسجيل الخروج` (confirm: `هتخرج من حسابك. تقدر تدخل تاني برقمك وكلمة المرور.`) + round call icon (aria `كلّم خدمة العملاء`) |
+| Court settings switch | `اللاعبين يحجزوا أونلاين` · on+ready: `شغال: زرار الحجز ظاهر للاعبين.` · off: `مقفول: اللاعبين بيشوفوا المواعيد بس.` |
+| Court receiving numbers | `أرقام استلام العربون` · rows `InstaPay` / `فودافون كاش` · `مش متضاف` · `إضافة` / `تعديل` · sheet `تمام` · remove `شيل …` (saved with the page) |
+
+Field errors always state the mistake and the fix (DESIGN.md Rule 3); see `src/features/publicSchedule/playerBooking.copy.ts`.

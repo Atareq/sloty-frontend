@@ -11,7 +11,7 @@ The Guest Public Schedule provides an unauthenticated, sanitized view of court a
   - Rendered by standalone `PublicSchedulePage` outside `AppShell`.
   - Driven exclusively by the sanitized public availability endpoint.
   - **Zero Dexie / Offline Sync Coupling:** Never reads or writes to `sloty_local_db` or interacts with `OfflineSyncCoordinator`.
-  - **Zero Business Mutation Operations:** Guests cannot create bookings, holds, payments, or cancellations.
+  - **Zero Guest Mutations:** Anonymous guests cannot create bookings, holds, payments, or cancellations. A logged-in player can send a booking request for courts that accept player bookings (see "Player Self-Booking").
 
 ---
 
@@ -29,6 +29,13 @@ GET /api/v1/public/clubs/{club_slug}/courts/{court_id}/availability/?date=YYYY-M
    Public requests must never trigger JWT token refresh attempts or session-expiry modals on 401/403 responses.
 3. **Dedicated Wrapper:**
    Calls are encapsulated in `src/features/publicSchedule/publicScheduleApi.ts`.
+
+---
+
+### Court surface, size and description
+- `court.surface_type` (`NATURAL_GRASS` / `ARTIFICIAL_GRASS` / `null`), `court.players_count` and `court.description` (`null` when empty) are public.
+- The header subtitle lists the known facts, size first: `خماسي · نجيلة صناعي · مواعيد الحجز المتاحة`. Size labels come from `getCourtSizeLabel()` (`src/shared/court/courtSize.ts`: 10 خماسي, 12 سداسي, 14 سباعي, otherwise `N لاعب`).
+- The owner's description is one muted paragraph at the top of the page, above the date navigator. It is hidden when empty.
 
 ---
 
@@ -93,3 +100,10 @@ GET /api/v1/public/clubs/{club_slug}/courts/{court_id}/availability/?date=YYYY-M
 - Rationale: date-dependent utility pages reached from public discovery (`/`) or a shared link/QR. They are the Court destination, not search landing pages; Court pages are not the primary SEO strategy. See [`docs/seo.md`](../seo.md) section 11.
 - Raw HTML for this URL is the generic `app.html` fallback (`noindex, nofollow`, empty `#root`, no page metadata); the runtime SEO layer then applies the public schedule title.
 
+---
+
+## Player Self-Booking
+
+- Backend contract: `GET public/.../availability/` adds `player_booking { deposit_amount, payment_methods[] } | null`, slot `price` (only when `player_booking` is set), `club.phone_number`, and slot `availability: PENDING_REVIEW`. `POST player/clubs/{slug}/courts/{id}/booking-requests/` (multipart, PLAYER JWT) creates a HOLD that never expires and waits for the Owner/Admin decision. `GET player/booking-requests/` lists the player's own requests.
+- Players sign up at `/signup` (`POST auth/player/register/`: phone + password ≥ 6 + name, no email, no OTP) and log in on the shared `/login`. Tokens are stored in localStorage for every role.
+- UX follows DESIGN.md: progress header, labels above inputs, sticky main button, one green selection color, errors with the fix, silent refresh after submit.

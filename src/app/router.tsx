@@ -1,5 +1,8 @@
 import { Navigate, createBrowserRouter } from 'react-router'
 import { LoginPage } from '../features/auth/LoginPage/LoginPage'
+import { SignupPage } from '../features/player/SignupPage/SignupPage'
+import { MyBookingsPage } from '../features/player/MyBookingsPage/MyBookingsPage'
+import { PlayerRoute } from '../core/auth/PlayerRoute'
 import { ClubSelectionPage } from '../features/auth/ClubSelectionPage/ClubSelectionPage'
 import { NoClubAccessPage } from '../features/auth/NoClubAccessPage/NoClubAccessPage'
 import { NoOperationalAccessPage } from '../features/auth/NoOperationalAccessPage/NoOperationalAccessPage'
@@ -65,6 +68,18 @@ export const router = createBrowserRouter([
       {
         path: '/login',
         element: <LoginPage />,
+      },
+      {
+        path: '/signup',
+        element: <SignupPage />,
+      },
+      {
+        path: '/my-bookings',
+        element: (
+          <PlayerRoute>
+            <MyBookingsPage />
+          </PlayerRoute>
+        ),
       },
       {
         path: '/public/:clubSlug/courts/:courtId/schedule',

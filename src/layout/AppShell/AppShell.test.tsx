@@ -832,7 +832,7 @@ describe('AppShell', () => {
       name: 'تسجيل الخروج؟',
     })
     expect(within(confirmation).getByText(
-      'تنبيه: بيانات الحجوزات و المواعيد المحفوظه علي جهازك سيتم حذفها لو سجلت خروج.',
+      'الحجوزات والمواعيد المحفوظة على الجهاز هتتمسح.',
     )).toBeInTheDocument()
     await user.click(
       within(confirmation).getByRole('button', { name: 'تسجيل الخروج' }),

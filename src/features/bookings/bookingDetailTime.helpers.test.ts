@@ -31,7 +31,7 @@ describe('formatBookingDetailDateTimeRange', () => {
         '2026-07-21T12:00:00+03:00',
       ),
     ).toEqual({
-      date: 'الثلاثاء، ٢١ يوليو',
+      date: 'الثلاثاء، 21 يوليو',
       start: { value: '12:00 AM', clarification: 'منتصف الليل' },
       end: { value: '12:00 PM', clarification: null },
     })
@@ -41,7 +41,7 @@ describe('formatBookingDetailDateTimeRange', () => {
     expect(
       formatBookingDetailDateTimeRange('00:00', '12:00', '2026-07-21'),
     ).toEqual({
-      date: 'الثلاثاء، ٢١ يوليو',
+      date: 'الثلاثاء، 21 يوليو',
       start: { value: '12:00 AM', clarification: 'منتصف الليل' },
       end: { value: '12:00 PM', clarification: null },
     })

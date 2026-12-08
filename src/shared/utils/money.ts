@@ -34,7 +34,7 @@ export function formatMoneyAmount(
     return '-'
   }
 
-  const suffix = options.suffix ?? 'جنيه'
+  const suffix = options.suffix ?? 'ج.م'
   const rawValue = String(value)
   const formattedValue =
     typeof value === 'number' && value === 0

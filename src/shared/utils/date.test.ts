@@ -39,7 +39,7 @@ describe('date utils', () => {
 
     expect(label).toContain('سبتمبر')
     expect(label).toContain('،')
-    expect(label).not.toMatch(/٢٠٢٦|2026/)
+    expect(label).not.toMatch(/2026/)
   })
 
   it('formats a Cairo business period bound with weekday, date, and time', () => {
@@ -47,7 +47,7 @@ describe('date utils', () => {
 
     expect(label).toContain('الجمعة')
     expect(label).toContain('سبتمبر')
-    expect(label).toMatch(/٢٠٢٦|2026/)
+    expect(label).toMatch(/2026/)
     expect(label).toContain('·')
   })
 

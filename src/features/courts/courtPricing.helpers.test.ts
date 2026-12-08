@@ -12,7 +12,7 @@ describe('courtPricing.helpers', () => {
       maximum_slot_price: '300',
     })
 
-    expect(result).toBe('200 - 300 جنيه')
+    expect(result).toBe('200 - 300 ج.م')
   })
 
   it('renders single price when min equals max without duplicate range (Rule 20)', () => {
@@ -22,7 +22,7 @@ describe('courtPricing.helpers', () => {
       maximum_slot_price: '200',
     })
 
-    expect(result).toBe('200 جنيه')
+    expect(result).toBe('200 ج.م')
     expect(result).not.toContain('200 - 200')
   })
 
@@ -70,6 +70,6 @@ describe('courtPricing.helpers', () => {
       maximum_slot_price: '250.00',
     })
 
-    expect(result).toBe('150.00 - 250.00 جنيه')
+    expect(result).toBe('150.00 - 250.00 ج.م')
   })
 })

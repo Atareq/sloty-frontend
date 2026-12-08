@@ -205,32 +205,28 @@ describe('App', () => {
     expect(canonical()).toEqual([])
   })
 
-  it('navigates from /login to the Public Courts Home (/) when المتابعة كزائر is clicked without creating auth state', async () => {
-    const user = userEvent.setup()
+  it('shows no «المتابعة كزائر» shortcut on /login, while signed-out visitors still get the Public Courts Home at /', async () => {
     render(<App />)
 
     await navigate('/login')
 
     expect(
-      await screen.findByText('مش من فريق العمل في الملعب؟'),
+      await screen.findByRole('button', { name: 'اعمل حساب' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('تقدر تدخل كزائر وتشوف المواعيد المتاحة فقط.'),
-    ).toBeInTheDocument()
-    const guestButton = screen.getByRole('button', {
-      name: 'المتابعة كزائر',
-    })
-    await user.click(guestButton)
+      screen.queryByRole('button', { name: 'المتابعة كزائر' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('مش من فريق العمل في الملعب؟'),
+    ).not.toBeInTheDocument()
 
-    expect(router.state.location.pathname).toBe('/')
+    await navigate('/')
+
     expect(
       await screen.findByRole('heading', {
         level: 1,
         name: 'سلوتي لحجز ملاعب كرة القدم',
       }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'ملاعب كرة القدم' }),
     ).toBeInTheDocument()
     expect(robots()).toEqual(['index, follow'])
     expect(canonical()).toEqual(['https://sloty.baronlearning.com/'])

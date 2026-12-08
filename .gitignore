@@ -31,3 +31,6 @@ references/*.zip
 
 # Scoped agent documentation
 !src/**/AGENTS.md
+
+# Playwright MCP browser-test artifacts (screenshots, logs)
+.playwright-mcp/

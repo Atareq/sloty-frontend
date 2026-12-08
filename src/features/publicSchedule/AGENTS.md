@@ -16,7 +16,7 @@ For the detailed architectural specification, consult [`docs/features/public-sch
   - Driven by the sanitized public availability endpoint.
   - **Zero Dexie / Offline Sync Coupling:** Must **never** read or write to `sloty_local_db` or register with `OfflineSyncCoordinator`.
   - **Zero Dexie / Offline Sync Coupling:** Never reads or writes to `sloty_local_db` or registers with `OfflineSyncCoordinator`.
-  - **Zero Business Mutations:** Guests cannot create bookings, holds, payments, or cancellations.
+  - **Zero Guest Mutations:** Anonymous guests cannot create bookings, holds, payments, or cancellations. The ONLY write on this page is a logged-in **player's** booking request (see §7).
 
 ---
 
@@ -25,6 +25,7 @@ For the detailed architectural specification, consult [`docs/features/public-sch
 - Public requests must pass `omitAuth: true` and `skipAuthRefresh: true` to `apiRequest()`.
 - Must **never** send an `Authorization: Bearer <token>` header, even if an access token exists in browser storage.
 - Must **never** trigger token-refresh attempts or session-expired dialogs on HTTP 401/403 responses.
+- **Exception (player request only):** `createPlayerBookingRequest` and `listPlayerBookingRequests` are authenticated as the logged-in PLAYER. Availability stays anonymous even for logged-in players.
 
 ---
 
@@ -34,6 +35,7 @@ For the detailed architectural specification, consult [`docs/features/public-sch
    - **`AVAILABLE` → `متاح`:** Clickable slot. Highlights with an attention ring and displays localized booking instructions.
    - **`AVAILABLE` → `متاح`:** Clickable slot. Highlights and displays booking/contact instructions.
    - **`UNAVAILABLE` → `غير متاح`:** Disabled, non-clickable card.
+   - **`PENDING_REVIEW` → `قيد المراجعة`:** Disabled amber card — a player request waits for the court manager; nobody else can book it.
 2. **Public HOLD & Private State Boundary:**
    - Backend-blocked and private operational states are represented through the sanitized public availability contract only.
    - The public frontend receives only `AVAILABLE` (`متاح`) or `UNAVAILABLE` (`غير متاح`) and never inspects or renders internal booking statuses.
@@ -89,3 +91,14 @@ For the detailed architectural specification, consult [`docs/features/public-sch
 
 Detailed architectural specification: [`docs/public-schedule-architecture.md`](../../../docs/public-schedule-architecture.md).
 Detailed architectural specification: [`docs/features/public-schedule.md`](../../../docs/features/public-schedule.md).
+
+---
+
+## 7. Player Self-Booking (logged-in PLAYER)
+
+- Enabled per court by the backend: `availability.player_booking` (deposit + payment methods) is non-null only when the owner switched `player_booking_enabled` on in court settings, the court has an active payment method, and a deposit above zero. Slot `price` is filled only then. These are the only prices shown publicly.
+- **Slot tap routing** (`handleSelectSlot`): staff/owner/admin → `PublicStaffSchedulePrompt` (open `/schedule`); court without `player_booking` → `PublicScheduleVisitorPopup` (contact guidance); guest → `PublicBookingAuthPrompt` → `/signup` or `/login` with `state.returnTo` = this schedule + `?date&time&book=1`; player → `PublicBookingRequestSheet`. After auth, `book=1` reopens the sheet for that slot once.
+- `PublicBookingRequestSheet`: progress header (`الخطوة X من 3`), name (prefilled, editable), account phone (read-only), green-selected method cards, copy rows (receiver number, name, amount), optional InstaPay `payment_link` button, **Vodafone Cash is copy-only**, required sender phone + receipt screenshot, sticky `اطلب الحجز`, Rule-3 error messages (`playerBookingErrorMessages`), text draft kept in sessionStorage while the player leaves to pay.
+- After submit: `PublicBookingRequestSuccessSheet` + a **silent** availability refresh (board stays rendered, no scroll jump). The slot then shows `قيد المراجعة`.
+- Player pages: `/signup` (`SignupPage`), `/my-bookings` (`MyBookingsPage`, `PlayerRoute`). Players never enter AppShell; `/` shows court discovery for them. A logged-in player gets the `PageHeader` burger (`PlayerMenu`: الملاعب, طلباتي, عن سلوتي; bottom row: تسجيل الخروج with confirmation + a round call-center button) instead of the login button on `/`, the Public Schedule, and `/my-bookings`.
+- Call center: `CallCenterLink` (`slotyCallCenter` in `shared/config/contact.ts`). It is Sloty's one phone number: the About «اتصل بنا» dials it too.

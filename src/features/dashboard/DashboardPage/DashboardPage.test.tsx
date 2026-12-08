@@ -772,6 +772,6 @@ describe('DashboardPage', () => {
       screen.getByText('لا توجد مبالغ مستحقة للتسليم حاليًا'),
     ).toBeInTheDocument()
     expect(screen.getAllByText('-')).not.toHaveLength(0)
-    expect(screen.getAllByText('0 جنيه')).not.toHaveLength(0)
+    expect(screen.getAllByText('0 ج.م')).not.toHaveLength(0)
   })
 })

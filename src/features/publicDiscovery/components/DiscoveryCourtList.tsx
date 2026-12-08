@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, Clock3, MapPin } from 'lucide-react'
+import { CalendarDays, Clock3, MapPin, Zap } from 'lucide-react'
 import { AppButton } from '../../../shared/components/AppButton/AppButton'
 import { AppCard } from '../../../shared/components/AppCard/AppCard'
 import { formatArabicDateWithWeekday } from '../../../shared/utils/date'
@@ -57,6 +57,10 @@ function getFilteredEmptyMessage(
       : courtDiscoveryCopy.emptyDayOnly
   }
 
+  if (activeSearch.playerBookingOnly) {
+    return courtDiscoveryCopy.emptyOnlineBooking
+  }
+
   return courtDiscoveryCopy.empty
 }
 
@@ -99,6 +103,7 @@ export function DiscoveryCourtList({
     useState<DiscoveryCourtOption | null>(null)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [selectedTimes, setSelectedTimes] = useState<string[]>([])
+  const [playerBookingOnly, setPlayerBookingOnly] = useState(false)
   const [sheetMode, setSheetMode] = useState<DiscoveryFilterSheetMode>(null)
   const [isCourtSheetOpen, setIsCourtSheetOpen] = useState(false)
 
@@ -117,7 +122,9 @@ export function DiscoveryCourtList({
         ? courtDiscoveryCopy.matchingTimesHeading
         : activeSearch.date
           ? courtDiscoveryCopy.availableDayHeading
-          : courtDiscoveryCopy.selectedCourtHeading
+          : activeSearch.courtId != null
+            ? courtDiscoveryCopy.selectedCourtHeading
+            : courtDiscoveryCopy.onlineBookingHeading
       : null
 
   const emptyMessage = getFilteredEmptyMessage(
@@ -143,16 +150,18 @@ export function DiscoveryCourtList({
   }
 
   /**
-   * Applies a selection immediately: a Backend search while a Court or day is
-   * selected, otherwise the default Phase 1 browse. Times only travel with
-   * their day, so stale times from another date are never sent.
+   * Applies a selection immediately: a Backend search while a Court, day, or
+   * the online-booking chip is selected, otherwise the default Phase 1 browse.
+   * Times only travel with their day, so stale times from another date are
+   * never sent.
    */
   function applyFilters(
     court: DiscoveryCourtOption | null,
     date: string | null,
     times: readonly string[],
+    onlineOnly: boolean = playerBookingOnly,
   ): void {
-    if (court === null && date === null) {
+    if (court === null && date === null && !onlineOnly) {
       clearSearch()
       return
     }
@@ -161,7 +170,14 @@ export function DiscoveryCourtList({
       date,
       times: date ? [...times] : [],
       ...(court ? { courtId: court.courtId } : {}),
+      ...(onlineOnly ? { playerBookingOnly: true } : {}),
     })
+  }
+
+  function handleTogglePlayerBooking(): void {
+    const next = !playerBookingOnly
+    setPlayerBookingOnly(next)
+    applyFilters(selectedCourt, selectedDate, selectedTimes, next)
   }
 
   function handleSelectCourt(nextCourt: DiscoveryCourtOption): void {
@@ -317,6 +333,24 @@ export function DiscoveryCourtList({
           </span>
         </button>
 
+        <button
+          aria-pressed={playerBookingOnly}
+          className={[
+            'inline-flex max-w-full min-h-11 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sloty-primary)]/30',
+            playerBookingOnly
+              ? 'border-[var(--sloty-primary)] bg-[var(--sloty-soft-mint)] text-[var(--sloty-primary-dark)]'
+              : 'border-[var(--sloty-border)] bg-[var(--sloty-bg)] text-[var(--sloty-text-primary)] hover:border-[var(--sloty-primary)]/50 hover:bg-[var(--sloty-soft-mint)]/60',
+          ].join(' ')}
+          data-testid="discovery-online-booking-toggle"
+          onClick={handleTogglePlayerBooking}
+          type="button"
+        >
+          <Zap
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0 text-[var(--sloty-primary)]"
+          />
+          <span>{courtDiscoveryCopy.onlineBookingOnly}</span>
+        </button>
       </div>
 
       {/* Filtered Results Heading */}

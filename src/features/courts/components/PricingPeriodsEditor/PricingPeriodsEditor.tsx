@@ -1,7 +1,6 @@
 import { AlertCircle, Clock, Plus, Trash2 } from 'lucide-react'
 import { AppButton } from '../../../../shared/components/AppButton/AppButton'
 import { settingsCopy } from '../../../../shared/copy/appCopy'
-import { formatTime12Hour } from '../../../schedule/scheduleBoard.helpers'
 import { normalizeTimeString } from '../CourtWorkingHoursSection/courtWorkingHours.helpers'
 
 export interface PricingPeriodDraft {
@@ -27,36 +26,7 @@ export interface PricingPeriodsEditorProps {
 }
 
 const inputClass =
-  'h-10 w-full rounded-xl border border-[var(--sloty-border)] bg-[var(--sloty-bg)] px-3 text-sm font-semibold text-[var(--sloty-text-primary)] outline-none transition focus:border-[var(--sloty-primary)] focus:bg-white focus:ring-2 focus:ring-[var(--sloty-primary)]/15 disabled:cursor-not-allowed disabled:opacity-50'
-
-function formatPeriodSummary(
-  startsAt: string,
-  endsAt: string,
-  price: string,
-): string | null {
-  if (!startsAt && !endsAt && !price) {
-    return null
-  }
-
-  const parts: string[] = []
-
-  if (startsAt && endsAt) {
-    const formattedStart = formatTime12Hour(startsAt)
-    const formattedEnd =
-      normalizeTimeString(endsAt) === '00:00'
-        ? '12:00 منتصف الليل'
-        : formatTime12Hour(endsAt)
-    parts.push(`من ${formattedStart} إلى ${formattedEnd}`)
-  } else if (startsAt) {
-    parts.push(`من ${formatTime12Hour(startsAt)}`)
-  }
-
-  if (price && Number(price) >= 0) {
-    parts.push(`${price} ج.م`)
-  }
-
-  return parts.length > 0 ? parts.join(' · ') : null
-}
+  'h-11 w-full rounded-xl border border-[var(--sloty-border)] bg-[var(--sloty-bg)] px-3 text-base font-semibold sm:text-sm text-[var(--sloty-text-primary)] outline-none transition focus:border-[var(--sloty-primary)] focus:bg-white focus:ring-2 focus:ring-[var(--sloty-primary)]/15 disabled:cursor-not-allowed disabled:opacity-50'
 
 /**
  * Modernized presentational work-and-price period cards used inside Court settings.
@@ -75,20 +45,6 @@ export function PricingPeriodsEditor({
 }: PricingPeriodsEditorProps) {
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-black text-[var(--sloty-text-primary)]">
-            فترات العمل والأسعار
-          </h3>
-          <p className="text-xs text-[var(--sloty-text-muted)]">
-            حدد فترات إتاحة الملعب للحجز وسعر الساعة لكل فترة
-          </p>
-        </div>
-        <span className="rounded-full border border-[var(--sloty-border)] bg-[var(--sloty-bg)] px-2.5 py-0.5 text-xs font-bold text-[var(--sloty-text-muted)]">
-          {periods.length} {periods.length === 1 ? 'فترة' : 'فترات'}
-        </span>
-      </div>
-
       {periods.length === 0 ? (
         <p className="rounded-xl bg-[var(--sloty-bg)] px-3 py-2 text-sm font-bold text-[var(--sloty-text-muted)]">
           لا توجد فترات عمل لهذا اليوم.
@@ -98,11 +54,6 @@ export function PricingPeriodsEditor({
       <div className="space-y-3">
         {periods.map((period, index) => {
           const hasError = Boolean(errors[period.localId])
-          const summary = formatPeriodSummary(
-            period.starts_at,
-            period.ends_at,
-            period.price,
-          )
 
           return (
             <div
@@ -114,32 +65,21 @@ export function PricingPeriodsEditor({
               ].join(' ')}
               key={period.localId}
             >
-              {/* Period Header: Index, Summary Pill & Delete */}
-              <div className="flex items-center justify-between gap-2 border-b border-[var(--sloty-border)]/60 pb-2.5">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="inline-flex h-6 shrink-0 items-center justify-center rounded-lg border border-[var(--sloty-border)] bg-[var(--sloty-bg)] px-2.5 text-xs font-black text-[var(--sloty-text-primary)]">
-                    فترة {index + 1}
-                  </span>
-                  {summary ? (
-                    <span className="truncate rounded-full bg-[var(--sloty-soft-mint)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--sloty-primary-dark)]">
-                      {summary}
-                    </span>
-                  ) : null}
-                </div>
-
-                <AppButton
-                  className="shrink-0 text-xs py-1 px-2.5"
+              {/* Period header: number + quiet delete (Rule 7: not a loud red block) */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-black text-[var(--sloty-text-primary)]">
+                  فترة {index + 1}
+                </span>
+                <button
+                  aria-label="حذف الفترة"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-2 text-xs font-bold text-[var(--sloty-danger)] transition hover:bg-[var(--sloty-danger-soft)] disabled:opacity-50"
                   disabled={disabled}
                   onClick={() => onRemove(period.localId)}
                   type="button"
-                  variant="danger"
                 >
-                  <Trash2
-                    aria-hidden="true"
-                    className="ml-1 inline h-3.5 w-3.5"
-                  />
-                  حذف الفترة
-                </AppButton>
+                  <Trash2 aria-hidden="true" className="h-4 w-4" />
+                  حذف
+                </button>
               </div>
 
               {/* Period Inputs Grid */}

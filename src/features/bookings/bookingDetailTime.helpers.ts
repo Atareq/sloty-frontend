@@ -1,3 +1,5 @@
+import { APP_DISPLAY_LOCALE } from '../../shared/utils/locale'
+
 const BOOKING_DETAIL_TIME_ZONE = 'Africa/Cairo'
 
 export interface BookingDetailTimePresentation {
@@ -11,7 +13,7 @@ export interface BookingDetailDateTimeRange {
   end: BookingDetailTimePresentation
 }
 
-const bookingDetailDateFormatter = new Intl.DateTimeFormat('ar-EG', {
+const bookingDetailDateFormatter = new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
   day: 'numeric',
   month: 'long',
   timeZone: BOOKING_DETAIL_TIME_ZONE,

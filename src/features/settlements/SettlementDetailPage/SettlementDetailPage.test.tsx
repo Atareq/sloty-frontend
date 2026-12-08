@@ -104,7 +104,7 @@ describe('SettlementDetailPage', () => {
 
     expect(await screen.findByText('المحصل')).toBeInTheDocument()
     expect(screen.getAllByText('Ahmed Staff')).not.toHaveLength(0)
-    expect(screen.getByText('2,000.00 جنيه')).toBeInTheDocument()
+    expect(screen.getByText('2,000.00 ج.م')).toBeInTheDocument()
     expect(screen.getByText('Shift settlement')).toBeInTheDocument()
     expect(screen.getByText('Owner User')).toBeInTheDocument()
     expect(screen.queryByText('#101')).not.toBeInTheDocument()

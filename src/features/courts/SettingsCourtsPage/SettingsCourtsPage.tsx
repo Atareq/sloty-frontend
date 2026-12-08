@@ -6,6 +6,7 @@ import { canManagePricing, canManageWorkingHours } from '../../../core/auth/auth
 import { extractResults } from '../../../shared/api/pagination.helpers'
 import { AppButton } from '../../../shared/components/AppButton/AppButton'
 import { AppCard } from '../../../shared/components/AppCard/AppCard'
+import { formatMoneyAmount } from '../../../shared/utils/money'
 import { listCourts } from '../courtsApi'
 import { formatCourtPricingSummary } from '../courtPricing.helpers'
 import type { Court } from '../courts.types'
@@ -108,7 +109,7 @@ export function SettingsCourtsPage() {
                   سعر الحجز: {formatCourtPricingSummary(court)}
                 </p>
                 <p className="text-xs font-bold text-[var(--sloty-text-muted)]">
-                  الحد الأدنى للعربون: {court.minimum_deposit} جنيه
+                  الحد الأدنى للعربون: {formatMoneyAmount(court.minimum_deposit, { suffix: 'ج.م' })}
                 </p>
                 <p className="text-xs font-bold text-[var(--sloty-text-muted)]">
                   مهلة الاسترداد:{' '}

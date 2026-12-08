@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { courtSurfaceLabels, parseCourtSurfaceType } from '../../../shared/court/courtSurface'
+import { getCourtSizeLabel } from '../../../shared/court/courtSize'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { LogIn } from 'lucide-react'
 import { PageHeader } from '../../../shared/components/PageHeader/PageHeader'
@@ -6,7 +8,12 @@ import { AppDateNavigator } from '../../../shared/components/AppDateNavigator/Ap
 import { AppCard } from '../../../shared/components/AppCard/AppCard'
 import { formatDateInputValue } from '../../../shared/utils/date'
 import { getApiErrorMessage } from '../../../core/api/apiError.helpers'
+import { buildPlayerReturnState } from '../../../core/auth/playerReturnTo'
+import { useAuth } from '../../../core/auth/useAuth'
+import { PlayerMenu } from '../../../layout/PlayerMenu/PlayerMenu'
+import { formatArabicDateWithWeekday } from '../../../shared/utils/date'
 import {
+  buildPublicCourtSchedulePath,
   findMatchingPublicScheduleHandoffSlotId,
   getEgyptToday,
   getPublicScheduleDateWindow,
@@ -15,7 +22,17 @@ import {
   parsePublicScheduleHandoffSearch,
 } from '../publicSchedule.helpers'
 import { getPublicCourtAvailability } from '../publicScheduleApi'
-import type { PublicCourtAvailabilityResponse } from '../publicSchedule.types'
+import type {
+  PlayerBookingRequest,
+  PublicCourtAvailabilityResponse,
+  PublicScheduleSlot,
+} from '../publicSchedule.types'
+import { PublicBookingRequestSheet } from '../components/PublicBookingRequestSheet'
+import { PublicBookingRequestSuccessSheet } from '../components/PublicBookingRequestSuccessSheet'
+import {
+  PublicBookingAuthPrompt,
+  PublicStaffSchedulePrompt,
+} from '../components/PublicSlotPrompts'
 import { PublicSlotCard } from '../components/PublicSlotCard'
 import { PublicScheduleVisitorPopup } from '../components/PublicScheduleVisitorPopup'
 import { ShareCourtScheduleButton } from '../components/ShareCourtScheduleButton'
@@ -48,10 +65,16 @@ const publicStatusLegend = [
     className: 'border-[#22C55E] bg-white',
   },
   {
+    label: 'قيد المراجعة',
+    className: 'border-[var(--sloty-hold)] bg-[var(--sloty-hold-soft)]',
+  },
+  {
     label: 'غير متاح',
     className: 'border-slate-300 bg-slate-100',
   },
 ]
+
+type PublicSlotSheet = 'visitor' | 'auth' | 'staff' | 'booking' | null
 
 /**
  * Public guest schedule page.
@@ -71,6 +94,7 @@ export function PublicSchedulePage() {
   }>()
   const location = useLocation()
   const navigate = useNavigate()
+  const { currentUser, isOperational, isPlayer } = useAuth()
 
   const courtIdNumber = Number(courtId)
   const isParamsValid = Boolean(
@@ -98,7 +122,15 @@ export function PublicSchedulePage() {
     useState<PublicCourtAvailabilityResponse | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [isVisitorPopupOpen, setIsVisitorPopupOpen] = useState(false)
+  const [activeSheet, setActiveSheet] = useState<PublicSlotSheet>(null)
+  const [isPlayerMenuOpen, setIsPlayerMenuOpen] = useState(false)
+  const [selectedSlot, setSelectedSlot] = useState<PublicScheduleSlot | null>(null)
+  const [submittedRequest, setSubmittedRequest] =
+    useState<PlayerBookingRequest | null>(null)
+  // Bumped after a player request to refresh slots without blanking the board.
+  const [reloadKey, setReloadKey] = useState(0)
+  const isSilentReloadRef = useRef(false)
+  const hasAutoOpenedBookingRef = useRef(false)
 
   const dateWindow = useMemo(() => getPublicScheduleDateWindow(), [])
 
@@ -120,7 +152,11 @@ export function PublicSchedulePage() {
     const controller = new AbortController()
 
     async function loadAvailability(): Promise<void> {
-      setIsLoading(true)
+      // A silent refresh keeps the current board (no height collapse, no
+      // scroll jump — DESIGN.md Rule 4).
+      if (!isSilentReloadRef.current) {
+        setIsLoading(true)
+      }
       setError(null)
 
       try {
@@ -145,6 +181,7 @@ export function PublicSchedulePage() {
       } finally {
         if (!controller.signal.aborted) {
           setIsLoading(false)
+          isSilentReloadRef.current = false
         }
       }
     }
@@ -154,7 +191,7 @@ export function PublicSchedulePage() {
     return () => {
       controller.abort()
     }
-  }, [clubSlug, courtIdNumber, isParamsValid, selectedDate])
+  }, [clubSlug, courtIdNumber, isParamsValid, reloadKey, selectedDate])
 
   const slots = useMemo(() => {
     if (!availability) {
@@ -215,6 +252,26 @@ export function PublicSchedulePage() {
     [slots],
   )
 
+  // Back from sign-up/login with `&book=1`: reopen the request for that slot.
+  useEffect(() => {
+    if (
+      hasAutoOpenedBookingRef.current ||
+      !isPlayer ||
+      !availability?.player_booking ||
+      !activeHandoffSlotId ||
+      new URLSearchParams(location.search).get('book') !== '1'
+    ) {
+      return
+    }
+    const handoffSlot = slots.find((slot) => slot.id === activeHandoffSlotId)
+    hasAutoOpenedBookingRef.current = true
+    if (handoffSlot?.isAvailable) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time handoff after auth
+      setSelectedSlot(handoffSlot)
+      setActiveSheet('booking')
+    }
+  }, [activeHandoffSlotId, availability, isPlayer, location.search, slots])
+
   const availableCount = useMemo(
     () => slots.filter((slot) => slot.isAvailable).length,
     [slots],
@@ -230,8 +287,44 @@ export function PublicSchedulePage() {
     }
   }
 
-  function handleSelectSlot(): void {
-    setIsVisitorPopupOpen(true)
+  /**
+   * Routes a tap on an available slot by who is looking:
+   * staff → open the operational schedule; court without self-booking →
+   * contact guidance; guest → sign up / log in (then back to this slot);
+   * player → the booking request sheet.
+   */
+  function handleSelectSlot(slot: PublicScheduleSlot): void {
+    setSelectedSlot(slot)
+    if (isOperational) {
+      setActiveSheet('staff')
+    } else if (!availability?.player_booking) {
+      setActiveSheet('visitor')
+    } else if (isPlayer) {
+      setActiveSheet('booking')
+    } else {
+      setActiveSheet('auth')
+    }
+  }
+
+  function buildSlotReturnPath(slot: PublicScheduleSlot): string {
+    const basePath = buildPublicCourtSchedulePath(clubSlug ?? '', courtIdNumber, {
+      date: availability?.date ?? selectedDate,
+      time: slot.startTime,
+    })
+    return `${basePath}${basePath.includes('?') ? '&' : '?'}book=1`
+  }
+
+  function goToPlayerAuth(target: '/signup' | '/login'): void {
+    const returnTo = selectedSlot ? buildSlotReturnPath(selectedSlot) : location.pathname
+    setActiveSheet(null)
+    navigate(target, { state: buildPlayerReturnState(returnTo) })
+  }
+
+  function handleRequestSubmitted(request: PlayerBookingRequest): void {
+    setActiveSheet(null)
+    setSubmittedRequest(request)
+    isSilentReloadRef.current = true
+    setReloadKey((key) => key + 1)
   }
 
   function handleMorningGuidance(): void {
@@ -257,12 +350,23 @@ export function PublicSchedulePage() {
   }
 
   const courtTitle = availability?.court?.name || 'جدول المواعيد'
+  const surfaceType = parseCourtSurfaceType(availability?.court?.surface_type)
+  const courtFacts = [
+    getCourtSizeLabel(availability?.court?.players_count),
+    surfaceType ? courtSurfaceLabels[surfaceType] : null,
+  ].filter((fact): fact is string => Boolean(fact))
+  const scheduleSubtitle =
+    courtFacts.length > 0
+      ? `${courtFacts.join(' · ')} · مواعيد الحجز المتاحة`
+      : 'مواعيد الحجز المتاحة للملعب'
+  // Hidden when the owner left it empty.
+  const courtDescription = availability?.court?.description?.trim() || null
   const clubName = availability?.club?.name || null
 
-  const loginButton = (
+  const loginButton = isPlayer ? null : (
     <button
       aria-label="تسجيل الدخول لفريق العمل"
-      className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl text-sm font-bold transition focus:outline-none focus:ring-2 w-11 px-0 sm:w-auto sm:px-4 bg-white/15 text-white hover:bg-white/25 focus:ring-white/70"
+      className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl text-sm font-bold transition focus:outline-none focus:ring-2 w-11 px-0 sm:w-auto sm:px-4 border border-white/70 bg-white text-[var(--sloty-primary-dark)] shadow-sm hover:bg-[var(--sloty-soft-mint)] focus:ring-white/80"
       data-testid="public-schedule-login-button"
       onClick={handleLoginClick}
       type="button"
@@ -277,10 +381,17 @@ export function PublicSchedulePage() {
       <div className="min-h-screen bg-[var(--sloty-bg)] p-4" dir="rtl">
         <PageHeader
           endAction={loginButton}
+          onMenuClick={() => setIsPlayerMenuOpen(true)}
           showHomeButton={false}
-          showMenuButton={false}
+          showMenuButton={isPlayer}
           title="جدول المواعيد"
         />
+        {isPlayer ? (
+          <PlayerMenu
+            isOpen={isPlayerMenuOpen}
+            onClose={() => setIsPlayerMenuOpen(false)}
+          />
+        ) : null}
         <div className="mx-auto mt-8 max-w-lg">
           <AppCard className="p-6 text-center space-y-3">
             <p className="text-base font-bold text-[var(--sloty-danger)]">
@@ -315,18 +426,70 @@ export function PublicSchedulePage() {
       <PageHeader
         clubName={clubName}
         endAction={headerActions}
+        onMenuClick={() => setIsPlayerMenuOpen(true)}
         showHomeButton={false}
-        showMenuButton={false}
-        subtitle="مواعيد الحجز المتاحة للملعب"
+        showMenuButton={isPlayer}
+        subtitle={scheduleSubtitle}
         title={courtTitle}
       />
+      {isPlayer ? (
+        <PlayerMenu
+          isOpen={isPlayerMenuOpen}
+          onClose={() => setIsPlayerMenuOpen(false)}
+        />
+      ) : null}
 
       <PublicScheduleVisitorPopup
-        isOpen={isVisitorPopupOpen}
-        onClose={() => setIsVisitorPopupOpen(false)}
+        isOpen={activeSheet === 'visitor'}
+        onClose={() => setActiveSheet(null)}
       />
+      <PublicBookingAuthPrompt
+        isOpen={activeSheet === 'auth'}
+        onClose={() => setActiveSheet(null)}
+        onLogin={() => goToPlayerAuth('/login')}
+        onSignup={() => goToPlayerAuth('/signup')}
+      />
+      <PublicStaffSchedulePrompt
+        isOpen={activeSheet === 'staff'}
+        onClose={() => setActiveSheet(null)}
+        onOpenSchedule={() => navigate('/schedule')}
+      />
+      {activeSheet === 'booking' &&
+      selectedSlot &&
+      availability?.player_booking &&
+      clubSlug ? (
+        <PublicBookingRequestSheet
+          accountPhone={currentUser?.player?.phone_number ?? currentUser?.phone_number ?? null}
+          clubSlug={clubSlug}
+          courtId={courtIdNumber}
+          courtName={availability.court.name}
+          dateLabel={formatArabicDateWithWeekday(availability.date)}
+          defaultName={currentUser?.player?.full_name ?? ''}
+          isOpen
+          onClose={() => setActiveSheet(null)}
+          onSubmitted={handleRequestSubmitted}
+          playerBooking={availability.player_booking}
+          slot={selectedSlot}
+        />
+      ) : null}
+      {submittedRequest ? (
+        <PublicBookingRequestSuccessSheet
+          courtPhone={availability?.club.phone_number ?? null}
+          onClose={() => setSubmittedRequest(null)}
+          request={submittedRequest}
+        />
+      ) : null}
 
       <main className="mx-auto max-w-7xl space-y-4 px-3 py-4 sm:px-6 sm:py-6">
+        {courtDescription ? (
+          <p
+            className="whitespace-pre-line break-words px-1 text-sm font-semibold leading-6 text-[var(--sloty-text-muted)]"
+            data-testid="public-schedule-court-description"
+          >
+            {courtDescription}
+          </p>
+        ) : null}
+
         {/* Date Navigator bounded to 32 days */}
         <AppCard className="p-3 sm:p-4">
           <AppDateNavigator

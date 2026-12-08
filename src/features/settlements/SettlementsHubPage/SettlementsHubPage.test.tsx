@@ -826,7 +826,7 @@ describe('SettlementsHubPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'الإحصائيات الشهرية' }),
     ).toBeInTheDocument()
-    expect(await screen.findByText('5,250 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('5,250 ج.م')).toBeInTheDocument()
     expect(screen.getByText('42')).toBeInTheDocument()
     expect(mockedGetCourtMonthlyStatistics).toHaveBeenCalledWith(
       'nasr-club',

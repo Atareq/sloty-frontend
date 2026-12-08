@@ -20,6 +20,27 @@ export function loginWithPassword(payload: LoginRequest): Promise<TokenPair> {
   })
 }
 
+export interface PlayerRegistrationRequest {
+  phone_number: string
+  password: string
+  full_name: string
+}
+
+/**
+ * Player self sign-up. Always anonymous (no stale token, no refresh) and
+ * returns a JWT pair so the player is logged in immediately.
+ */
+export function registerPlayer(
+  payload: PlayerRegistrationRequest,
+): Promise<TokenPair> {
+  return apiRequest<TokenPair>(apiEndpoints.auth.playerRegister, {
+    method: 'POST',
+    body: payload,
+    omitAuth: true,
+    skipAuthRefresh: true,
+  })
+}
+
 export function refreshAccessToken(
   payload: RefreshTokenRequest,
 ): Promise<Pick<TokenPair, 'access'>> {

@@ -104,11 +104,11 @@ describe('CompleteBookingConfirmSheet', () => {
     expect(await screen.findByText('استمرار الموعد الأسبوعي'))
       .toBeInTheDocument()
     expect(screen.getByText('سعر الحجز')).toBeInTheDocument()
-    expect(screen.getByText('350.00 جنيه')).toBeInTheDocument()
+    expect(screen.getByText('350.00 ج.م')).toBeInTheDocument()
     expect(
       screen.getByText(/أقل عربون تقدر تسجل بيه/, { selector: 'p' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('150.00 جنيه')).toBeInTheDocument()
+    expect(screen.getByText('150.00 ج.م')).toBeInTheDocument()
     expect(screen.getByText('09:00 PM - 08:00 PM')).toHaveAttribute(
       'dir',
       'ltr',

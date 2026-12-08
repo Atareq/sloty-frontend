@@ -33,7 +33,7 @@ describe('SettlementTransactionsList', () => {
     })
 
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByText('500.00 جنيه')).not.toBeInTheDocument()
+    expect(screen.queryByText('500.00 ج.م')).not.toBeInTheDocument()
     expect(screen.queryByText('ملعب 1')).not.toBeInTheDocument()
   })
 
@@ -49,8 +49,8 @@ describe('SettlementTransactionsList', () => {
     expect(screen.getByRole('button', {
       name: /المعاملات المرتبطة ▲\s*2/,
     })).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText('500.00 جنيه')).toBeInTheDocument()
-    expect(screen.getByText('250.00 جنيه')).toBeInTheDocument()
+    expect(screen.getByText('500.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('250.00 ج.م')).toBeInTheDocument()
     expect(screen.getByText('ملعب 1')).toBeInTheDocument()
     expect(screen.getByText('wallet-123')).toBeInTheDocument()
 
@@ -61,7 +61,7 @@ describe('SettlementTransactionsList', () => {
     expect(screen.getByRole('button', {
       name: /المعاملات المرتبطة ▼\s*2/,
     })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByText('500.00 جنيه')).not.toBeInTheDocument()
+    expect(screen.queryByText('500.00 ج.م')).not.toBeInTheDocument()
   })
 
   it('shows one related transaction after the user expands the section', async () => {
@@ -79,7 +79,7 @@ describe('SettlementTransactionsList', () => {
     expect(screen.getByRole('button', {
       name: /المعاملات المرتبطة ▲\s*1/,
     })).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText('500.00 جنيه')).toBeInTheDocument()
+    expect(screen.getByText('500.00 ج.م')).toBeInTheDocument()
     expect(screen.getByText('ملعب 1')).toBeInTheDocument()
   })
 

@@ -27,6 +27,7 @@ function makeCourt(overrides: Partial<DiscoveryCourt> = {}): DiscoveryCourt {
     addressLabel: 'شارع عباس العقاد، القاهرة',
     imageUrl: 'https://images.example/courts/1.jpg',
     matchingTimes: [],
+    acceptsPlayerBooking: false,
     ...overrides,
   }
 }
@@ -121,9 +122,96 @@ describe('DiscoveryCourtList', () => {
     renderList()
 
     const card = await screen.findByTestId('discovery-court-card')
-    for (const forbidden of ['جنيه', 'تقييم', 'مراجعة', 'متاح', 'غير متاح', 'نجوم']) {
+    for (const forbidden of ['ج.م', 'تقييم', 'مراجعة', 'متاح', 'غير متاح', 'نجوم']) {
       expect(card.textContent).not.toContain(forbidden)
     }
+  })
+
+  it('shows the grass type chip only when the owner set it', async () => {
+    mockedListPublicCourts.mockResolvedValueOnce(
+      makePage([
+        makeCourt({ surfaceType: 'NATURAL_GRASS', sizeLabel: 'خماسي' }),
+        makeCourt({ key: 'testing:2', courtId: 2, courtName: 'Second Court' }),
+      ]),
+    )
+    renderList()
+
+    const cards = await screen.findAllByTestId('discovery-court-card')
+    expect(within(cards[0]).getByText('نجيلة طبيعية')).toBeInTheDocument()
+    expect(within(cards[0]).getByText('خماسي')).toBeInTheDocument()
+    expect(within(cards[1]).queryByText(/نجيلة/)).not.toBeInTheDocument()
+    expect(within(cards[1]).queryByText('خماسي')).not.toBeInTheDocument()
+  })
+
+  it('flags each Court picture with online booking or view-only', async () => {
+    mockedListPublicCourts.mockResolvedValueOnce(
+      makePage([
+        makeCourt({ acceptsPlayerBooking: true }),
+        makeCourt({ key: 'testing:2', courtId: 2, courtName: 'Second Court' }),
+      ]),
+    )
+    renderList()
+
+    const cards = await screen.findAllByTestId('discovery-court-card')
+    expect(within(cards[0]).getByTestId('discovery-booking-flag')).toHaveTextContent('احجز أونلاين')
+    expect(within(cards[1]).getByTestId('discovery-booking-flag')).toHaveTextContent('المواعيد بس')
+  })
+
+  it('filters to Courts players can book online, then back to the full list', async () => {
+    const user = userEvent.setup()
+    mockedListPublicCourts.mockResolvedValue(makePage([makeCourt()]))
+    mockedSearchPublicCourts.mockResolvedValueOnce(
+      makePage([
+        makeCourt({
+          key: 'testing:7',
+          courtId: 7,
+          courtName: 'ملعب أونلاين',
+          acceptsPlayerBooking: true,
+        }),
+      ]),
+    )
+    renderList()
+
+    await screen.findByRole('link', { name: 'Testing Main Court' })
+    const toggle = screen.getByTestId('discovery-online-booking-toggle')
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+
+    await user.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(mockedSearchPublicCourts).toHaveBeenCalledWith(
+      { date: null, times: [], playerBookingOnly: true, page: 1 },
+      { signal: expect.any(AbortSignal) },
+    )
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'ملاعب بتتحجز أونلاين' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'ملعب أونلاين' })).toBeInTheDocument()
+
+    await user.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(await screen.findByRole('link', { name: 'Testing Main Court' })).toBeInTheDocument()
+    expect(mockedSearchPublicCourts).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the online-booking filter when a day is picked, and says so when nothing matches', async () => {
+    const user = userEvent.setup()
+    mockedListPublicCourts.mockResolvedValueOnce(makePage([makeCourt()]))
+    mockedSearchPublicCourts.mockResolvedValue(makePage([]))
+    renderList()
+
+    await screen.findByRole('link', { name: 'Testing Main Court' })
+    await user.click(screen.getByTestId('discovery-online-booking-toggle'))
+    expect(await screen.findByText('مفيش ملاعب بتتحجز أونلاين حاليًا.')).toBeInTheDocument()
+
+    await user.click(screen.getByTestId('discovery-day-trigger'))
+    const selectedDate = await selectFirstAvailableDay(user)
+
+    expect(mockedSearchPublicCourts).toHaveBeenLastCalledWith(
+      { date: selectedDate, times: [], playerBookingOnly: true, page: 1 },
+      { signal: expect.any(AbortSignal) },
+    )
   })
 
   it('shows a neutral placeholder when the Court has no image', async () => {
@@ -1970,8 +2058,9 @@ describe('DiscoveryCourtList', () => {
       await user.click(screen.getByTestId('discovery-day-trigger'))
       await selectFirstAvailableDay(user)
 
+      // Court, day, times, and the online-booking chip; nothing else.
       const filterBar = screen.getByTestId('discovery-filter-bar')
-      expect(within(filterBar).getAllByRole('button')).toHaveLength(3)
+      expect(within(filterBar).getAllByRole('button')).toHaveLength(4)
       expect(screen.queryByRole('button', { name: 'مسح الاختيارات' })).not.toBeInTheDocument()
       expect(screen.queryByTestId('discovery-clear-button')).not.toBeInTheDocument()
     })

@@ -37,6 +37,7 @@ function renderProtectedRoute() {
       <MemoryRouter initialEntries={['/private']}>
         <Routes>
           <Route element={<p>صفحة تسجيل الدخول</p>} path="/login" />
+          <Route element={<p>الملاعب للاعبين</p>} path="/" />
           <Route
             element={<p>لا يوجد صلاحية تشغيلية</p>}
             path="/no-operational-access"
@@ -101,7 +102,7 @@ describe('ProtectedRoute', () => {
     },
   )
 
-  it('redirects authenticated PLAYER accounts to /no-operational-access without clearing tokens', async () => {
+  it('redirects authenticated PLAYER accounts to court discovery (/) without clearing tokens', async () => {
     const validToken = createDevAccessToken('STAFF')
     setAccessToken(validToken)
     mockedFetchCurrentUserProfile.mockResolvedValueOnce({
@@ -111,8 +112,8 @@ describe('ProtectedRoute', () => {
 
     renderProtectedRoute()
 
-    expect(await screen.findByText('لا يوجد صلاحية تشغيلية')).toBeInTheDocument()
-    expect(screen.queryByText('صفحة تسجيل الدخول')).not.toBeInTheDocument()
+    expect(await screen.findByText('الملاعب للاعبين')).toBeInTheDocument()
+    expect(screen.queryByText('لا يوجد صلاحية تشغيلية')).not.toBeInTheDocument()
     expect(getAccessToken()).toBe(validToken)
   })
 

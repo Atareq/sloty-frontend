@@ -646,7 +646,14 @@ export function DashboardPage() {
                 <p className="text-sm font-bold text-[var(--sloty-text-muted)]">
                   الحجوزات
                 </p>
-                <p className="text-2xl font-black text-[var(--sloty-primary-dark)]">
+                {/* A count reads as a big number; the empty sentence stays body size. */}
+                <p
+                  className={
+                    scopedSummary.summary.total_bookings === 0
+                      ? 'text-base font-bold text-[var(--sloty-text-muted)]'
+                      : 'text-2xl font-black text-[var(--sloty-primary-dark)]'
+                  }
+                >
                   {getBookingCountCopy(
                     scopedSummary.summary.total_bookings,
                     isTodaySummary,

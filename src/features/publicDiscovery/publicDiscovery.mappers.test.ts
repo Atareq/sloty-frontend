@@ -57,6 +57,35 @@ describe('publicDiscovery mappers', () => {
     ])
   })
 
+  it('keeps a known grass type and drops unknown or missing ones', () => {
+    expect(
+      mapPublicCourtDiscoveryItem(makeItem({ surface_type: 'NATURAL_GRASS' })).surfaceType,
+    ).toBe('NATURAL_GRASS')
+    expect(
+      mapPublicCourtDiscoveryItem(makeItem({ surface_type: 'CLAY' })),
+    ).not.toHaveProperty('surfaceType')
+    expect(mapPublicCourtDiscoveryItem(makeItem({ surface_type: null }))).not.toHaveProperty(
+      'surfaceType',
+    )
+  })
+
+  it('labels the court size and drops a missing players count', () => {
+    expect(mapPublicCourtDiscoveryItem(makeItem({ players_count: 12 })).sizeLabel).toBe('سداسي')
+    expect(mapPublicCourtDiscoveryItem(makeItem({ players_count: null }))).not.toHaveProperty(
+      'sizeLabel',
+    )
+  })
+
+  it('flags a Court as bookable online only when Backend says true', () => {
+    expect(
+      mapPublicCourtDiscoveryItem(makeItem({ accepts_player_booking: true })).acceptsPlayerBooking,
+    ).toBe(true)
+    expect(
+      mapPublicCourtDiscoveryItem(makeItem({ accepts_player_booking: false })).acceptsPlayerBooking,
+    ).toBe(false)
+    expect(mapPublicCourtDiscoveryItem(makeItem()).acceptsPlayerBooking).toBe(false)
+  })
+
   it('builds the address from real fields without repeating a place name', () => {
     expect(mapPublicCourtDiscoveryItem(makeItem()).addressLabel).toBe(
       'شارع عباس العقاد، القاهرة',

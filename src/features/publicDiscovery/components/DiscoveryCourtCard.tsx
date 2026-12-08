@@ -1,9 +1,13 @@
 import { useState } from 'react'
-import { ChevronLeft, ImageOff, MapPin } from 'lucide-react'
+import { ChevronLeft, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
+import { CourtSizeChip } from '../../../shared/components/CourtSizeChip/CourtSizeChip'
+import { CourtSurfaceChip } from '../../../shared/components/CourtSurfaceChip/CourtSurfaceChip'
 import { buildPublicCourtSchedulePath } from '../../publicSchedule/publicSchedule.helpers'
 import { courtDiscoveryCopy } from '../publicDiscovery.copy'
 import type { DiscoveryCourt } from '../publicDiscovery.types'
+import { CourtImagePlaceholder } from './CourtImagePlaceholder'
+import { DiscoveryBookingFlag } from './DiscoveryBookingFlag'
 
 export interface DiscoveryCourtCardProps {
   court: DiscoveryCourt
@@ -14,7 +18,8 @@ export interface DiscoveryCourtCardProps {
 /**
  * One real Court on the public discovery page.
  *
- * Shows only the Backend image, Court name, and address. The whole card is
+ * Shows only the Backend image, Court name, address, size and grass chips, and
+ * the online-booking flag on the picture. The whole card is
  * one link (the Court name) to the existing guest Public Schedule (including
  * `?date=YYYY-MM-DD` when a day filter is active in Phase 6). Without a
  * usable image it shows a neutral placeholder, never a substitute photo.
@@ -39,7 +44,8 @@ export function DiscoveryCourtCard({
       className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--sloty-border)] bg-[var(--sloty-surface)] shadow-[var(--sloty-shadow)] transition hover:border-[var(--sloty-primary)] focus-within:ring-2 focus-within:ring-[var(--sloty-primary)]/30"
       data-testid="discovery-court-card"
     >
-      <div className="aspect-[16/10] w-full bg-[var(--sloty-soft-mint)]">
+      <div className="relative aspect-[16/10] w-full bg-[var(--sloty-soft-mint)]">
+        <DiscoveryBookingFlag acceptsPlayerBooking={court.acceptsPlayerBooking} />
         {showImage ? (
           <img
             alt={courtDiscoveryCopy.imageAlt(court.courtName)}
@@ -50,13 +56,7 @@ export function DiscoveryCourtCard({
             src={court.imageUrl ?? undefined}
           />
         ) : (
-          <div
-            aria-hidden="true"
-            className="flex h-full w-full items-center justify-center text-[var(--sloty-primary)]/60"
-            data-testid="discovery-court-image-placeholder"
-          >
-            <ImageOff className="h-8 w-8" />
-          </div>
+          <CourtImagePlaceholder />
         )}
       </div>
       <div className="flex flex-1 items-start justify-between gap-3 p-4">
@@ -74,6 +74,12 @@ export function DiscoveryCourtCard({
               <MapPin aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />
               <span>{court.addressLabel}</span>
             </p>
+          ) : null}
+          {court.sizeLabel || court.surfaceType ? (
+            <div className="flex flex-wrap gap-1.5">
+              {court.sizeLabel ? <CourtSizeChip label={court.sizeLabel} /> : null}
+              {court.surfaceType ? <CourtSurfaceChip surface={court.surfaceType} /> : null}
+            </div>
           ) : null}
         </div>
         <ChevronLeft

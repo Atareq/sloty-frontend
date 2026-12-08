@@ -110,6 +110,8 @@ describe('publicSchedule.helpers', () => {
         startTime: '09:00',
         endTime: '10:00',
         isAvailable: true,
+        isPendingReview: false,
+        price: null,
         period: 'am',
         raw: mockResponse.slots[0],
       })
@@ -118,6 +120,8 @@ describe('publicSchedule.helpers', () => {
         startTime: '14:00',
         endTime: '15:00',
         isAvailable: false,
+        isPendingReview: false,
+        price: null,
         period: 'pm',
         raw: mockResponse.slots[1],
       })

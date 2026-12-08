@@ -168,7 +168,7 @@ describe('AuditLogList', () => {
     expect(screen.getByText('العميل')).toBeInTheDocument()
     expect(screen.getByText('أحمد علي')).toBeInTheDocument()
     expect(screen.getByText('المبلغ')).toBeInTheDocument()
-    expect(screen.getByText('250.00 جنيه · نقدي')).toBeInTheDocument()
+    expect(screen.getByText('250.00 ج.م · نقدي')).toBeInTheDocument()
     expect(screen.queryByText('الحجز')).not.toBeInTheDocument()
     expect(screen.queryByText('التسوية')).not.toBeInTheDocument()
     expect(screen.queryByText('ignored_null')).not.toBeInTheDocument()
@@ -218,7 +218,7 @@ describe('AuditLogList', () => {
     expect(screen.getByText('تم إنشاء الحجز من لوحة الجدول'))
       .toBeInTheDocument()
 
-    const time = screen.getByText(/٢٠٢٦|2026/).closest('time')
+    const time = screen.getByText(/2026/).closest('time')
 
     expect(time).toHaveAttribute('dateTime', '2026-07-19T10:30:00Z')
   })

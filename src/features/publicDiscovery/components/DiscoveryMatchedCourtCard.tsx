@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import { ChevronLeft, ImageOff, MapPin } from 'lucide-react'
+import { ChevronLeft, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
+import { CourtSizeChip } from '../../../shared/components/CourtSizeChip/CourtSizeChip'
+import { CourtSurfaceChip } from '../../../shared/components/CourtSurfaceChip/CourtSurfaceChip'
 import { buildPublicCourtSchedulePath } from '../../publicSchedule/publicSchedule.helpers'
 import { formatTime12Hour } from '../../schedule/scheduleBoard.helpers'
 import { courtDiscoveryCopy } from '../publicDiscovery.copy'
 import type { DiscoveryCourt } from '../publicDiscovery.types'
+import { CourtImagePlaceholder } from './CourtImagePlaceholder'
+import { DiscoveryBookingFlag } from './DiscoveryBookingFlag'
 
 export interface DiscoveryMatchedCourtCardProps {
   court: DiscoveryCourt
@@ -42,7 +46,8 @@ export function DiscoveryMatchedCourtCard({
       data-testid="discovery-court-card"
     >
       <div className="flex flex-col sm:flex-row">
-        <div className="aspect-[16/10] w-full shrink-0 bg-[var(--sloty-soft-mint)] sm:aspect-auto sm:h-auto sm:w-44">
+        <div className="relative aspect-[16/10] w-full shrink-0 bg-[var(--sloty-soft-mint)] sm:aspect-auto sm:h-auto sm:w-44">
+          <DiscoveryBookingFlag acceptsPlayerBooking={court.acceptsPlayerBooking} />
           {showImage ? (
             <img
               alt={courtDiscoveryCopy.imageAlt(court.courtName)}
@@ -53,13 +58,7 @@ export function DiscoveryMatchedCourtCard({
               src={court.imageUrl ?? undefined}
             />
           ) : (
-            <div
-              aria-hidden="true"
-              className="flex h-full min-h-32 w-full items-center justify-center text-[var(--sloty-primary)]/60"
-              data-testid="discovery-court-image-placeholder"
-            >
-              <ImageOff className="h-8 w-8" />
-            </div>
+            <CourtImagePlaceholder className="min-h-32" />
           )}
         </div>
 
@@ -82,6 +81,12 @@ export function DiscoveryMatchedCourtCard({
                   />
                   <span>{court.addressLabel}</span>
                 </p>
+              ) : null}
+              {court.sizeLabel || court.surfaceType ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {court.sizeLabel ? <CourtSizeChip label={court.sizeLabel} /> : null}
+                  {court.surfaceType ? <CourtSurfaceChip surface={court.surfaceType} /> : null}
+                </div>
               ) : null}
             </div>
             <ChevronLeft

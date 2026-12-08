@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from 'react'
 import { useNavigate } from 'react-router'
 import { CheckCheck, Copy, Moon } from 'lucide-react'
 import {
@@ -43,6 +50,20 @@ interface WorkingDayDraft {
   pricing_periods: PricingPeriodDraft[]
 }
 
+/**
+ * Imperative handle for `embedded` mode: the owning page has one save button
+ * for several sections and asks this editor to validate/save its part.
+ */
+export interface CourtWorkingHoursSectionHandle {
+  /** Shows field errors and focuses the first one. True when valid. */
+  validate: () => boolean
+  /**
+   * Saves the week when it changed. True when saved or nothing to save;
+   * false when invalid or the request failed (errors are shown inline).
+   */
+  save: () => Promise<boolean>
+}
+
 export interface CourtWorkingHoursSectionProps {
   clubSlug?: string
   courtId?: string
@@ -50,6 +71,15 @@ export interface CourtWorkingHoursSectionProps {
   canEdit?: boolean
   slotDurationMinutes?: number
   onBack?: () => void
+  /**
+   * Render inside another page's section: no card, title, back button or
+   * save buttons. «طبّق على كل الأيام» only changes the draft; the page saves
+   * through `ref` (`CourtWorkingHoursSectionHandle`).
+   */
+  embedded?: boolean
+  /** Called when the week differs (or stops differing) from the saved one. */
+  onDirtyChange?: (isDirty: boolean) => void
+  ref?: Ref<CourtWorkingHoursSectionHandle>
 }
 
 let nextLocalId = 0
@@ -209,6 +239,13 @@ function buildDayPayload(draft: WorkingDayDraft): CourtWorkingDayPayload {
   }
 }
 
+/** The week as the API payload; also the dirty-check snapshot. */
+function snapshotPayload(
+  drafts: Record<CourtWeekday, WorkingDayDraft>,
+): CourtWorkingDayPayload[] {
+  return weekdays.map((weekday) => buildDayPayload(drafts[weekday]))
+}
+
 /**
  * Modernized court weekly work-and-pricing setup for one selected court.
  *
@@ -222,6 +259,9 @@ export function CourtWorkingHoursSection({
   isCreateMode,
   slotDurationMinutes,
   onBack,
+  embedded = false,
+  onDirtyChange,
+  ref,
 }: CourtWorkingHoursSectionProps) {
   const navigate = useNavigate()
   const { refreshCurrentUser } = useAuth()
@@ -256,6 +296,21 @@ export function CourtWorkingHoursSection({
     () => weekdays.map((weekday) => buildDayPayload(drafts[weekday])),
     [drafts],
   )
+  /** JSON of the last loaded/saved week; `null` until the first load. */
+  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(
+    isCreateMode ? JSON.stringify(weeklyPayload) : null,
+  )
+  const isDirty =
+    savedSnapshot !== null && JSON.stringify(weeklyPayload) !== savedSnapshot
+  const onDirtyChangeRef = useRef(onDirtyChange)
+
+  useEffect(() => {
+    onDirtyChangeRef.current = onDirtyChange
+  }, [onDirtyChange])
+
+  useEffect(() => {
+    onDirtyChangeRef.current?.(isDirty)
+  }, [isDirty])
 
   useEffect(() => {
     if (isCreateMode || !canLoadWorkingHours || !clubSlug) {
@@ -280,6 +335,7 @@ export function CourtWorkingHoursSection({
           const nextDrafts = buildDraftsFromRecords(response.working_hours)
 
           setDrafts(nextDrafts)
+          setSavedSnapshot(JSON.stringify(snapshotPayload(nextDrafts)))
         }
       } catch (error) {
         if (isActive) {
@@ -391,6 +447,27 @@ export function CourtWorkingHoursSection({
     })
   }
 
+  function applySelectedDayToAll(): void {
+    const sourceDraft = drafts[selectedWeekday]
+
+    setDrafts(
+      weekdays.reduce(
+        (acc, weekday) => ({
+          ...acc,
+          [weekday]: {
+            weekday,
+            pricing_periods: clonePeriods(sourceDraft.pricing_periods),
+          },
+        }),
+        {} as Record<CourtWeekday, WorkingDayDraft>,
+      ),
+    )
+    setRowErrors({})
+    setPeriodErrors({})
+    resetMessages()
+    setAppliedToWeek(true)
+  }
+
   async function handleSaveAndApplyToRest(): Promise<void> {
     if (!clubSlug || !canLoadWorkingHours) {
       setError('رابط الملعب غير صحيح')
@@ -446,6 +523,16 @@ export function CourtWorkingHoursSection({
 
     const currentDrafts = overrideDrafts ?? drafts
 
+    if (!validateDrafts(currentDrafts)) {
+      return false
+    }
+
+    return persistDrafts(currentDrafts, successMessage, Boolean(overrideDrafts))
+  }
+
+  function validateDrafts(
+    currentDrafts: Record<CourtWeekday, WorkingDayDraft>,
+  ): boolean {
     const nextErrors = weekdays.reduce(
       (errors, weekday) => {
         const { dayMessage } = getDayValidationResult(
@@ -526,14 +613,26 @@ export function CourtWorkingHoursSection({
       return false
     }
 
+    return true
+  }
+
+  async function persistDrafts(
+    currentDrafts: Record<CourtWeekday, WorkingDayDraft>,
+    successMessage: string,
+    isOverride: boolean,
+  ): Promise<boolean> {
+    if (!clubSlug) {
+      return false
+    }
+
     setIsSaving(true)
     setError(null)
     setRowErrors({})
     setPeriodErrors({})
     setSuccessToast(null)
 
-    const payloadToSave = overrideDrafts
-      ? weekdays.map((weekday) => buildDayPayload(overrideDrafts[weekday]))
+    const payloadToSave = isOverride
+      ? weekdays.map((weekday) => buildDayPayload(currentDrafts[weekday]))
       : weeklyPayload
 
     try {
@@ -543,7 +642,10 @@ export function CourtWorkingHoursSection({
       const nextDrafts = buildDraftsFromRecords(response.working_hours)
 
       setDrafts(nextDrafts)
-      setSuccessToast(successMessage)
+      setSavedSnapshot(JSON.stringify(snapshotPayload(nextDrafts)))
+      if (!embedded) {
+        setSuccessToast(successMessage)
+      }
       return true
     } catch (error) {
       const fieldErrors = getApiFieldErrors(error)
@@ -565,6 +667,25 @@ export function CourtWorkingHoursSection({
     }
   }
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      validate: () => validateDrafts(drafts),
+      save: async () => {
+        if (!isDirty) {
+          return true
+        }
+        if (!canEdit || !canLoadWorkingHours) {
+          return false
+        }
+        if (!validateDrafts(drafts)) {
+          return false
+        }
+        return persistDrafts(drafts, '', false)
+      },
+    }),
+  )
+
   if (isCreateMode) {
     return (
       <AppCard>
@@ -575,17 +696,21 @@ export function CourtWorkingHoursSection({
     )
   }
 
+  const Wrapper = embedded ? 'div' : AppCard
+
   return (
-    <AppCard className="space-y-5">
+    <Wrapper className="space-y-5">
       {/* Header & Description */}
-      <div className="space-y-1">
-        <h2 className="text-lg font-black text-[var(--sloty-text-primary)]">
-          فترات العمل والأسعار
-        </h2>
-        <p className="text-sm leading-6 text-[var(--sloty-text-muted)]">
-          اختار اليوم، وبعدها حدد الفترات اللي الملعب بيكون متاح فيها للحجز.
-        </p>
-      </div>
+      {embedded ? null : (
+        <div className="space-y-1">
+          <h2 className="text-lg font-black text-[var(--sloty-text-primary)]">
+            فترات العمل والأسعار
+          </h2>
+          <p className="text-sm leading-6 text-[var(--sloty-text-muted)]">
+            اختار اليوم، وبعدها حدد الفترات اللي الملعب بيكون متاح فيها للحجز.
+          </p>
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-sm text-[var(--sloty-text-muted)]">
@@ -614,16 +739,18 @@ export function CourtWorkingHoursSection({
 
       {/* Week Selector: Dual-tier with Segmented Pills & Dropdown */}
       <div className="space-y-3">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <span className="text-xs font-bold text-[var(--sloty-text-muted)]">
-              أيام الأسبوع
-            </span>
-            <p className="text-xs text-[var(--sloty-text-muted)]">
-              اختر اليوم لتعديل فترات العمل والأسعار الخاصة به
-            </p>
+        {embedded ? null : (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <span className="text-xs font-bold text-[var(--sloty-text-muted)]">
+                أيام الأسبوع
+              </span>
+              <p className="text-xs text-[var(--sloty-text-muted)]">
+                اختر اليوم لتعديل فترات العمل والأسعار الخاصة به
+              </p>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* 7-Day Responsive Segmented Strip */}
         <div
@@ -691,8 +818,9 @@ export function CourtWorkingHoursSection({
           })}
         </div>
 
-        {/* Dropdown selector for direct accessible selection */}
-        <div>
+        {/* Dropdown selector for direct accessible selection (admin form);
+            the embedded settings view keeps only the day strip. */}
+        <div hidden={embedded}>
           <AppSelect
             label="اليوم"
             onChange={(value) => setSelectedWeekday(Number(value) as CourtWeekday)}
@@ -741,17 +869,7 @@ export function CourtWorkingHoursSection({
                   <span className="mt-1 block text-xs font-bold text-[var(--sloty-danger)]">
                     {rowErrors[selectedWeekday]}
                   </span>
-                ) : (
-                  <p className="text-xs text-[var(--sloty-text-muted)]">
-                    {isClosed
-                      ? 'الملعب غير متاح للحجز في هذا اليوم.'
-                      : `يوجد ${draft.pricing_periods.length} ${
-                          draft.pricing_periods.length === 1
-                            ? 'فترة عمل محددة'
-                            : 'فترات عمل محددة'
-                        } لهذا اليوم.`}
-                  </p>
-                )}
+                ) : null}
               </div>
 
               <div>
@@ -785,12 +903,17 @@ export function CourtWorkingHoursSection({
                     <Moon aria-hidden="true" className="h-5 w-5" />
                   </div>
                   <p className="text-sm font-bold text-[var(--sloty-text-muted)]">
-                    لا توجد فترات عمل لهذا اليوم.
+                    {embedded ? 'اليوم ده مقفول.' : 'لا توجد فترات عمل لهذا اليوم.'}
                   </p>
-                  <p className="mt-1 text-xs text-[var(--sloty-text-muted)]">
-                    اضغط على زر «فتح اليوم» أعلاه لإضافة فترات عمل وأسعار الحجز.
-                  </p>
-                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  {embedded ? null : (
+                    <p className="mt-1 text-xs text-[var(--sloty-text-muted)]">
+                      اضغط على زر «فتح اليوم» أعلاه لإضافة فترات عمل وأسعار الحجز.
+                    </p>
+                  )}
+                  <div
+                    className="mt-4 flex flex-wrap items-center justify-center gap-2"
+                    hidden={embedded}
+                  >
                     <AppButton
                       disabled={isSaving || isLoading || !canEdit}
                       onClick={() => void handleSave()}
@@ -811,7 +934,7 @@ export function CourtWorkingHoursSection({
                   onRemove={(localId) =>
                     removePricingPeriod(selectedWeekday, localId)
                   }
-                  onSave={() => void handleSave()}
+                  onSave={embedded ? undefined : () => void handleSave()}
                   onUpdate={(localId, nextPeriod) =>
                     updatePricingPeriod(selectedWeekday, localId, nextPeriod)
                   }
@@ -823,8 +946,26 @@ export function CourtWorkingHoursSection({
         )
       })()}
 
+      {/* Embedded: copy the selected day to the whole week (draft only). */}
+      {embedded && canEdit ? (
+        <button
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--sloty-border)] bg-[var(--sloty-bg)] px-3 py-2 text-sm font-black text-[var(--sloty-primary)] transition hover:border-[var(--sloty-primary)]/40 focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)]"
+          onClick={applySelectedDayToAll}
+          type="button"
+        >
+          {appliedToWeek ? (
+            <CheckCheck aria-hidden="true" className="h-4 w-4" />
+          ) : (
+            <Copy aria-hidden="true" className="h-4 w-4" />
+          )}
+          {appliedToWeek
+            ? settingsCopy.appliedDayToAll
+            : settingsCopy.applyDayToAll(getWeekdayLabel(selectedWeekday))}
+        </button>
+      ) : null}
+
       {/* Action Area: Save & Apply to Rest + Back */}
-      <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-stretch">
+      <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-stretch" hidden={embedded}>
         {canEdit ? (
           <button
             className="group flex flex-1 items-center gap-3 rounded-2xl border border-[var(--sloty-border)] bg-[var(--sloty-bg)]/60 p-3.5 text-start transition hover:border-[var(--sloty-primary)]/40 hover:bg-[var(--sloty-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
@@ -863,6 +1004,6 @@ export function CourtWorkingHoursSection({
           رجوع
         </AppButton>
       </div>
-    </AppCard>
+    </Wrapper>
   )
 }

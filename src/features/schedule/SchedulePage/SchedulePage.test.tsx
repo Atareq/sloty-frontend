@@ -1147,7 +1147,7 @@ describe('SchedulePage', () => {
     )
 
     await user.click(
-      screen.getByRole('button', { name: /الثلاثاء، ٢١ يوليو ٢٠٢٦/ }),
+      screen.getByRole('button', { name: /الثلاثاء، 21 يوليو 2026/ }),
     )
 
     expect(screen.getByText('جاري تحميل المواعيد...')).toBeInTheDocument()
@@ -1176,7 +1176,7 @@ describe('SchedulePage', () => {
     mockedListBookingSlots.mockRejectedValueOnce(new Error('network'))
 
     await user.click(
-      screen.getByRole('button', { name: /الثلاثاء، ٢١ يوليو ٢٠٢٦/ }),
+      screen.getByRole('button', { name: /الثلاثاء، 21 يوليو 2026/ }),
     )
 
     expect(await screen.findByText('تعذر تحميل مواعيد اليوم'))
@@ -1795,7 +1795,7 @@ describe('SchedulePage', () => {
     )
 
     await user.click(await screen.findByRole('button', { name: '9:00 ص متاح' }))
-    expect(screen.getByText('السعر 350.00 جنيه')).toBeInTheDocument()
+    expect(screen.getByText('السعر 350.00 ج.م')).toBeInTheDocument()
 
     await user.type(
       screen.getByRole('combobox', { name: 'اسم اللاعب' }),
@@ -3144,7 +3144,7 @@ describe('SchedulePage', () => {
     )
 
     await user.click(
-      screen.getByRole('button', { name: /الثلاثاء، ٢١ يوليو ٢٠٢٦/ }),
+      screen.getByRole('button', { name: /الثلاثاء، 21 يوليو 2026/ }),
     )
 
     await waitFor(() => {
@@ -3490,7 +3490,7 @@ describe('SchedulePage', () => {
     })
 
     await user.click(
-      screen.getByRole('button', { name: /الثلاثاء، ٢١ يوليو ٢٠٢٦/ }),
+      screen.getByRole('button', { name: /الثلاثاء، 21 يوليو 2026/ }),
     )
 
     await waitFor(() => {
@@ -3823,7 +3823,7 @@ describe('SchedulePage', () => {
       })
 
       await user.click(
-        screen.getByRole('button', { name: /الثلاثاء، ٢١ يوليو ٢٠٢٦/ }),
+        screen.getByRole('button', { name: /الثلاثاء، 21 يوليو 2026/ }),
       )
 
       await waitFor(() => {
@@ -3854,7 +3854,7 @@ describe('SchedulePage', () => {
     expect(await screen.findByText('جاري تحميل المواعيد...')).toBeInTheDocument()
 
     await user.click(
-      screen.getByRole('button', { name: /الثلاثاء، ٢١ يوليو ٢٠٢٦/ }),
+      screen.getByRole('button', { name: /الثلاثاء، 21 يوليو 2026/ }),
     )
 
     await waitFor(() => {

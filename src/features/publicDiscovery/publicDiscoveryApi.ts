@@ -32,6 +32,7 @@ export function buildPublicCourtSearchPath({
   date,
   times,
   courtId,
+  playerBookingOnly = false,
   page,
 }: PublicCourtSearchParams): string {
   const normalizedDate = typeof date === 'string' ? date.trim() : ''
@@ -57,6 +58,10 @@ export function buildPublicCourtSearchPath({
 
   if (normalizedDate.length > 0 && normalizedTimes.length > 0) {
     queryParts.push(`times=${normalizedTimes.join(',')}`)
+  }
+
+  if (playerBookingOnly) {
+    queryParts.push('player_booking=true')
   }
 
   queryParts.push(`page=${encodeURIComponent(String(page))}`)

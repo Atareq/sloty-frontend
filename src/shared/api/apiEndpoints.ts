@@ -11,7 +11,15 @@ export const apiEndpoints = {
     token: 'auth/token/',
     refresh: 'auth/token/refresh/',
     passwordChange: 'auth/password/change/',
+    playerRegister: 'auth/player/register/',
     me: 'me/',
+  },
+  /** Logged-in player (role PLAYER) endpoints: only the player's own data. */
+  player: {
+    bookingRequests: 'player/booking-requests/',
+    bookingRequestDetail: (id: ApiId) => `player/booking-requests/${id}/`,
+    createBookingRequest: (clubSlug: string, courtId: ApiId) =>
+      `player/clubs/${clubSlug}/courts/${courtId}/booking-requests/`,
   },
   /**
    * Resolves to `/api/system/version/` from the `/api/v1/` API base URL.
@@ -72,6 +80,12 @@ export const apiEndpoints = {
           `clubs/${clubSlug}/courts/${courtId}/images/`,
         detail: (clubSlug: string, courtId: ApiId, courtImageId: ApiId) =>
           `clubs/${clubSlug}/courts/${courtId}/images/${courtImageId}/`,
+      },
+      paymentMethods: {
+        list: (clubSlug: string, courtId: ApiId) =>
+          `clubs/${clubSlug}/courts/${courtId}/payment-methods/`,
+        detail: (clubSlug: string, courtId: ApiId, paymentMethodId: ApiId) =>
+          `clubs/${clubSlug}/courts/${courtId}/payment-methods/${paymentMethodId}/`,
       },
     },
     dashboard: {

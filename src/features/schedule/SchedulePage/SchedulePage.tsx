@@ -122,6 +122,7 @@ import {
 } from '../../../offline/schedule/scheduleSyncWindow'
 import { getScheduleFreshnessLabel } from '../../../offline/schedule/scheduleFreshness'
 import { createBookingRequestClientRequestId } from '../../../offline/bookings/bookingRequestPersistence'
+import { PendingPlayerRequestNotice } from '../components/PendingPlayerRequestNotice/PendingPlayerRequestNotice'
 
 const BOOKING_CANCELLATION_TIME_PASSED = 'BOOKING_CANCELLATION_TIME_PASSED'
 const FIRST_PAYMENT_BELOW_MINIMUM_DEPOSIT = 'FIRST_PAYMENT_BELOW_MINIMUM_DEPOSIT'
@@ -2019,6 +2020,8 @@ export function SchedulePage() {
     }
   }
 
+  const [isPendingPlayerNoticeOpen, setIsPendingPlayerNoticeOpen] = useState(false)
+
   async function handleSelectSlot(slot: ScheduleBooking): Promise<void> {
     if (isOfflineLike) {
       return
@@ -2045,6 +2048,12 @@ export function SchedulePage() {
     if (slot.status === 'recurring_reserved') {
       setSelectedSlot(slot)
       setHoldBooking(null)
+      return
+    }
+
+    // A player's request waits for the owner: read-only, no HOLD actions.
+    if (slot.booking?.payment_review_status === 'PENDING') {
+      setIsPendingPlayerNoticeOpen(true)
       return
     }
 
@@ -2928,6 +2937,10 @@ export function SchedulePage() {
           recurrenceWillEnd={hasActiveRecurrence(noShowBooking)}
         />
       ) : null}
+      <PendingPlayerRequestNotice
+        isOpen={isPendingPlayerNoticeOpen}
+        onClose={() => setIsPendingPlayerNoticeOpen(false)}
+      />
     </div>
   )
 }

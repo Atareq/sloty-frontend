@@ -87,6 +87,7 @@ When determining factual system behavior, what features exist, and how contracts
 - **Header actions and overlays:** A full-screen `AppSheet` opened from `PageHeaderAction` must portal its overlay to `document.body`; the shell header owns overflow, sticky, and stacking styles and must contain only the trigger/action presentation.
 - **One Brand Palette:** Use Sloty's canonical green palette and surface tokens documented in [`docs/ui-reference.md`](docs/ui-reference.md).
 - **No Rogue Primitives:** Do not copy V0 prototype components or add unapproved UI component libraries.
+- **UX Rules (mandatory):** Every UI change must follow the 9 UX Rules in root [`DESIGN.md`](DESIGN.md): the main button stays in the same spot; labels sit above inputs; errors explain the mistake and the fix; scroll position is preserved; multi-step flows show progress; one selection color; destructive actions are kept apart; disabled buttons explain why; copy is simple Egyptian Arabic.
 ### 4. Unified Design System (`KEEP IT UNITED`)
 - **One PageHeader:** Authenticated pages use the shell-level `PageHeader` from `AppShell`. Never build custom page headers.
 - **One AppSheet:** Non-full-page flows use `AppSheet` (mobile bottom sheet / desktop dialog).
@@ -106,6 +107,18 @@ When determining factual system behavior, what features exist, and how contracts
 - Backend inspection order: tests → serializers → ViewSets/API views → URL routing → domain docs → OpenAPI. Runtime behavior, serializers, and tests are the final contract; OpenAPI may be incomplete or outdated.
 - Never invent endpoints, assume `User.id == Profile.id`, or treat paginated list responses as raw arrays. Respect backend nullability. Prefer minimal V1-safe changes; do not introduce new patterns, libraries, or architecture migrations unless explicitly requested.
 - V1 critical-flow hardening: `/` and protected routes must show `sessionError` with retry/logout when tokens remain but session hydration failed. Online booking create must reuse `client_request_id` for the same payload retry. Historical settlement detail is read-only; there is no `mark-settled` action.
+
+### 5b. Player Self-Booking
+- Players (profile_role `PLAYER`) sign up at `/signup`, log in on `/login`, and request a slot from the Public Schedule with a deposit transfer screenshot (InstaPay / Vodafone Cash). Players never enter AppShell; `ProtectedRoute` sends them to `/` (court discovery). `/my-bookings` lists their requests. On their pages (`/`, Public Schedule, `/my-bookings`) the `PageHeader` burger opens `PlayerMenu` (`src/layout/PlayerMenu`: الملاعب, طلباتي, عن سلوتي; bottom row: تسجيل الخروج + round call-center button) instead of a login button.
+- Owners turn player booking on per court in court settings (`Court.player_booking_enabled`) and manage the InstaPay / Vodafone Cash receiving numbers («أرقام استلام العربون») in the «الحجز والدفع» section; both are saved by the page's one floating save (see «Court settings» below). Players can book only when the switch is on, the deposit is above zero, and an active payment method exists.
+- Discovery cards on `/` flag each Court «احجز أونلاين» or «المواعيد بس» from Backend `accepts_player_booking` (same rule as above; the frontend never recomputes it). The «احجز أونلاين بس» chip adds `player_booking=true` to the search.
+- A pending player request is a backend HOLD (`payment_review_status = PENDING`) that only Owner/Admin can accept or reject. The operational schedule shows a read-only notice for it.
+- Detailed in [`src/features/publicSchedule/AGENTS.md`](src/features/publicSchedule/AGENTS.md) §7.
+
+### 5c. Court settings (`/settings/courts/:courtId`, Owner)
+- Three `AppCollapsibleSection`s, closed by default: «بيانات الملعب» (picture, name, Club address, `players_count` as خماسي 10 / سداسي 12 / سباعي 14, `surface_type` نوع النجيلة = طبيعية / صناعي (shown to players on discovery cards and the Public Schedule; blank = not set), `description` «وصف الملعب (بيظهر للاعبين)» = Backend `Court.description`, public on the Public Schedule), «مواعيد العمل والأسعار» (embedded `CourtWorkingHoursSection`), «الحجز والدفع» (deposit, hold, refund days, digital reference, player booking switch, receiving numbers).
+- One floating «حفظ» pill at the top-left, shown only while something changed. No other save buttons on the page. One press calls the existing endpoints in order (Court PATCH / working hours PUT ordered by the deposit rule, Club PATCH for `address`, primary image upload, payment-method create/deactivate); failed parts stay unsaved and their section turns red. There is no aggregate Backend endpoint. Detailed in [`docs/ui-system.md`](docs/ui-system.md) «Settings save pattern».
+- Public pages (`/`, `/about/`) have no footer. Copy rule: fewer words (DESIGN.md Rule 9).
 
 ### 6. Offline Operational Mutation Boundary
 - **Allowed Offline:** Saving a local **Booking Request** (`BookingRequestRecord`) from an available cached `FREE` slot (`PENDING_SYNC`).
@@ -199,8 +212,10 @@ Run targeted validation commands before reporting completion:
 - **Refactor in Place:** Do not introduce parallel `V2`, `New`, or wizard variants for existing pages, sheets, or flows.
 - **Educational Comments & JSDoc:** Add clear JSDoc explanations to services, hooks, reusable components, and API modules. Avoid noisy comments that restate obvious syntax.
 - **Strict Typing:** Always define explicit interfaces and avoid `any`.
+- **Digits (one style):** Arabic words with Latin digits (0-9) everywhere: dates, times, money, phones, counts and copy (`الخميس، 2 يوليو · 9:00 م`). Format with `APP_DISPLAY_LOCALE` (`'ar-EG-u-nu-latn'`) from `src/shared/utils/locale.ts`. Never pass plain `'ar-EG'` to `Intl` or `toLocaleString`, and never write Arabic-Indic digits (٠-٩) in code or copy. ESLint (`no-restricted-syntax`) blocks both.
 - **Phone numbers:** All phone fields use `SlotyPhoneNumberInput` plus `validatePhoneNumber()` in `src/shared/validation/phone.ts`. Localized validation copy comes from `getPhoneValidationMessage()` / `phoneValidationCopy`. Do not add page-specific phone regexes or hardcoded Arabic/English phone errors. Backend field errors still flow through the existing API error helpers.
 - **Court-management Club phone:** The Admin Court form loads its parent through `getClub(clubSlug)`. `phone_number` is Club-owned: validate it locally and PATCH only the Club when it changed; never add it to `Court`, `CourtPayload`, or a Court save request.
+- **Court primary image:** Court create/update stay JSON-only. Reuse the Court-scoped `images/` API for one `image: File` multipart upload; replacement uploads first and detaches prior relations only after success. The first returned `CourtImage` is the primary preview, and only `ADMIN` / `OWNER` may mutate it.
 - **Settlements identity:** `unsettled-summary` rows use `user` / `user_name`. Preview and create keep Backend `collected_by` / `collected_by_name`. Collector UI copy is `المحصل`.
 
 ---

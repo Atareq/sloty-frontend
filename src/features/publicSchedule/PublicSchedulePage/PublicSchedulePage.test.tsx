@@ -16,6 +16,18 @@ vi.mock('../publicScheduleApi', () => ({
   getPublicCourtAvailability: vi.fn(),
 }))
 
+// The page reads the session to route slot taps (guest / player / staff).
+// These tests run as an anonymous guest.
+vi.mock('../../../core/auth/useAuth', () => ({
+  useAuth: () => ({
+    currentUser: null,
+    isAuthenticated: false,
+    isOperational: false,
+    isPlayer: false,
+    isLoadingSession: false,
+  }),
+}))
+
 const mockedGetPublicCourtAvailability = vi.mocked(getPublicCourtAvailability)
 
 const mockAvailabilityResponse: PublicCourtAvailabilityResponse = {
@@ -99,6 +111,47 @@ describe('PublicSchedulePage', () => {
     unavailableSlots.forEach((slot) => {
       expect(slot).toBeDisabled()
     })
+  })
+
+  it('shows the grass type in the header subtitle when the owner set it', async () => {
+    mockedGetPublicCourtAvailability.mockResolvedValue({
+      ...mockAvailabilityResponse,
+      court: { ...mockAvailabilityResponse.court, surface_type: 'ARTIFICIAL_GRASS' },
+    })
+    renderPublicSchedulePage()
+
+    expect(await screen.findByText('نجيلة صناعي · مواعيد الحجز المتاحة')).toBeInTheDocument()
+  })
+
+  it('shows the court size and the owner description to players', async () => {
+    mockedGetPublicCourtAvailability.mockResolvedValue({
+      ...mockAvailabilityResponse,
+      court: {
+        ...mockAvailabilityResponse.court,
+        surface_type: 'ARTIFICIAL_GRASS',
+        players_count: 10,
+        description: 'ملعب مغطى وفيه إضاءة ليلية',
+      },
+    })
+    renderPublicSchedulePage()
+
+    expect(
+      await screen.findByText('خماسي · نجيلة صناعي · مواعيد الحجز المتاحة'),
+    ).toBeInTheDocument()
+    expect(screen.getByTestId('public-schedule-court-description')).toHaveTextContent(
+      'ملعب مغطى وفيه إضاءة ليلية',
+    )
+  })
+
+  it('hides the description line when the owner left it empty', async () => {
+    mockedGetPublicCourtAvailability.mockResolvedValue({
+      ...mockAvailabilityResponse,
+      court: { ...mockAvailabilityResponse.court, players_count: 12, description: null },
+    })
+    renderPublicSchedulePage()
+
+    expect(await screen.findByText('سداسي · مواعيد الحجز المتاحة')).toBeInTheDocument()
+    expect(screen.queryByTestId('public-schedule-court-description')).not.toBeInTheDocument()
   })
 
   it('maintains strict privacy boundary: calls only public availability API with signal', async () => {

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import type { Country } from 'react-phone-number-input'
 import {
   getApiErrorMessage,
@@ -10,10 +10,14 @@ import {
 import type { ApiFieldError } from '../../../core/api/apiClient'
 import { loginWithPassword } from '../../../core/auth/authApi'
 import { consumeSessionExpiredNotice } from '../../../core/auth/authStorage'
-import { guestHomeEntryState } from '../../../core/auth/guestHomeEntry'
+import {
+  buildPlayerReturnState,
+  getPlayerReturnTo,
+} from '../../../core/auth/playerReturnTo'
 import { useAuth } from '../../../core/auth/useAuth'
 import { AppButton } from '../../../shared/components/AppButton/AppButton'
 import { AppCard } from '../../../shared/components/AppCard/AppCard'
+import { CallCenterLink } from '../../../shared/components/CallCenterLink/CallCenterLink'
 import { SlotyPhoneNumberInput } from '../../../shared/components/PhoneNumberInput/PhoneNumberInput'
 import { authCopy } from '../../../shared/copy/appCopy'
 import {
@@ -40,13 +44,16 @@ const initialFormState: LoginFormState = {
  * The component owns form state and calls the small auth API wrapper. Token
  * storage and decoding stay inside the auth provider.
  *
- * Every unauthenticated visit shows the guest block («المتابعة كزائر»),
- * whatever route led here. It always opens the public Courts home (`/`) with
- * `guestHomeEntryState`, ignores any `guestReturnTo` state, and creates no
- * authentication state.
+ * Players and staff share this page (same JWT login). A player sent here from
+ * a public slot carries `state.returnTo` (validated by `getPlayerReturnTo`)
+ * and returns to that slot after login; `guestReturnTo` stays ignored. New
+ * players open sign-up from here. There is no «المتابعة كزائر» block: visitors
+ * already browse public Courts without logging in.
  */
 export function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const returnTo = getPlayerReturnTo(location.state)
   const { isAuthenticated, isLoadingSession, login } = useAuth()
   const [formState, setFormState] = useState<LoginFormState>(initialFormState)
   const [country, setCountry] = useState<Country>('EG')
@@ -76,7 +83,7 @@ export function LoginPage() {
   }
 
   if (isAuthenticated) {
-    return <Navigate replace to="/" />
+    return <Navigate replace to={returnTo ?? '/'} />
   }
 
   const phoneFieldError =
@@ -134,7 +141,7 @@ export function LoginPage() {
           : {}),
       })
       login(tokens.access, tokens.refresh)
-      navigate('/')
+      navigate(returnTo ?? '/')
     } catch (error) {
       if (isApiClientError(error) && error.status === 401) {
         setError('تعذر تسجيل الدخول. تأكد من البيانات وحاول مرة أخرى')
@@ -257,27 +264,28 @@ export function LoginPage() {
               {isSubmitting ? authCopy.loginSubmitting : authCopy.loginAction}
             </AppButton>
 
-            <div className="space-y-2.5 border-t border-[var(--sloty-border)] pt-2 text-center">
-              <div className="space-y-0.5 text-xs text-[var(--sloty-text-muted)]">
-                <p className="font-semibold text-[var(--sloty-text-primary)]">
-                  {authCopy.guestPrompt}
-                </p>
-                <p>{authCopy.guestDescription}</p>
-              </div>
+            <div className="space-y-2 border-t border-[var(--sloty-border)] pt-3 text-center">
+              <p className="text-xs font-semibold text-[var(--sloty-text-primary)]">
+                {authCopy.newPlayerPrompt}
+              </p>
               <AppButton
-                className="!border-amber-200/80 !bg-[var(--sloty-hold-soft)] !text-amber-950 hover:!border-amber-300 hover:!bg-amber-100"
                 fullWidth
                 onClick={() =>
-                  navigate('/', { replace: true, state: guestHomeEntryState })
+                  navigate('/signup', {
+                    state: returnTo ? buildPlayerReturnState(returnTo) : undefined,
+                  })
                 }
                 type="button"
-                variant="secondary"
+                variant="outline"
               >
-                {authCopy.continueAsGuest}
+                {authCopy.createPlayerAccount}
               </AppButton>
             </div>
+
           </form>
         </AppCard>
+
+        <CallCenterLink prompt="مشكلة في حسابك؟" />
 
         <p className="text-center text-xs leading-6 text-[var(--sloty-text-muted)]">
           نظام مخصص لإدارة الملاعب والحجوزات

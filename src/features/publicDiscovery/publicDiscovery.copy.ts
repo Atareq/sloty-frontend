@@ -13,6 +13,7 @@ export const courtDiscoveryCopy = {
   emptyDayOnly: 'مفيش ملاعب متاحة في اليوم ده حاليًا.',
   emptyCourtDayAndTimes: 'الملعب ده مش متاح في المواعيد دي حاليًا.',
   emptyCourtDayOnly: 'الملعب ده مش متاح في اليوم ده حاليًا.',
+  emptyOnlineBooking: 'مفيش ملاعب بتتحجز أونلاين حاليًا.',
   loadMore: 'عرض ملاعب أكثر',
   loadingMore: 'جاري تحميل المزيد...',
   loadMoreError: 'تعذر تحميل المزيد من الملاعب. حاول مرة أخرى.',
@@ -23,6 +24,11 @@ export const courtDiscoveryCopy = {
   chooseCourt: 'اختار ملعب معين',
   chooseDay: 'اختار اليوم',
   chooseTimes: 'اختار المواعيد',
+  /** On/off chip: only Courts players can book online. */
+  onlineBookingOnly: 'احجز أونلاين بس',
+  /** Card picture flags (`DiscoveryBookingFlag`). */
+  onlineBookingFlag: 'احجز أونلاين',
+  viewOnlyFlag: 'المواعيد بس',
   /** Sticky selector-sheet footer action: clears only that selector. */
   clearSelection: 'مسح الاختيار',
 
@@ -30,6 +36,7 @@ export const courtDiscoveryCopy = {
   matchingTimesHeading: 'الملاعب المناسبة لمواعيدك',
   availableDayHeading: 'الملاعب المتاحة في اليوم المختار',
   selectedCourtHeading: 'الملعب المختار',
+  onlineBookingHeading: 'ملاعب بتتحجز أونلاين',
   availableMatchingTimesLabel: 'المواعيد المتاحة',
   matchingTimeAriaLabel: (courtName: string, time24: string, time12: string) =>
     `موعد متاح ${time24} (${time12}) في ${courtName}`,

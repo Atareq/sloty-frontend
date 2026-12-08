@@ -1,3 +1,5 @@
+import { parseCourtSurfaceType } from '../../shared/court/courtSurface'
+import { getCourtSizeLabel } from '../../shared/court/courtSize'
 import type {
   DiscoveryCourt,
   DiscoveryCourtOption,
@@ -176,10 +178,21 @@ export function mapPublicCourtDiscoveryItem(
     addressLabel: buildAddressLabel(item),
     imageUrl: resolvedPrimaryImage,
     matchingTimes: mapMatchingTimes(item.matching_times),
+    acceptsPlayerBooking: item.accepts_player_booking === true,
   }
 
   if (allSafeImages.length > 1) {
     mapped.images = allSafeImages
+  }
+
+  const surfaceType = parseCourtSurfaceType(item.surface_type)
+  if (surfaceType) {
+    mapped.surfaceType = surfaceType
+  }
+
+  const sizeLabel = getCourtSizeLabel(item.players_count)
+  if (sizeLabel) {
+    mapped.sizeLabel = sizeLabel
   }
 
   return mapped

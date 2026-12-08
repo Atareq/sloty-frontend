@@ -1,3 +1,5 @@
+import { APP_DISPLAY_LOCALE } from '../../shared/utils/locale'
+
 export const SCHEDULE_FRESHNESS_RECENT_MS = 15 * 60 * 1000
 export const SCHEDULE_FRESHNESS_OLDER_MS = 2 * 60 * 60 * 1000
 export const SCHEDULE_FRESHNESS_VERY_OLD_MS = 24 * 60 * 60 * 1000
@@ -9,7 +11,7 @@ function formatCairoTime(value: string): string {
     return value
   }
 
-  return new Intl.DateTimeFormat('ar-EG', {
+  return new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
     hour: 'numeric',
     minute: '2-digit',
     timeZone: 'Africa/Cairo',
