@@ -73,6 +73,7 @@ export const playerBookingErrorMessages: Record<string, string> = {
   BOOKING_SLOT_UNAVAILABLE: 'الميعاد ده اتحجز من شوية. اقفل واختار ميعاد تاني من الجدول.',
   PLAYER_BOOKING_SLOT_STARTED: 'الميعاد ده بدأ خلاص. اختار ميعاد تاني.',
   PLAYER_BOOKING_DISABLED: 'الملعب وقف الحجز أونلاين دلوقتي. كلّم الملعب عشان تحجز.',
+  PLAYER_BLOCKED_BY_CLUB: 'مش هتقدر تحجز أونلاين في الملعب ده. كلّم الملعب.',
   PAYMENT_METHOD_UNAVAILABLE:
     'طريقة الدفع دي اتغيرت. اقفل وافتح الميعاد تاني عشان تشوف الرقم الجديد.',
   BOOKING_OUTSIDE_WORKING_HOURS: 'الميعاد ده برا مواعيد الملعب. اختار ميعاد تاني.',

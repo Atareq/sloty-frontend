@@ -12,6 +12,7 @@ export const navigationCopy = {
   schedule: 'الجدول',
   followUp: 'المتابعة',
   bookings: 'سجل الحجوزات',
+  playerRequests: 'طلبات اللاعبين',
   transactionsStaff: 'معاملاتي المالية',
   transactionsManagement: 'سجل المعاملات المالية',
   custodyStaff: 'عهدتي',
@@ -39,6 +40,8 @@ export const roleCopy = {
 export const bookingStatusCopy = {
   HOLD: 'بانتظار العربون',
   CONFIRMED: 'العربون مدفوع',
+  /** CONFIRMED with nothing left to pay. */
+  CONFIRMED_FULLY_PAID: 'مدفوع بالكامل',
   COMPLETED: 'تم اللعب',
   CANCELLED: 'ملغي',
   NO_SHOW: 'عدم حضور',
@@ -112,7 +115,7 @@ export const publicScheduleStaffCopy = {
 
 export const customerCopy = {
   customerName: 'اسم العميل',
-  customerNameRequired: 'اسم العميل مطلوب',
+  customerNameRequired: 'اسم اللاعب مطلوب',
   playerName: 'اسم اللاعب',
   playerNamePlaceholder: 'اختر اسمًا محفوظًا أو اكتب اسمًا جديدًا',
   lastUsed: 'آخر استخدام',
@@ -201,6 +204,7 @@ export const authCopy = {
   loginSubmitting: 'جاري تسجيل الدخول...',
   newPlayerPrompt: 'لاعب جديد؟',
   createPlayerAccount: 'اعمل حساب',
+  continueAsGuest: 'المتابعة كزائر',
 } as const
 
 /** Court payment methods for player deposits (InstaPay / Vodafone Cash). */
@@ -286,6 +290,9 @@ export const courtSettingsCopy = {
   playerBookingToggle: 'اللاعبين يحجزوا أونلاين',
   playerBookingReady: 'شغال: زرار الحجز ظاهر للاعبين.',
   playerBookingOff: 'مقفول: اللاعبين بيشوفوا المواعيد بس.',
+  playerBookingNoMethod: 'مش شغال: ضيف رقم استلام عربون.',
+  playerBookingNoDeposit: 'مش شغال: العربون لازم يكون أكبر من 0.',
+  depositRequiredForPlayers: 'لازم العربون يكون أكبر من 0 عشان اللاعبين يحجزوا أونلاين.',
   paymentMethodsSaveFailed: 'معرفناش نحفظ أرقام الاستلام.',
 } as const
 

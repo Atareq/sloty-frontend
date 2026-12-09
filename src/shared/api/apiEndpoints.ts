@@ -57,6 +57,13 @@ export const apiEndpoints = {
         `clubs/${clubSlug}/bookings/${id}/recurrence-next/`,
       reschedule: (clubSlug: string, id: ApiId) =>
         `clubs/${clubSlug}/bookings/${id}/reschedule/`,
+      acceptPaymentProof: (clubSlug: string, id: ApiId) =>
+        `clubs/${clubSlug}/bookings/${id}/payment-proof/accept/`,
+      rejectPaymentProof: (clubSlug: string, id: ApiId) =>
+        `clubs/${clubSlug}/bookings/${id}/payment-proof/reject/`,
+    },
+    bookingRequests: {
+      list: (clubSlug: string) => `clubs/${clubSlug}/booking-requests/`,
     },
     bookingAttempts: {
       list: (clubSlug: string) => `clubs/${clubSlug}/booking-attempts/`,
@@ -93,6 +100,15 @@ export const apiEndpoints = {
     },
     players: {
       list: (clubSlug: string) => `clubs/${clubSlug}/players/`,
+    },
+    // Ids are player_profile_id, not ClubPlayer id.
+    playerProfiles: {
+      summary: (clubSlug: string, playerProfileId: ApiId) =>
+        `clubs/${clubSlug}/player-profiles/${playerProfileId}/summary/`,
+      rating: (clubSlug: string, playerProfileId: ApiId) =>
+        `clubs/${clubSlug}/player-profiles/${playerProfileId}/rating/`,
+      block: (clubSlug: string, playerProfileId: ApiId) =>
+        `clubs/${clubSlug}/player-profiles/${playerProfileId}/block/`,
     },
     reports: {
       courtUsage: (clubSlug: string) =>

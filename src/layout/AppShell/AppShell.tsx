@@ -9,6 +9,8 @@ import { useAuth } from '../../core/auth/useAuth'
 import { useBackendBuildInfo } from '../../core/system/useBackendBuildInfo'
 import { LogoutConfirmationSheet } from '../../features/auth/LogoutConfirmationSheet/LogoutConfirmationSheet'
 import { ChangePasswordSheet } from '../../features/settings/components/ChangePasswordSheet/ChangePasswordSheet'
+import { PlayerRequestsCountProvider } from '../../features/playerRequests/PlayerRequestsCountProvider'
+import { usePlayerRequestsCount } from '../../features/playerRequests/playerRequestsCountContext'
 import { OfflineSyncProvider } from '../../offline/sync/OfflineSyncProvider'
 import { useOfflineSync } from '../../offline/sync/offlineSyncContext'
 import { PwaExperience } from '../../pwa/PwaExperience'
@@ -51,12 +53,30 @@ function isNavigationItemActive(pathname: string, itemPath: string): boolean {
 function canShowNavigationItem(
   item: NavigationItem,
   role: AuthRole | null,
+  selectedClubSlug: string | null,
 ): boolean {
   if (item.path === '/settlements') {
     return canViewOwnSettlements(role)
   }
 
+  // A platform admin without a club has no player requests.
+  if (item.path === appRoutes.playerRequests) {
+    return Boolean(selectedClubSlug)
+  }
+
   return true
+}
+
+function NavCountBadge({ count }: { count: number }) {
+  if (count <= 0) {
+    return null
+  }
+
+  return (
+    <span className="ms-auto inline-flex min-w-6 items-center justify-center rounded-full bg-[var(--sloty-hold)] px-1.5 py-0.5 text-xs font-black leading-4 text-white">
+      {count > 99 ? '99+' : count}
+    </span>
+  )
 }
 
 function getFlashMessage(locationState: unknown): string | null {
@@ -131,9 +151,13 @@ function OfflineFreshnessNotice() {
  * drawer/account menu, desktop navigation, and global mobile booking action.
  */
 export function AppShell() {
+  const { selectedClubSlug } = useAuth()
+
   return (
     <OfflineSyncProvider>
-      <AppShellInner />
+      <PlayerRequestsCountProvider clubSlug={selectedClubSlug}>
+        <AppShellInner />
+      </PlayerRequestsCountProvider>
     </OfflineSyncProvider>
   )
 }
@@ -160,6 +184,7 @@ function AppShellInner() {
   const [viewMode, setViewMode] = useState<ViewMode>(getStoredViewMode)
   const [pageHeaderAction, setPageHeaderAction] = useState<ReactNode>(null)
   const hasActiveAppSheet = useHasActiveAppSheet()
+  const { count: playerRequestsCount } = usePlayerRequestsCount()
   const hasActiveModalTask = useHasActiveModalTask()
   const pageHeaderMeta = getPageHeaderMeta(
     location.pathname,
@@ -174,10 +199,10 @@ function AppShellInner() {
             role,
             { primaryOnly: true },
           ).filter((item) =>
-            canShowNavigationItem(item, role),
+            canShowNavigationItem(item, role, selectedClubSlug),
           )
         : [],
-    [role],
+    [role, selectedClubSlug],
   )
   const displayName = getAuthenticatedUserDisplayName(
     currentUser,
@@ -333,6 +358,9 @@ function AppShellInner() {
               >
                 <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
                 {item.label}
+                {item.path === appRoutes.playerRequests ? (
+                  <NavCountBadge count={playerRequestsCount} />
+                ) : null}
               </NavLink>
             )
           })}
@@ -406,6 +434,7 @@ function AppShellInner() {
           <PageHeader
             clubName={selectedClubName}
             endAction={pageHeaderAction ?? undefined}
+            menuBadgeCount={playerRequestsCount}
             onHomeClick={() => {
               navigate(appRoutes.home)
             }}
@@ -506,6 +535,9 @@ function AppShellInner() {
                   >
                     <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
                     {item.label}
+                    {item.path === appRoutes.playerRequests ? (
+                      <NavCountBadge count={playerRequestsCount} />
+                    ) : null}
                   </NavLink>
                 )
               })}

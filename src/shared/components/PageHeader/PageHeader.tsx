@@ -12,6 +12,8 @@ export interface PageHeaderProps {
   onMenuClick?: () => void
   onHomeClick?: () => void
   endAction?: React.ReactNode
+  // Amber count on the burger (pending player requests).
+  menuBadgeCount?: number
   /**
    * Route pathname (or similar). When it changes, collapse progress re-syncs
    * from the current window scroll so a new page at the top starts expanded.
@@ -48,6 +50,7 @@ export function PageHeader({
   onMenuClick,
   onHomeClick,
   endAction,
+  menuBadgeCount = 0,
   resetKey,
 }: PageHeaderProps) {
   const headerRef = useRef<HTMLElement>(null)
@@ -76,7 +79,7 @@ export function PageHeader({
               {showMenuButton ? (
                 <button
                   aria-label="فتح القائمة"
-                  className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition focus:outline-none focus:ring-2 ${controlButtonClassName}`}
+                  className={`relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition focus:outline-none focus:ring-2 ${controlButtonClassName}`}
                   onClick={onMenuClick}
                   type="button"
                 >
@@ -85,6 +88,15 @@ export function PageHeader({
                     <span className="h-0.5 rounded-full bg-current" />
                     <span className="h-0.5 rounded-full bg-current" />
                   </span>
+                  {menuBadgeCount > 0 ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-1.5 -top-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--sloty-hold)] px-1 text-[11px] font-black leading-5 text-white ring-2 ring-white"
+                      data-testid="menu-badge"
+                    >
+                      {menuBadgeCount > 99 ? '99+' : menuBadgeCount}
+                    </span>
+                  ) : null}
                 </button>
               ) : null}
             </div>

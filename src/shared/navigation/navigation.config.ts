@@ -3,6 +3,7 @@ import {
   Building2,
   CalendarDays,
   ClipboardList,
+  Inbox,
   LayoutDashboard,
   Receipt,
   ScrollText,
@@ -44,6 +45,15 @@ export const navigationItems: NavigationItem[] = [
     icon: CalendarDays,
     allowedRoles: ['OWNER', 'STAFF'],
     showInMobile: true,
+    showInPrimaryNav: true,
+  },
+  {
+    // ADMIN sees it only with a selected club (AppShell filter).
+    path: '/requests',
+    label: appNavCopy.playerRequests,
+    icon: Inbox,
+    allowedRoles: ['ADMIN', 'OWNER', 'STAFF'],
+    showInMobile: false,
     showInPrimaryNav: true,
   },
   {
@@ -143,7 +153,10 @@ export const pageHeaderMetaByPath: Record<string, PageHeaderMeta> = {
   },
   '/schedule': {
     title: appNavCopy.home,
-    subtitle: 'اختار اليوم وبعدين اختار المعاد',
+    subtitle: 'اختار اليوم وبعدين اختار الميعاد',
+  },
+  '/requests': {
+    title: appNavCopy.playerRequests,
   },
   '/bookings': {
     title: appNavCopy.bookings,

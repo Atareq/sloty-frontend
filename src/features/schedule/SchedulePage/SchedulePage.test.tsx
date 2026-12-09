@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiClientError } from '../../../core/api/apiClient'
 import { PageHeaderActionContext } from '../../../shared/components/PageHeader/pageHeaderActionContext'
@@ -35,7 +35,9 @@ import type {
 } from '../scheduleApi.types'
 import { formatBookingDateTime, getEgyptDateValue } from '../scheduleBoard.helpers'
 import { getPreviousCalendarDate } from '../../../shared/utils/date'
+import { PlayerRequestsCountContext } from '../../playerRequests/playerRequestsCountContext'
 import { SchedulePage } from './SchedulePage'
+import { byTextContent } from '../../../test/textContent'
 
 interface Deferred<TValue> {
   promise: Promise<TValue>
@@ -574,7 +576,7 @@ describe('SchedulePage', () => {
 
     expect(await screen.findByRole('heading', { name: 'اختار اليوم' }))
       .toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'اختار المعاد' }))
+    expect(screen.getByRole('heading', { name: 'اختار الميعاد' }))
       .toBeInTheDocument()
     expect(screen.queryByText('لوحة الحجز')).not.toBeInTheDocument()
     expect(
@@ -1261,7 +1263,7 @@ describe('SchedulePage', () => {
       </MemoryRouter>,
     )
     expect(await screen.findByText(/آخر تحديث/)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'اختار المعاد' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'اختار الميعاد' })).toBeInTheDocument()
     unmount()
 
     // Offline mode
@@ -1279,7 +1281,7 @@ describe('SchedulePage', () => {
       </MemoryRouter>,
     )
     expect(await screen.findByText(/بدون إنترنت · آخر تحديث/)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'اختار المعاد' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'اختار الميعاد' })).toBeInTheDocument()
   })
 
   it('renders green primary Submit button in review requests section header row and calls sync', async () => {
@@ -1795,7 +1797,7 @@ describe('SchedulePage', () => {
     )
 
     await user.click(await screen.findByRole('button', { name: '9:00 ص متاح' }))
-    expect(screen.getByText('السعر 350.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('السعر 350 ج.م')).toBeInTheDocument()
 
     await user.type(
       screen.getByRole('combobox', { name: 'اسم اللاعب' }),
@@ -1966,13 +1968,56 @@ describe('SchedulePage', () => {
     await user.click(await screen.findByRole('button', { name: '6:00 ص بانتظار العربون' }))
     expect(within(screen.getByRole('dialog')).getByText('بانتظار العربون'))
       .toBeInTheDocument()
-    expect(screen.getByText('+201012345678')).toBeInTheDocument()
+    expect(screen.getByText('0101 234 5678')).toBeInTheDocument()
     expect(screen.queryByText('غير متوفر')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'إغلاق' }))
 
-    await user.click(screen.getByRole('button', { name: '7:00 ص العربون مدفوع' }))
-    expect(within(screen.getByRole('dialog')).getByText('العربون مدفوع'))
+    await user.click(screen.getByRole('button', { name: '7:00 ص مدفوع بالكامل' }))
+    expect(within(screen.getByRole('dialog')).getByText('مدفوع بالكامل'))
       .toBeInTheDocument()
+  })
+
+  it('shows the player-requests banner and opens a pending player request on «طلبات اللاعبين»', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const pendingSlot = makeSlot({
+      start_time: '06:00',
+      end_time: '07:00',
+      slot_status: 'HOLD',
+      is_available: false,
+      label: 'بانتظار العربون',
+    })
+    pendingSlot.booking = {
+      ...pendingSlot.booking!,
+      id: 412,
+      source: 'PLAYER',
+      payment_review_status: 'PENDING',
+    }
+    mockedListBookingSlots.mockResolvedValue(makeSlotsResponse([pendingSlot]))
+
+    function RequestsProbe() {
+      const location = useLocation()
+      return <p>{`requests${location.search}`}</p>
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/schedule']}>
+        <PlayerRequestsCountContext.Provider
+          value={{ count: 3, setCount: vi.fn(), decrement: vi.fn() }}
+        >
+          <Routes>
+            <Route element={<SchedulePage />} path="/schedule" />
+            <Route element={<RequestsProbe />} path="/requests" />
+          </Routes>
+        </PlayerRequestsCountContext.Provider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('link', { name: /3 طلبات لاعبين مستنياك/ })).toHaveAttribute(
+      'href',
+      '/requests',
+    )
+    await user.click(await screen.findByRole('button', { name: '6:00 ص بانتظار العربون' }))
+    expect(await screen.findByText('requests?booking=412')).toBeInTheDocument()
   })
 
   it('opens a backend-returned occupied slot regardless of its date', async () => {
@@ -2018,7 +2063,7 @@ describe('SchedulePage', () => {
       name: '6:00 ص بانتظار العربون',
     })
     const confirmedSlot = screen.getByRole('button', {
-      name: '7:00 ص العربون مدفوع',
+      name: '7:00 ص مدفوع بالكامل',
     })
 
     expect(holdSlot).toBeEnabled()
@@ -2631,16 +2676,16 @@ describe('SchedulePage', () => {
     expect(within(dialog).getByText('تفاصيل المعاد')).toBeInTheDocument()
     expect(within(dialog).getByRole('heading', { name: 'أحمد محمد' }))
       .toBeInTheDocument()
-    expect(within(dialog).getByText('+201012345678')).toBeInTheDocument()
+    expect(within(dialog).getByText('0101 234 5678')).toBeInTheDocument()
     expect(within(dialog).getByText(/سبتمبر/)).toBeInTheDocument()
-    expect(within(dialog).getByText('09:00 PM - 08:00 PM')).toHaveAttribute(
+    expect(within(dialog).getByText(byTextContent('9:00 م - 8:00 م'))).toHaveAttribute(
       'dir',
       'ltr',
     )
     expect(within(dialog).getByText('ملعب 1')).toBeInTheDocument()
     expect(within(dialog).getByText('↻ محجوز أسبوعيًا')).toBeInTheDocument()
     expect(within(dialog).getByText('السعر الحالي')).toBeInTheDocument()
-    expect(within(dialog).getByText('350.00 ج.م')).toBeInTheDocument()
+    expect(within(dialog).getByText('350 ج.م')).toBeInTheDocument()
     expect(within(dialog).queryByText('العربون مدفوع')).not.toBeInTheDocument()
     expect(within(dialog).queryByText('تم اللعب')).not.toBeInTheDocument()
     expect(within(dialog).queryByText('إجمالي الحجز')).not.toBeInTheDocument()
@@ -2877,7 +2922,7 @@ describe('SchedulePage', () => {
       </MemoryRouter>,
     )
     await user.click(
-      await screen.findByRole('button', { name: '9:00 ص العربون مدفوع حجز متكرر' }),
+      await screen.findByRole('button', { name: '9:00 ص مدفوع بالكامل حجز متكرر' }),
     )
 
     expect(mockedGetBooking).not.toHaveBeenCalled()
@@ -2932,7 +2977,7 @@ describe('SchedulePage', () => {
 
     await user.click(
       await screen.findByRole('button', {
-        name: '9:00 ص العربون مدفوع حجز متكرر',
+        name: '9:00 ص مدفوع بالكامل حجز متكرر',
       }),
     )
     await user.click(screen.getByRole('button', { name: 'إيقاف الحجز الأسبوعي' }))
@@ -2983,7 +3028,7 @@ describe('SchedulePage', () => {
     await chooseAppSelectOption(
       user,
       screen.getByLabelText('سبب الإلغاء'),
-      'لم يتم دفع العربون',
+      'العربون ماتدفعش',
     )
     await user.click(
       screen.getAllByRole('button', { name: 'إلغاء الحجز' }).at(-1)!,
@@ -2991,7 +3036,7 @@ describe('SchedulePage', () => {
 
     await waitFor(() => {
       expect(mockedCancelBooking).toHaveBeenCalledWith('nasr-club', 12, {
-        reason: 'لم يتم دفع العربون',
+        reason: 'العربون ماتدفعش',
       })
       expect(mockedListBookingSlots).toHaveBeenCalledTimes(3)
     })
@@ -3068,7 +3113,7 @@ describe('SchedulePage', () => {
       </MemoryRouter>,
     )
 
-    await user.click(await screen.findByRole('button', { name: '1:00 ص العربون مدفوع' }))
+    await user.click(await screen.findByRole('button', { name: '1:00 ص مدفوع بالكامل' }))
     await user.click(screen.getByText('••• خيارات أخرى'))
     await user.click(screen.getByRole('button', { name: 'إلغاء الحجز' }))
     await chooseAppSelectOption(
@@ -3079,12 +3124,12 @@ describe('SchedulePage', () => {
     await user.click(screen.getByRole('button', { name: 'إلغاء الحجز' }))
     await waitFor(() => expect(mockedListBookingSlots).toHaveBeenCalledTimes(2))
 
-    await user.click(await screen.findByRole('button', { name: '1:00 ص العربون مدفوع' }))
+    await user.click(await screen.findByRole('button', { name: '1:00 ص مدفوع بالكامل' }))
     await user.click(screen.getByRole('button', { name: 'تم اللعب' }))
     await user.click(screen.getByRole('button', { name: 'تأكيد إكمال الحجز' }))
     await waitFor(() => expect(mockedListBookingSlots).toHaveBeenCalledTimes(3))
 
-    await user.click(await screen.findByRole('button', { name: '1:00 ص العربون مدفوع' }))
+    await user.click(await screen.findByRole('button', { name: '1:00 ص مدفوع بالكامل' }))
     await user.click(screen.getByText('••• خيارات أخرى'))
     await user.click(screen.getByRole('button', { name: 'عدم حضور' }))
     await chooseAppSelectOption(

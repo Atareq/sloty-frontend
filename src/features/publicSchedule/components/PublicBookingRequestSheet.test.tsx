@@ -177,4 +177,24 @@ describe('PublicBookingRequestSheet', () => {
       await screen.findByText('الميعاد ده اتحجز من شوية. اقفل واختار ميعاد تاني من الجدول.'),
     ).toBeInTheDocument()
   })
+
+  it('tells a player blocked by the club to call the court', async () => {
+    const user = userEvent.setup()
+    mockedCreate.mockRejectedValueOnce(
+      new ApiClientError('blocked', 403, { code: 'PLAYER_BLOCKED_BY_CLUB' }),
+    )
+    renderSheet()
+
+    await user.click(screen.getByRole('button', { name: /InstaPay/ }))
+    await user.type(screen.getByLabelText('الرقم اللي حوّلت منه'), '01001234567')
+    await user.upload(
+      screen.getByLabelText('صورة التحويل'),
+      new File(['x'], 'r.png', { type: 'image/png' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'اطلب الحجز' }))
+
+    expect(
+      await screen.findByText('مش هتقدر تحجز أونلاين في الملعب ده. كلّم الملعب.'),
+    ).toBeInTheDocument()
+  })
 })

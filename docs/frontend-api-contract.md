@@ -63,6 +63,12 @@ Backend Responsibility:
 | **Bookings** | `clubs/{slug}/bookings/{id}/reschedule/` | `POST` | **YES** | `{ start_time, end_time, court }` | `BookingListItem` | Object DTO |
 | **Bookings** | `clubs/{slug}/bookings/{id}/end-recurrence/` | `POST` | **YES** | `{ reason?: string }` | `BookingListItem` | Object DTO |
 | **Bookings** | `clubs/{slug}/bookings/{id}/recurrence-next/` | `GET` | **YES** | None | `BookingRecurrenceNextPreview` | Object DTO |
+| **Player Requests** | `clubs/{slug}/booking-requests/` | `GET` | **APPROVED, PENDING DEPLOY** | Owner/Admin/Staff; Query: `page` | `PendingPlayerRequest` (oldest first) | `PaginatedResponse<PendingPlayerRequest>` (`count` = nav badge) |
+| **Player Requests** | `clubs/{slug}/bookings/{id}/payment-proof/accept/` | `POST` | **APPROVED, PENDING DEPLOY** | Owner/Admin; `{ deposit_amount }` | Booking | Object DTO |
+| **Player Requests** | `clubs/{slug}/bookings/{id}/payment-proof/reject/` | `POST` | **APPROVED, PENDING DEPLOY** | Owner/Admin; `{ reason }` | Booking | Object DTO |
+| **Player Profiles** | `clubs/{slug}/player-profiles/{player_profile_id}/summary/` | `GET` | **APPROVED, PENDING DEPLOY** | None | `PlayerProfileClubSummary` | Object DTO |
+| **Player Profiles** | `clubs/{slug}/player-profiles/{player_profile_id}/rating/` | `PUT` | **APPROVED, PENDING DEPLOY** | Owner/Admin; `{ stars: 1-5 }` | Rating | Object DTO |
+| **Player Profiles** | `clubs/{slug}/player-profiles/{player_profile_id}/block/` | `POST`, `DELETE` | **APPROVED, PENDING DEPLOY** | Owner/Admin; POST `{ reason? }` | `PlayerBlockState` | Object DTO (DELETE may be 204) |
 | **Booking Attempts** | `clubs/{slug}/booking-attempts/` | `GET` | **YES** | Query: `court`, `date`, `status`, `page` | `BookingAttempt` | `PaginatedResponse<BookingAttempt>` |
 | **Booking Attempts** | `clubs/{slug}/booking-attempts/{id}/dismiss/` | `POST` | **YES** | `{}` | `BookingAttempt` | Object DTO |
 | **Transactions** | `clubs/{slug}/transactions/` | `GET` | **YES** | Query: `booking`, `court`, `created_by`, `date`, `page` | `Transaction` | `PaginatedResponse<Transaction>` |
