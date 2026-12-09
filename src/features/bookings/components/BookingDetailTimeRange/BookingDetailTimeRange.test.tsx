@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { BookingDetailTimeRange } from './BookingDetailTimeRange'
+import { byTextContent } from '../../../../test/textContent'
 
 describe('BookingDetailTimeRange', () => {
   it.each([
-    ['midnight', '00:00', '01:00', '01:00 AM - 12:00 AM', 'منتصف الليل'],
-    ['noon', '12:00', '13:00', '01:00 PM - 12:00 PM', 'ظهرًا'],
+    ['midnight', '00:00', '01:00', '1:00 ص - 12:00 ص', 'منتصف الليل'],
+    ['noon', '12:00', '13:00', '1:00 م - 12:00 م', 'ظهرًا'],
   ])(
     'renders %s context beside the protected end-start range',
     (_label, startTime, endTime, expectedRange, expectedClarification) => {
@@ -17,7 +18,7 @@ describe('BookingDetailTimeRange', () => {
         />,
       )
 
-      const range = screen.getByText(expectedRange)
+      const range = screen.getByText(byTextContent(expectedRange))
       expect(range).toHaveAttribute('dir', 'ltr')
       expect(range.parentElement).toHaveAttribute('dir', 'rtl')
       expect(range.parentElement).toHaveClass(
@@ -41,7 +42,7 @@ describe('BookingDetailTimeRange', () => {
       />,
     )
 
-    expect(screen.getByText('07:00 PM - 06:00 PM')).toBeInTheDocument()
+    expect(screen.getByText(byTextContent('7:00 م - 6:00 م'))).toBeInTheDocument()
     expect(screen.queryByText('منتصف الليل')).not.toBeInTheDocument()
     expect(screen.queryByText('ظهرًا')).not.toBeInTheDocument()
   })

@@ -34,8 +34,8 @@ export interface CancelBookingReasonSheetProps {
 
 const reasonOptions = [
   'العميل ألغى',
-  'لم يتم دفع العربون',
-  'حجز خاطئ',
+  'العربون ماتدفعش',
+  'حجز غلط',
   'حجز مكرر',
   'تغيير موعد',
   'أخرى',
@@ -135,7 +135,7 @@ export function CancelBookingReasonSheet({
           <p className="text-sm leading-6 text-[var(--sloty-text-muted)]">
             {recurrenceWillEnd
               ? 'الحجز الحالي هيتلغي، وكمان تثبيت الموعد الأسبوعي هيتوقف.'
-              : 'هيتم إلغاء الحجز والمعاد هيبقى متاح للحجز من جديد.'}
+              : 'الحجز هيتلغي والميعاد يرجع متاح.'}
           </p>
         </div>
 

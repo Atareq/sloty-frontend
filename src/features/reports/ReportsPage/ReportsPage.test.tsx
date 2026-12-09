@@ -488,9 +488,9 @@ describe('ReportsPage', () => {
     expect(screen.getAllByText('دقائق مشغولة').length).toBeGreaterThan(0)
     expect(screen.getAllByText('دقائق متاحة').length).toBeGreaterThan(0)
     expect(screen.getAllByText('نسبة الإشغال').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('3,600.00 ج.م').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('3,200.00 ج.م').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('400.00 ج.م').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('3,600 ج.م').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('3,200 ج.م').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('400 ج.م').length).toBeGreaterThan(0)
     expect(screen.getByText('سياق التقرير')).toBeInTheDocument()
     expect(screen.getByText('حسب الملعب')).toBeInTheDocument()
     expect(screen.getByText('حسب اليوم')).toBeInTheDocument()
@@ -523,7 +523,7 @@ describe('ReportsPage', () => {
 
     expect(await screen.findByText('تعذر تحميل التقرير')).toBeInTheDocument()
     expect(screen.getByText('سياق التقرير')).toBeInTheDocument()
-    expect(screen.getAllByText('3,600.00 ج.م').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('3,600 ج.م').length).toBeGreaterThan(0)
   })
 
   it('renders empty messages for empty report sections', async () => {

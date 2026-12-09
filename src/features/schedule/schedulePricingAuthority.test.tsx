@@ -36,7 +36,7 @@ describe('Pricing Authority Certification Tests (Rules 24 & 25)', () => {
     )
 
     // Displays authoritative backend slot price directly
-    expect(screen.getByText('السعر 250.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('السعر 250 ج.م')).toBeInTheDocument()
 
     // Price is not an editable field in the form
     expect(screen.queryByLabelText('السعر')).not.toBeInTheDocument()
@@ -69,8 +69,8 @@ describe('Pricing Authority Certification Tests (Rules 24 & 25)', () => {
     )
 
     // Directly renders backend-returned financial values
-    expect(screen.getByText('450.00 ج.م')).toBeInTheDocument()
-    expect(screen.getByText('150.00 ج.م')).toBeInTheDocument()
-    expect(screen.getByText('300.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('450 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('150 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('300 ج.م')).toBeInTheDocument()
   })
 })

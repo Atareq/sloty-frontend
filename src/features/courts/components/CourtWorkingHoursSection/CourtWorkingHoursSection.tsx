@@ -20,6 +20,7 @@ import { AppCard } from '../../../../shared/components/AppCard/AppCard'
 import { AppSelect } from '../../../../shared/components/AppSelect/AppSelect'
 import { AppSuccessNotice } from '../../../../shared/components/AppSuccessNotice/AppSuccessNotice'
 import { settingsCopy } from '../../../../shared/copy/appCopy'
+import { stripZeroDecimals } from '../../../../shared/utils/money'
 import {
   PricingPeriodsEditor,
   type PricingPeriodDraft,
@@ -145,7 +146,7 @@ function draftFromRecord(record: CourtWorkingDay): WorkingDayDraft {
           index,
           period.starts_at,
           period.ends_at,
-          period.price,
+          stripZeroDecimals(period.price),
         ),
       ),
     ),

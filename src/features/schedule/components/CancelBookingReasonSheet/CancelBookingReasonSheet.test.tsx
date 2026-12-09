@@ -130,7 +130,7 @@ describe('CancelBookingReasonSheet', () => {
     )
 
     expect(screen.getByText('مبلغ الاسترداد')).toBeInTheDocument()
-    expect(screen.getByText('200.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('200 ج.م')).toBeInTheDocument()
     expect(screen.getByText('موعد الحجز')).toBeInTheDocument()
     expect(screen.getByText('سياسة استرداد التأمين')).toBeInTheDocument()
     expect(screen.getByText('قبل الموعد بـ 3 أيام')).toBeInTheDocument()

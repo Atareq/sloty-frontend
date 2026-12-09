@@ -62,7 +62,7 @@ describe('CourtPaymentMethodsSection', () => {
     render(<Harness initial={[wallet, oldInstapay]} />)
 
     const walletRow = screen.getByTestId('court-payment-method-VODAFONE_CASH')
-    expect(within(walletRow).getByText('+201007654321')).toBeInTheDocument()
+    expect(within(walletRow).getByText('0100 765 4321')).toBeInTheDocument()
     expect(within(walletRow).getByText('ملعب النصر')).toBeInTheDocument()
     expect(within(walletRow).getByRole('button', { name: 'تعديل فودافون كاش' })).toBeInTheDocument()
 
@@ -98,7 +98,7 @@ describe('CourtPaymentMethodsSection', () => {
       payment_link: '',
     })
     expect(
-      within(screen.getByTestId('court-payment-method-INSTAPAY')).getByText('+201012345678'),
+      within(screen.getByTestId('court-payment-method-INSTAPAY')).getByText('0101 234 5678'),
     ).toBeInTheDocument()
   })
 

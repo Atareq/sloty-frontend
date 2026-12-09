@@ -17,11 +17,14 @@ export function BookingDetailTimeRangePresentation({
 }: BookingDetailTimeRangePresentationProps) {
   return (
     <div className="flex w-full items-center justify-between gap-3" dir="rtl">
+      {/* Each time is isolated so «ص/م» does not reorder the digits. */}
       <p
         className="shrink-0 text-lg font-black text-[var(--sloty-primary-dark)]"
         dir="ltr"
       >
-        {end.value} - {start.value}
+        <bdi dir="ltr">{end.value}</bdi>
+        {' - '}
+        <bdi dir="ltr">{start.value}</bdi>
       </p>
 
       {start.clarification ? (

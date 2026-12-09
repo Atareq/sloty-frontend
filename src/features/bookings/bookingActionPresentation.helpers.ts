@@ -14,6 +14,7 @@ import {
   canBookingReschedule,
   hasRemainingAmount,
 } from './bookingDisplay.helpers'
+import { isFullyPaidAmount } from './bookingPayment.helpers'
 import { hasActiveRecurrence } from './bookingRecurrence.helpers'
 
 export type BookingPrimaryAction = 'PAYMENT' | 'COMPLETE'
@@ -116,7 +117,9 @@ export function getBookingActionPresentation(
           parallelActions.push('NO_SHOW')
         }
       } else {
-        stateMessage = bookingStatusCopy.CONFIRMED
+        stateMessage = isFullyPaidAmount(booking.remaining_amount)
+          ? bookingStatusCopy.CONFIRMED_FULLY_PAID
+          : bookingStatusCopy.CONFIRMED
       }
       break
     case 'COMPLETED':

@@ -70,6 +70,6 @@ describe('courtPricing.helpers', () => {
       maximum_slot_price: '250.00',
     })
 
-    expect(result).toBe('150.00 - 250.00 ج.م')
+    expect(result).toBe('150 - 250 ج.م')
   })
 })

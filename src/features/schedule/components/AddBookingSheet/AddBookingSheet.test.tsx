@@ -5,6 +5,7 @@ import { AddBookingSheet } from './AddBookingSheet'
 import { getPhoneValidationMessage } from '../../../../shared/copy/phoneValidation'
 import { listClubPlayers } from '../../../players/playersApi'
 import type { ClubPlayer } from '../../../players/players.types'
+import { byTextContent } from '../../../../test/textContent'
 
 vi.mock('../../../players/playersApi', () => ({
   listClubPlayers: vi.fn(),
@@ -64,7 +65,7 @@ describe('AddBookingSheet', () => {
     await user.click(screen.getByRole('button', { name: 'تأكيد الحجز' }))
 
     expect(
-      screen.getByText('اسم العميل مطلوب'),
+      screen.getByText('اسم اللاعب مطلوب'),
     ).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
   })
@@ -164,7 +165,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('السعر 350.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('السعر 350 ج.م')).toBeInTheDocument()
     expect(screen.queryByLabelText('السعر')).not.toBeInTheDocument()
   })
 
@@ -182,7 +183,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('01:00 AM - 12:00 AM')).toHaveAttribute(
+    expect(screen.getByText(byTextContent('1:00 ص - 12:00 ص'))).toHaveAttribute(
       'dir',
       'ltr',
     )
@@ -235,7 +236,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('01:00 PM - 12:00 PM')).toHaveAttribute(
+    expect(screen.getByText(byTextContent('1:00 م - 12:00 م'))).toHaveAttribute(
       'dir',
       'ltr',
     )
@@ -261,7 +262,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('07:00 PM - 06:00 PM')).toHaveAttribute(
+    expect(screen.getByText(byTextContent('7:00 م - 6:00 م'))).toHaveAttribute(
       'dir',
       'ltr',
     )
@@ -404,7 +405,7 @@ describe('AddBookingSheet', () => {
     expect(screen.queryByText('حجز أسبوعي')).not.toBeInTheDocument()
     expect(
       screen.getByText(
-        'هنطلب من السيرفر تثبيت نفس اليوم والساعة للعميل كل أسبوع.',
+        'نفس اليوم والساعة هيتحجزوا للاعب ده كل أسبوع.',
       ),
     ).toBeInTheDocument()
   })
@@ -569,7 +570,7 @@ describe('AddBookingSheet', () => {
           customer_name: [
             {
               code: 'REQUIRED',
-              message: 'اسم العميل مطلوب',
+              message: 'اسم اللاعب مطلوب',
             },
           ],
           phone_number: [
@@ -586,7 +587,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('اسم العميل مطلوب')).toBeInTheDocument()
+    expect(screen.getByText('اسم اللاعب مطلوب')).toBeInTheDocument()
     expect(
       screen.getByText('رقم الهاتف غير صحيح من الخادم'),
     ).toBeInTheDocument()
@@ -1287,7 +1288,7 @@ describe('AddBookingSheet', () => {
 
     // Name was not automatically restored, required validation shows
     expect(nameCombobox).toHaveValue('')
-    expect(screen.getByText('اسم العميل مطلوب')).toBeInTheDocument()
+    expect(screen.getByText('اسم اللاعب مطلوب')).toBeInTheDocument()
   })
 
   it('prevents repeated overwrites when phone is changed after user modifies the name', async () => {
@@ -1573,7 +1574,7 @@ describe('AddBookingSheet', () => {
 
     await user.type(nameInput, 'Mohamed Adel')
     expect(nameInput).toHaveValue('Mohamed Adel')
-    expect(screen.queryByText('اسم العميل مطلوب')).not.toBeInTheDocument()
+    expect(screen.queryByText('اسم اللاعب مطلوب')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'تأكيد الحجز' }))
 

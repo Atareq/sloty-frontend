@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -284,7 +284,7 @@ describe('DashboardPage', () => {
     expect(screen.queryByRole('button', { name: 'ملعب #4' }))
       .not.toBeInTheDocument()
     expect(
-      screen.getByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      screen.getByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
     expect(screen.getByText('3 معاملات')).toBeInTheDocument()
     expect(screen.queryByText('استلام المبلغ')).not.toBeInTheDocument()
@@ -363,6 +363,32 @@ describe('DashboardPage', () => {
     expect(screen.queryByText('سوّي عهدتك')).not.toBeInTheDocument()
   })
 
+  it('shows the same empty custody state when Staff own preview is 200 with nothing unsettled', async () => {
+    mockedUseAuth.mockReturnValue({
+      ...mockedUseAuth(),
+      role: 'STAFF',
+      accessibleCourts: [{ id: 3, name: 'ملعب 3' }] as never,
+    })
+    mockedGetSettlementPreview.mockResolvedValueOnce({
+      ...ownCurrentCustodyPreview,
+      transaction_count: 0,
+      total_amount: '0.00',
+      net_amount: '0.00',
+      booking_payments: '0.00',
+      booking_refunds: '0.00',
+      totals_by_payment_method: {},
+    })
+
+    renderDashboard()
+
+    expect(
+      await screen.findByText('لا توجد مبالغ مستحقة للتسليم حاليًا'),
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'العهدة الحالية' })).queryByText('0 معاملات'),
+    ).not.toBeInTheDocument()
+  })
+
   it('does not block summary when court options fail', async () => {
     mockedListCourts.mockRejectedValueOnce(new Error('failed'))
 
@@ -403,7 +429,7 @@ describe('DashboardPage', () => {
       initialCustodyCallCount,
     )
     expect(
-      screen.getByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      screen.getByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
   })
 
@@ -431,7 +457,7 @@ describe('DashboardPage', () => {
     renderDashboard()
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
     const summaryCallCount = mockedGetDashboardSummary.mock.calls.length
 
@@ -441,7 +467,7 @@ describe('DashboardPage', () => {
     })
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,450.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,450 ج.م'),
     ).toBeInTheDocument()
     expect(mockedGetDashboardSummary).toHaveBeenCalledTimes(summaryCallCount)
   })
@@ -452,7 +478,7 @@ describe('DashboardPage', () => {
     renderDashboard()
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
     expect(
       await screen.findByText('تعذر تحميل ملخص التشغيل. حاول مرة أخرى.'),
@@ -514,9 +540,9 @@ describe('DashboardPage', () => {
     renderDashboard()
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
-    expect(screen.queryByText('750.00 ج.م')).not.toBeInTheDocument()
+    expect(screen.queryByText('750 ج.م')).not.toBeInTheDocument()
     expect(mockedOfflineRepositories.readCachedTransactions)
       .not.toHaveBeenCalled()
     expect(screen.getByText(/بيانات محفوظة من آخر تحديث ناجح/))

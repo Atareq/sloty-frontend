@@ -22,6 +22,7 @@ Digits: Latin (0-9) in every string, including copy (`اكتب 6 حروف`, `آ�
 | Staff Custody | `/settlements` | `عهدتي` | Nav label for `STAFF` role. |
 | Owner/Admin Settlements | `/settlements` | `إدارة الأموال` | Nav label for `OWNER` and `ADMIN` roles. |
 | Staff Balances Section | `/settlements` | `المبالغ مع الموظفين` | Section header inside Settlements hub. |
+| Player Requests | `/requests` | `طلبات اللاعبين` | Owner/Admin/Staff; amber count badge. |
 | Reports | `/reports` | `التقارير` | Court utilization reports. |
 | Audit Trail | `/audit` | `سجل النشاط` | Append-only business audit history. |
 | Settings | `/settings` | `الإعدادات` | Club settings hub. |
@@ -51,7 +52,7 @@ Digits: Latin (0-9) in every string, including copy (`اكتب 6 حروف`, `آ�
 | Backend Status | Arabic Label | Meaning / Context |
 | :--- | :--- | :--- |
 | `HOLD` | `بانتظار العربون` | Temporary reservation awaiting deposit confirmation. |
-| `CONFIRMED` | `العربون مدفوع` | Deposit paid; booking confirmed. |
+| `CONFIRMED` | `العربون مدفوع` | Deposit paid; booking confirmed. `مدفوع بالكامل` when `remaining_amount` is 0 (slot + booking details). |
 | `COMPLETED` | `تم اللعب` | Match played and completed. |
 | `CANCELLED` | `ملغي` | Booking cancelled. |
 | `NO_SHOW` | `عدم حضور` | Customer did not show up. |
@@ -198,11 +199,11 @@ Copy for public discovery (`/`) and About (`/about/`) lives in `src/features/pub
 | Discovery H1 | `سلوتي لحجز ملاعب كرة القدم` |
 | Discovery Courts heading | `ملاعب كرة القدم` |
 | Discovery Courts hint | `اختر الملعب لتشاهد جدول مواعيده، ثم تواصل مع الملعب لتأكيد الحجز.` |
-| Phase 2/4 filter triggers | `اختار ملعب معين` · `اختار اليوم` · `اختار المواعيد` · toggle chip `احجز أونلاين بس` (no `بحث` and no clear-all button; filters apply immediately) |
+| Filter bar | `اليوم` (`أي يوم`, `النهارده`, `بكرة`) · `الساعة` (`أي وقت`) · switch `أونلاين بس` · `مسح الفلاتر` · `يوم تاني؟ افتح النتيجة` (no `بحث`; filters apply immediately) |
 | Court card booking flag | `احجز أونلاين` (players can book) · `المواعيد بس` (schedule only) |
-| Selector sheet sticky footer (Court, day, times) | `مسح الاختيار` (clears only that selector; disabled when empty) |
-| Phase 2 time selection | `اختار اليوم الأول عشان نعرض مواعيده` · `اختار حتى 5 مواعيد` · `تم اختيار 5 مواعيد` · `تم` |
-| Phase 2/3/4 filtered headings & labels | `الملاعب المناسبة لمواعيدك` (day + times) · `الملاعب المتاحة في اليوم المختار` (day only) · `الملعب المختار` (Court only) · `ملاعب بتتحجز أونلاين` (online chip only) · `المواعيد المتاحة` |
+| Player waiting notice (home, players only) | `طلبك مستني رد الملعب` → «طلباتي» |
+| Hour board | `الصبح` · `بالليل` · `اختار لحد 5 مواعيد` · `تم اختيار 5 مواعيد` · `مختار` · `تم` |
+| Phase 2/3/4 filtered headings & labels | `الملاعب المناسبة لمواعيدك` (day + times) · `الملاعب المتاحة في اليوم المختار` (day only) · `ملاعب بتتحجز أونلاين` (online switch only) · `المواعيد المتاحة` |
 | Court list loading | `جاري تحميل الملاعب...` |
 | Court list error / retry | `تعذر تحميل الملاعب الآن. حاول مرة أخرى.` · `إعادة المحاولة` |
 | Court list empty (default / online chip only / day+times / day-only / Court+day+times / Court+day-only) | `مفيش ملاعب متاحة حاليًا.` · `مفيش ملاعب بتتحجز أونلاين حاليًا.` · `مفيش ملاعب متاحة في المواعيد دي حاليًا.` · `مفيش ملاعب متاحة في اليوم ده حاليًا.` · `الملعب ده مش متاح في المواعيد دي حاليًا.` · `الملعب ده مش متاح في اليوم ده حاليًا.` |
@@ -227,12 +228,25 @@ Copy for public discovery (`/`) and About (`/about/`) lives in `src/features/pub
 | Guest slot prompt | `احجز بنفسك` · `اعمل حساب أو سجّل دخول عشان تحجز الميعاد ده. هنرجعك هنا تاني.` |
 | Public pending slot | `قيد المراجعة` (disabled, amber) |
 | Request sheet | title `طلب حجز` · steps `بياناتك` / `ادفع العربون` / `أكّد التحويل` · CTA `اطلب الحجز` |
-| Request statuses (player) | `قيد المراجعة` · `اتأكد الحجز` · `اترفض الطلب` (+ `السبب: …`) |
+| Request statuses (player) | `قيد المراجعة` · `اتأكد الحجز` · `اترفض الطلب` (+ `السبب: …`) · confirmed: `المدفوع 150 ج.م` · `الباقي 150 ج.م`; else `العربون 300 ج.م` · each card `اتصل بالملعب` |
 | Success | `طلبك وصل للملعب` · `الميعاد متعلّق باسمك ومحدش يقدر يحجزه لحد ما مدير الملعب يقرر.` · closed `عندك مشكلة؟` → refund note + `اتصل بالملعب` (`tel:` the court's Club phone). No call-center link here. |
-| Staff notice | `طلب لاعب` · `مستني قرار مدير الملعب` |
 | Call center | `كلّم خدمة العملاء` (a `tel:` link that opens the dialer; never print the number). Only for Sloty's own problems (account, app); booking problems go to the court. |
 | Player menu (burger) | `الملاعب` · `طلباتي` · `عن سلوتي` · bottom row: `تسجيل الخروج` (confirm: `هتخرج من حسابك. تقدر تدخل تاني برقمك وكلمة المرور.`) + round call icon (aria `كلّم خدمة العملاء`) |
-| Court settings switch | `اللاعبين يحجزوا أونلاين` · on+ready: `شغال: زرار الحجز ظاهر للاعبين.` · off: `مقفول: اللاعبين بيشوفوا المواعيد بس.` |
+| Court settings switch | `اللاعبين يحجزوا أونلاين` · on+ready: `شغال: زرار الحجز ظاهر للاعبين.` · on, no number: `مش شغال: ضيف رقم استلام عربون.` · on, deposit 0: `مش شغال: العربون لازم يكون أكبر من 0.` (save blocked: `لازم العربون يكون أكبر من 0 عشان اللاعبين يحجزوا أونلاين.`) · off: `مقفول: اللاعبين بيشوفوا المواعيد بس.` |
 | Court receiving numbers | `أرقام استلام العربون` · rows `InstaPay` / `فودافون كاش` · `مش متضاف` · `إضافة` / `تعديل` · sheet `تمام` · remove `شيل …` (saved with the page) |
 
 Field errors always state the mistake and the fix (DESIGN.md Rule 3); see `src/features/publicSchedule/playerBooking.copy.ts`.
+
+**Owner review (`/requests`, `src/features/playerRequests/playerRequests.copy.ts`)**
+
+| Element | Copy |
+| :--- | :--- |
+| Schedule banner | `طلب لاعب مستنيك` / `3 طلبات لاعبين مستنياك` · `راجع` |
+| Trust line | `اتأكد إن التحويل وصل حسابك قبل ما تأكد` |
+| Card | `من … · InstaPay` · `ميعاد الحجز:` · `لاعب جديد` · `اتبعت من 5 دقايق` · empty `مفيش طلبات مستنياك` · Staff heading `طلب واحد مستني رد المالك` + `التأكيد والرفض للمالك بس.` |
+| Deposit box | `وصلك العربون؟` · `أيوه، وصل 200 ج.م` · `وصل مبلغ تاني` · `ماوصلش` · `أكّد الحجز بـ 150 ج.م` · `رجوع` · error `اكتب المبلغ اللي وصلك، لازم يكون أكبر من 0` · done `اتأكد الحجز` |
+| Reject sheet | `رفض الطلب` · chips `التحويل ماوصلش` (default) / `المبلغ مش كامل` / `الميعاد مش متاح` · `الحجز هيتلغي والميعاد يرجع متاح.` |
+| Player profile | `بيانات اللاعب` · `حجز` / `غياب` / `إلغاء` · `في كل الملاعب` · pending request in `آخر الحجوزات`: `قيد المراجعة` · `تقدر تقيّمه بعد أول حجز عندك` · `حظر اللاعب` / `إلغاء الحظر` · chip `محظور` |
+| Block confirm | `تحظر …؟` · `السبب (اختياري، ليك إنت بس)` · `حظر` |
+| Notes | offline `محتاج إنترنت عشان تأكد أو ترفض` · locked `الطلب ده اتقرر من حد تاني. حدّثنا القائمة.` |
+| Player blocked (Public Schedule) | `مش هتقدر تحجز أونلاين في الملعب ده. كلّم الملعب.` |

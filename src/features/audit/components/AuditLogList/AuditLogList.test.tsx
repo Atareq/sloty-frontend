@@ -168,7 +168,7 @@ describe('AuditLogList', () => {
     expect(screen.getByText('العميل')).toBeInTheDocument()
     expect(screen.getByText('أحمد علي')).toBeInTheDocument()
     expect(screen.getByText('المبلغ')).toBeInTheDocument()
-    expect(screen.getByText('250.00 ج.م · نقدي')).toBeInTheDocument()
+    expect(screen.getByText('250 ج.م · نقدي')).toBeInTheDocument()
     expect(screen.queryByText('الحجز')).not.toBeInTheDocument()
     expect(screen.queryByText('التسوية')).not.toBeInTheDocument()
     expect(screen.queryByText('ignored_null')).not.toBeInTheDocument()

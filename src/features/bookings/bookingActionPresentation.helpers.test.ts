@@ -56,10 +56,10 @@ describe('getBookingActionPresentation', () => {
       now,
     )
 
-    expect(result.stateMessage).toBe('الحجز خلص ولسه عليه 150.00 ج.م')
+    expect(result.stateMessage).toBe('الحجز خلص ولسه عليه 150 ج.م')
     expect(result.primaryAction).toEqual({
       type: 'PAYMENT',
-      label: 'حصّل 150.00 ج.م',
+      label: 'حصّل 150 ج.م',
     })
   })
 
@@ -74,8 +74,23 @@ describe('getBookingActionPresentation', () => {
       now,
     )
 
-    expect(result.stateMessage).toBe('العربون مدفوع')
+    expect(result.stateMessage).toBe('مدفوع بالكامل')
     expect(result.primaryAction).toBeNull()
+  })
+
+  it('keeps «العربون مدفوع» when the remaining amount is unknown', () => {
+    const result = getBookingActionPresentation(
+      {
+        ...baseBooking,
+        start_time: '2026-08-26T18:00:00Z',
+        end_time: '2026-08-26T19:00:00Z',
+        remaining_amount: null,
+      },
+      allCapabilities,
+      now,
+    )
+
+    expect(result.stateMessage).toBe('العربون مدفوع')
   })
 
   it('offers completion for an ended fully-paid booking', () => {

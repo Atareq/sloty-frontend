@@ -1047,8 +1047,8 @@ describe('BookingsListPage', () => {
     )
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    expect(screen.getByText('متبقي 200.00 ج.م')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'حصّل 200.00 ج.م' }))
+    expect(screen.getByText('متبقي 200 ج.م')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'حصّل 200 ج.م' }))
       .toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'تم اللعب' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'عدم حضور' }))
@@ -1094,7 +1094,7 @@ describe('BookingsListPage', () => {
     await user.click(
       await screen.findByRole('button', { name: 'مراجعة حجز ليلى حسن' }),
     )
-    await user.click(screen.getByRole('button', { name: 'حصّل 200.00 ج.م' }))
+    await user.click(screen.getByRole('button', { name: 'حصّل 200 ج.م' }))
 
     expect(mockedCompleteBooking).not.toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: 'تحصيل المبلغ المتبقي' }))
@@ -1303,7 +1303,7 @@ describe('BookingsListPage', () => {
     await user.click(
       await screen.findByRole('button', { name: 'مراجعة حجز ليلى حسن' }),
     )
-    await user.click(screen.getByRole('button', { name: 'حصّل 200.00 ج.م' }))
+    await user.click(screen.getByRole('button', { name: 'حصّل 200 ج.م' }))
     await user.type(screen.getByLabelText('المبلغ'), '50')
     await user.click(screen.getByRole('button', { name: 'تسجيل التحصيل' }))
 
@@ -1404,7 +1404,7 @@ describe('BookingsListPage', () => {
     await chooseAppSelectOption(
       user,
       screen.getByLabelText('سبب الإلغاء'),
-      'لم يتم دفع العربون',
+      'العربون ماتدفعش',
     )
     await user.click(
       screen.getAllByRole('button', { name: 'إلغاء الحجز' }).at(-1)!,
@@ -1412,7 +1412,7 @@ describe('BookingsListPage', () => {
 
     await waitFor(() => {
       expect(mockedCancelBooking).toHaveBeenCalledWith('nasr-club', 35, {
-        reason: 'لم يتم دفع العربون',
+        reason: 'العربون ماتدفعش',
       })
     })
     await waitFor(() => {

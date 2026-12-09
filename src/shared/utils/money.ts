@@ -2,8 +2,13 @@ export interface FormatMoneyAmountOptions {
   suffix?: string
 }
 
+/** "300.00" -> "300"; real decimals stay ("150.50"). */
+export function stripZeroDecimals(value: string): string {
+  return value.replace(/\.0*$/, '')
+}
+
 function formatNumericMoney(value: string): string {
-  const [integerPart, decimalPart] = value.split('.')
+  const [integerPart, decimalPart] = stripZeroDecimals(value).split('.')
   const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
   return decimalPart !== undefined
@@ -11,9 +16,6 @@ function formatNumericMoney(value: string): string {
     : formattedInteger
 }
 
-/**
- * Formats backend money strings without changing their decimal precision.
- */
 export function isNonZeroMoneyAmount(
   value: string | number | null | undefined,
 ): boolean {

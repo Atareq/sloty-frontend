@@ -250,7 +250,7 @@ describe('SettingsCourtDetailsPage', () => {
     expect(mockedUpdateCourt).toHaveBeenCalledWith('nasr-club', '7', {
       name: 'ملعب النجيلة',
       sport_type: 'FOOTBALL',
-      minimum_deposit: '100.00',
+      minimum_deposit: '100',
       cancellation_refund_notice_days: 3,
       slot_duration_minutes: 60,
       is_active: true,
@@ -365,6 +365,41 @@ describe('SettingsCourtDetailsPage', () => {
     )
     expect(mockedUpdateClub).not.toHaveBeenCalled()
     expect(await screen.findByRole('button', { name: 'اتحفظ' })).toBeInTheDocument()
+  })
+
+  it('blocks a zero deposit while player booking is on and sends nothing', async () => {
+    const user = userEvent.setup()
+    mockedListMethods.mockResolvedValueOnce([wallet])
+    renderPage()
+    await openSection(user, 'الحجز والدفع')
+
+    expect(screen.getByLabelText('أقل عربون')).toHaveValue('100')
+    await user.click(screen.getByRole('checkbox', { name: 'اللاعبين يحجزوا أونلاين' }))
+    await user.clear(screen.getByLabelText('أقل عربون'))
+    await user.type(screen.getByLabelText('أقل عربون'), '0')
+
+    expect(screen.getByText('مش شغال: العربون لازم يكون أكبر من 0.')).toBeInTheDocument()
+    expect(screen.queryByText('شغال: زرار الحجز ظاهر للاعبين.')).not.toBeInTheDocument()
+
+    await user.click(saveButton())
+
+    expect(
+      screen.getByText('لازم العربون يكون أكبر من 0 عشان اللاعبين يحجزوا أونلاين.'),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('أقل عربون')).toHaveAttribute('aria-invalid', 'true')
+    expect(mockedUpdateCourt).not.toHaveBeenCalled()
+    expect(mockedCreateMethod).not.toHaveBeenCalled()
+  })
+
+  it('says player booking is not working when no receiving number is active', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await openSection(user, 'الحجز والدفع')
+
+    await user.click(screen.getByRole('checkbox', { name: 'اللاعبين يحجزوا أونلاين' }))
+
+    expect(screen.getByText('مش شغال: ضيف رقم استلام عربون.')).toBeInTheDocument()
+    expect(screen.queryByText('شغال: زرار الحجز ظاهر للاعبين.')).not.toBeInTheDocument()
   })
 
   it('deactivates a removed receiving number', async () => {

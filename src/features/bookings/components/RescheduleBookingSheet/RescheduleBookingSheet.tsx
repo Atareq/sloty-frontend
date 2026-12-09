@@ -243,7 +243,7 @@ export function RescheduleBookingSheet({
         <form className="p-5" onSubmit={(event) => void handleSubmit(event)}>
           <div className="space-y-1">
             <p className="text-sm leading-6 text-[var(--sloty-text-muted)]">
-              اختار ملعب وتاريخ وميعاد متاح. التأكيد النهائي من النظام.
+              اختار ملعب وتاريخ وميعاد فاضي.
             </p>
           </div>
 

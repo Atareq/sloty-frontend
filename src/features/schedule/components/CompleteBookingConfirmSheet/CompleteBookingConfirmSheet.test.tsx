@@ -7,6 +7,7 @@ import { chooseAppSelectOption } from '../../../../test/appSelectTestUtils'
 import { getBookingRecurrenceNext } from '../../scheduleApi'
 import type { BookingRecurrenceNextPreview } from '../../scheduleApi.types'
 import { CompleteBookingConfirmSheet } from './CompleteBookingConfirmSheet'
+import { byTextContent } from '../../../../test/textContent'
 
 vi.mock('../../scheduleApi', () => ({
   getBookingRecurrenceNext: vi.fn(),
@@ -104,12 +105,12 @@ describe('CompleteBookingConfirmSheet', () => {
     expect(await screen.findByText('استمرار الموعد الأسبوعي'))
       .toBeInTheDocument()
     expect(screen.getByText('سعر الحجز')).toBeInTheDocument()
-    expect(screen.getByText('350.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('350 ج.م')).toBeInTheDocument()
     expect(
       screen.getByText(/أقل عربون تقدر تسجل بيه/, { selector: 'p' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('150.00 ج.م')).toBeInTheDocument()
-    expect(screen.getByText('09:00 PM - 08:00 PM')).toHaveAttribute(
+    expect(screen.getByText('150 ج.م')).toBeInTheDocument()
+    expect(screen.getByText(byTextContent('9:00 م - 8:00 م'))).toHaveAttribute(
       'dir',
       'ltr',
     )
@@ -131,7 +132,7 @@ describe('CompleteBookingConfirmSheet', () => {
       },
     })
 
-    expect(await screen.findByText('01:00 AM - 12:00 AM')).toHaveAttribute(
+    expect(await screen.findByText(byTextContent('1:00 ص - 12:00 ص'))).toHaveAttribute(
       'dir',
       'ltr',
     )

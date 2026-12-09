@@ -28,6 +28,7 @@ import {
   type CourtSurfaceType,
 } from '../../../shared/court/courtSurface'
 import type { Club } from '../../clubs/clubs.types'
+import { stripZeroDecimals } from '../../../shared/utils/money'
 import { CourtPaymentMethodsSection } from '../components/CourtPaymentMethods/CourtPaymentMethodsSection'
 import {
   buildPaymentMethodDrafts,
@@ -114,7 +115,7 @@ function courtToDraft(court: Court): CourtDraft {
     playersCount: court.players_count ?? 10,
     surfaceType: parseCourtSurfaceType(court.surface_type) ?? '',
     description: court.description ?? '',
-    minimumDeposit: court.minimum_deposit,
+    minimumDeposit: stripZeroDecimals(court.minimum_deposit),
     holdExpiryHours: String(court.internal_hold_expiry_hours ?? 12),
     requiresDigitalReference: Boolean(court.requires_digital_payment_reference),
     refundNoticeDays:
@@ -147,6 +148,8 @@ function validateCourtDraft(draft: CourtDraft): FieldErrors {
   }
   if (draft.minimumDeposit.trim() === '' || !Number.isFinite(deposit) || deposit < 0) {
     errors.deposit = copy.depositInvalid
+  } else if (draft.playerBookingEnabled && deposit <= 0) {
+    errors.deposit = copy.depositRequiredForPlayers
   }
   if (refund !== null && (!Number.isInteger(refund) || refund < 0 || refund > 30)) {
     errors.refund = copy.refundDaysInvalid
@@ -361,7 +364,7 @@ export function SettingsCourtDetailsPage() {
     setDraft((current) => (current ? { ...current, [key]: value } : current))
     if (key === 'name') {
       setFieldErrors((current) => ({ ...current, name: undefined }))
-    } else if (key === 'minimumDeposit') {
+    } else if (key === 'minimumDeposit' || key === 'playerBookingEnabled') {
       setFieldErrors((current) => ({ ...current, deposit: undefined }))
     } else if (key === 'refundNoticeDays') {
       setFieldErrors((current) => ({ ...current, refund: undefined }))

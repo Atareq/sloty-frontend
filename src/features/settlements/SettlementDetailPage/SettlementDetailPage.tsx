@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { getApiErrorMessage } from '../../../core/api/apiError.helpers'
 import { canViewOwnSettlements } from '../../../core/auth/auth.types'
 import { useAuth } from '../../../core/auth/useAuth'
-import { AppButton } from '../../../shared/components/AppButton/AppButton'
 import { AppCard } from '../../../shared/components/AppCard/AppCard'
-import { PageActions } from '../../../shared/components/PageActions/PageActions'
 import { formatArabicDateTime, formatArabicPeriodRange } from '../../../shared/utils/date'
 import { financeCopy } from '../../../shared/copy/appCopy'
 import { SettlementTotalsCard } from '../components/SettlementTotalsCard/SettlementTotalsCard'
@@ -96,11 +95,14 @@ export function SettlementDetailPage() {
 
   return (
     <div className="space-y-5">
-      <PageActions>
-        <Link to="/settlements">
-          <AppButton variant="secondary">رجوع إلى إدارة الأموال</AppButton>
-        </Link>
-      </PageActions>
+      <Link
+        aria-label="رجوع إلى إدارة الأموال"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--sloty-border)] bg-[var(--sloty-surface)] text-[var(--sloty-text-primary)] shadow-xs transition hover:bg-[var(--sloty-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)]/30"
+        title="رجوع إلى إدارة الأموال"
+        to="/settlements"
+      >
+        <ArrowRight aria-hidden="true" className="h-5 w-5" />
+      </Link>
 
       {isLoading ? (
         <AppCard>

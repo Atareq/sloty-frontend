@@ -7,6 +7,7 @@ import type {
   CourtPaymentMethodDrafts,
   CourtPaymentMethodType,
 } from '../../courts.types'
+import { formatEgyptLocalPhone } from '../../../publicSchedule/playerBooking.helpers'
 import { CourtPaymentMethodSheet } from './CourtPaymentMethodSheet'
 import { courtPaymentMethodTypes } from './courtPaymentMethods.helpers'
 
@@ -70,7 +71,7 @@ export function CourtPaymentMethodsSection({
                   {draft ? (
                     <>
                       <p className="text-sm font-bold text-[var(--sloty-primary-dark)]">
-                        <bdi dir="ltr">{draft.receiver_number}</bdi>
+                        <bdi dir="ltr">{formatEgyptLocalPhone(draft.receiver_number)}</bdi>
                       </p>
                       <p className="truncate text-xs font-semibold text-[var(--sloty-text-muted)]">
                         {draft.receiver_name}

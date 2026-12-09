@@ -115,7 +115,7 @@ describe('SettingsCourtsPage', () => {
     )
 
     expect(await screen.findByText('ملعب النجوم')).toBeInTheDocument()
-    expect(screen.getByText('سعر الحجز: 200.00 - 300.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('سعر الحجز: 200 - 300 ج.م')).toBeInTheDocument()
   })
 
   it('shows no-permission for staff without working-hours or pricing permission', async () => {

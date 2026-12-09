@@ -365,7 +365,7 @@ export function PublicSchedulePage() {
 
   const loginButton = isPlayer ? null : (
     <button
-      aria-label="تسجيل الدخول لفريق العمل"
+      aria-label="تسجيل الدخول"
       className="inline-flex h-11 items-center justify-center gap-1.5 rounded-2xl text-sm font-bold transition focus:outline-none focus:ring-2 w-11 px-0 sm:w-auto sm:px-4 border border-white/70 bg-white text-[var(--sloty-primary-dark)] shadow-sm hover:bg-[var(--sloty-soft-mint)] focus:ring-white/80"
       data-testid="public-schedule-login-button"
       onClick={handleLoginClick}

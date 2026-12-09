@@ -1,4 +1,4 @@
-import { CheckCircle2, CirclePause } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, CirclePause } from 'lucide-react'
 import { courtSettingsCopy as copy } from '../../../../shared/copy/appCopy'
 import type { CourtPaymentMethodDrafts } from '../../courts.types'
 
@@ -19,7 +19,7 @@ export interface PlayerBookingSettingsProps {
  *
  * Saved with the rest of the page. The green line shows only when players can
  * really book (switch on, deposit above zero, one receiving number), matching
- * Backend `court_accepts_player_bookings`.
+ * Backend `court_accepts_player_bookings`; otherwise it says what is missing.
  */
 export function PlayerBookingSettings({
   enabled,
@@ -55,7 +55,12 @@ export function PlayerBookingSettings({
           <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
           {copy.playerBookingReady}
         </p>
-      ) : null}
+      ) : (
+        <p className="flex items-start gap-2 rounded-xl bg-[var(--sloty-hold-soft)] px-3 py-2 text-sm font-bold text-amber-900">
+          <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+          {hasMethod ? copy.playerBookingNoDeposit : copy.playerBookingNoMethod}
+        </p>
+      )}
     </div>
   )
 }

@@ -98,7 +98,7 @@ People build muscle memory for the main action fast, so it stays in the same spo
 - **Green grass surface** (`.sloty-green-surface`, `.sloty-green-surface-button`): `#0B6B3A` with the pitch texture image `public/images/sloty-green-surface-bg.png`. Used only for the PageHeader, AppSheet title strips, selected chips and primary buttons.
 - **Font:** Cairo (fallback IBM Plex Sans Arabic, Tajawal). Titles 900, labels 700, body 600, helper 12px/700.
 - **Radii:** 16px for cards, inputs and buttons; 24px for sheets and dialogs; 28px for the court board.
-- **Numbers:** Latin digits (0-9) everywhere, with Arabic words around them: dates (`الخميس، 2 يوليو`), times (`9:00 م`), money, phones and counts. Format through `APP_DISPLAY_LOCALE` (`src/shared/utils/locale.ts`). The booking time range is one LTR string, `10:00 م - 9:00 م` (end - start, rendered with `dir="ltr"`). Phones and amounts render LTR.
+- **Numbers:** Latin digits (0-9) everywhere, with Arabic words around them: dates (`الخميس، 2 يوليو`), times (`9:00 م`), money (`300 ج.م`, never `300.00`; real decimals stay: `150.50 ج.م`), phones (`0104 444 4441`) and counts. Format through `APP_DISPLAY_LOCALE` (`src/shared/utils/locale.ts`). The booking time range is one LTR string, `10:00 م - 9:00 م` (end - start, rendered with `dir="ltr"`). Phones and amounts render LTR.
 
 ## 4. Core Components (look and behavior)
 

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { CheckCircle2, Hourglass, XCircle } from 'lucide-react'
+import { CheckCircle2, Hourglass, Phone, XCircle } from 'lucide-react'
 import { getApiErrorMessage } from '../../../core/api/apiError.helpers'
 import { PlayerMenu } from '../../../layout/PlayerMenu/PlayerMenu'
 import { getAppButtonClassName } from '../../../shared/components/AppButton/appButtonStyles'
 import { AppCard } from '../../../shared/components/AppCard/AppCard'
-import { CallCenterLink } from '../../../shared/components/CallCenterLink/CallCenterLink'
 import { PageHeader } from '../../../shared/components/PageHeader/PageHeader'
 import { formatArabicDateWithWeekday } from '../../../shared/utils/date'
 import { formatMoneyAmount } from '../../../shared/utils/money'
 import { SlotTimeRange } from '../../publicSchedule/components/SlotTimeRange'
+import { playerBookingCopy } from '../../publicSchedule/playerBooking.copy'
 import { extractTime24Hour } from '../../publicSchedule/publicSchedule.helpers'
 import { listPlayerBookingRequests } from '../../publicSchedule/publicScheduleApi'
 import type {
@@ -50,7 +50,8 @@ function cairoDate(isoDateTime: string): string {
 /**
  * «طلباتي»: the logged-in player's own booking requests and the court
  * manager's decision (pending / confirmed / rejected with the reason).
- * The header burger opens `PlayerMenu` (courts, «طلباتي», logout).
+ * The header burger opens `PlayerMenu` (courts, «طلباتي», logout). Each card
+ * calls its court for help; Sloty's call center stays in the menu.
  */
 export function MyBookingsPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -102,6 +103,7 @@ export function MyBookingsPage() {
           requests.map((request) => {
             const view = reviewStatusView[request.review_status]
             const StatusIcon = view.icon
+            const remaining = Number(request.total_price) - Number(request.paid_amount)
             return (
               <AppCard className="space-y-2" key={request.id}>
                 <div className="flex items-center justify-between gap-2">
@@ -120,19 +122,38 @@ export function MyBookingsPage() {
                   endTime={extractTime24Hour(request.end_time)}
                   startTime={extractTime24Hour(request.start_time)}
                 />
-                <p className="text-sm font-semibold text-[var(--sloty-text-muted)]">
-                  العربون {formatMoneyAmount(request.deposit_amount, { suffix: 'ج.م' })}
-                </p>
+                {request.review_status === 'ACCEPTED' ? (
+                  <p className="flex flex-wrap gap-x-4 text-sm font-semibold text-[var(--sloty-text-muted)]">
+                    <span>المدفوع {formatMoneyAmount(request.paid_amount)}</span>
+                    {remaining > 0 ? <span>الباقي {formatMoneyAmount(remaining)}</span> : null}
+                  </p>
+                ) : (
+                  <p className="text-sm font-semibold text-[var(--sloty-text-muted)]">
+                    العربون {formatMoneyAmount(request.deposit_amount)}
+                  </p>
+                )}
                 {request.review_status === 'REJECTED' && request.termination_reason ? (
                   <p className="rounded-xl bg-[var(--sloty-danger-soft)] px-3 py-2 text-sm font-bold text-[var(--sloty-danger)]">
                     السبب: {request.termination_reason}
                   </p>
                 ) : null}
+                {request.club.phone_number ? (
+                  <a
+                    className={getAppButtonClassName({
+                      variant: 'outline',
+                      fullWidth: true,
+                      className: 'gap-2',
+                    })}
+                    href={`tel:${request.club.phone_number}`}
+                  >
+                    <Phone aria-hidden="true" className="h-4 w-4" />
+                    {playerBookingCopy.callCourt}
+                  </a>
+                ) : null}
               </AppCard>
             )
           })
         )}
-        <CallCenterLink />
       </main>
     </div>
   )

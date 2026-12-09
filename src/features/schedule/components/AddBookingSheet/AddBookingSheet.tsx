@@ -145,7 +145,7 @@ export function AddBookingSheet({
       ? 'التثبيت الأسبوعي يحتاج تحديث حديث للمعاد من السيرفر قبل اختياره.'
       : isRecurringBlocked
         ? 'غير متاح تثبيت الموعد لهذا الحجز.'
-        : 'هنطلب من السيرفر تثبيت نفس اليوم والساعة للعميل كل أسبوع.'
+        : 'نفس اليوم والساعة هيتحجزوا للاعب ده كل أسبوع.'
   const submitLabel = offlineIntentMode ? 'احفظ طلب الحجز' : 'تأكيد الحجز'
   const submittingLabel = offlineIntentMode
     ? 'جاري حفظ الطلب...'

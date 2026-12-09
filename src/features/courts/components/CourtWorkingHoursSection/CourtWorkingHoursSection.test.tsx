@@ -278,7 +278,7 @@ describe('CourtWorkingHoursSection', () => {
     expect(days[0]).toEqual({
       weekday: 0,
       pricing_periods: [
-        { starts_at: '10:00:00', ends_at: '12:00:00', price: '250.00' },
+        { starts_at: '10:00:00', ends_at: '12:00:00', price: '250' },
       ],
     })
     expect(days[1]).toEqual({ weekday: 1, pricing_periods: sundayFridayPeriods })
@@ -839,7 +839,7 @@ describe('CourtWorkingHoursSection', () => {
     expect(screen.getByLabelText('فترة العمل 1 من')).toHaveValue('10:00')
     expect(screen.getByLabelText('فترة العمل 1 إلى')).toHaveValue('12:00')
     expect(screen.getByLabelText('فترة العمل 1 السعر')).toHaveValue(250)
-    expect(screen.queryByText(/· 250.00 ج.م/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/· 250 ج.م/)).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'حذف الفترة' })[0]).toHaveTextContent('حذف')
   })
 

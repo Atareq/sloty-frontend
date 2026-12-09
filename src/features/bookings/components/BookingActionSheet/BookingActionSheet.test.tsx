@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { OfflineSyncContext } from '../../../../offline/sync/offlineSyncContext'
 import type { BookingListItem } from '../../../schedule/scheduleApi.types'
 import { BookingActionSheet } from './BookingActionSheet'
+import { byTextContent } from '../../../../test/textContent'
 
 const baseBooking: BookingListItem = {
   id: 10,
@@ -39,17 +40,17 @@ describe('BookingActionSheet', () => {
     renderSheet({ ...baseBooking, paid_amount: '0.00' })
 
     expect(screen.getByRole('heading', { name: 'أحمد علي' })).toBeInTheDocument()
-    expect(screen.getByText('01000000000')).toHaveAttribute('dir', 'ltr')
-    expect(screen.getByText('09:00 PM - 08:00 PM')).toHaveAttribute(
+    expect(screen.getByText('0100 000 0000')).toHaveAttribute('dir', 'ltr')
+    expect(screen.getByText(byTextContent('9:00 م - 8:00 م'))).toHaveAttribute(
       'dir',
       'ltr',
     )
     expect(screen.getByText('ملعب 1')).toBeInTheDocument()
-    expect(screen.getByText('الحجز خلص ولسه عليه 150.00 ج.م'))
+    expect(screen.getByText('الحجز خلص ولسه عليه 150 ج.م'))
       .toBeInTheDocument()
-    expect(screen.getByText('250.00 ج.م')).toBeInTheDocument()
-    expect(screen.getByText('0.00 ج.م')).toBeInTheDocument()
-    expect(screen.getByText('150.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('250 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('0 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('150 ج.م')).toBeInTheDocument()
     expect(screen.queryByText('CONFIRMED')).not.toBeInTheDocument()
     expect(screen.queryByText(baseBooking.start_time)).not.toBeInTheDocument()
   })
@@ -59,14 +60,14 @@ describe('BookingActionSheet', () => {
       'midnight',
       '2026-07-21T00:00:00+03:00',
       '2026-07-21T01:00:00+03:00',
-      '01:00 AM - 12:00 AM',
+      '1:00 ص - 12:00 ص',
       'منتصف الليل',
     ],
     [
       'noon',
       '2026-07-21T12:00:00+03:00',
       '2026-07-21T13:00:00+03:00',
-      '01:00 PM - 12:00 PM',
+      '1:00 م - 12:00 م',
       'ظهرًا',
     ],
   ])('clarifies %s alongside the current detail-time presentation', (
@@ -82,7 +83,7 @@ describe('BookingActionSheet', () => {
       end_time: endTime,
     })
 
-    const timeRange = screen.getByText(expectedRange)
+    const timeRange = screen.getByText(byTextContent(expectedRange))
     expect(timeRange).toHaveAttribute('dir', 'ltr')
     expect(timeRange.parentElement).toHaveAttribute('dir', 'rtl')
     expect(timeRange.parentElement).toHaveClass(
@@ -108,7 +109,7 @@ describe('BookingActionSheet', () => {
       end_time: '2026-07-21T23:00:00+03:00',
     })
 
-    expect(screen.getByText('11:00 PM - 06:00 PM')).toHaveAttribute(
+    expect(screen.getByText(byTextContent('11:00 م - 6:00 م'))).toHaveAttribute(
       'dir',
       'ltr',
     )
@@ -178,7 +179,7 @@ describe('BookingActionSheet', () => {
       onNoShow,
     })
 
-    await user.click(screen.getByRole('button', { name: 'حصّل 150.00 ج.م' }))
+    await user.click(screen.getByRole('button', { name: 'حصّل 150 ج.م' }))
     expect(onAddPayment).toHaveBeenCalledWith(baseBooking)
     expect(screen.queryByRole('button', { name: 'تم اللعب' })).not.toBeInTheDocument()
 

@@ -31,6 +31,7 @@ import {
   updateCourt,
 } from '../courtsApi'
 import type { CourtImage, CourtPayload } from '../courts.types'
+import { stripZeroDecimals } from '../../../shared/utils/money'
 
 type SportType =
   | 'FOOTBALL'
@@ -297,7 +298,7 @@ export function CourtFormPage() {
           setFormState({
             name: court.name,
             sport_type: toSportType(court.sport_type),
-            minimum_deposit: String(court.minimum_deposit),
+            minimum_deposit: stripZeroDecimals(String(court.minimum_deposit)),
             cancellation_refund_notice_days:
               court.cancellation_refund_notice_days === null
                 ? ''

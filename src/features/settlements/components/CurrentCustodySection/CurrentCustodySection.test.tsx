@@ -41,13 +41,13 @@ describe('CurrentCustodySection', () => {
     expect(screen.getByText('المحصل')).toBeInTheDocument()
     expect(screen.getByText('Owner Tarek')).toBeInTheDocument()
     expect(
-      screen.getByText('المبلغ المستحق للتسليم: 700.00 ج.م'),
+      screen.getByText('المبلغ المستحق للتسليم: 700 ج.م'),
     ).toBeInTheDocument()
     expect(screen.getByText('3 معاملات')).toBeInTheDocument()
     expect(screen.getByText('نقدي')).toBeInTheDocument()
-    expect(screen.getByText('400.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('400 ج.م')).toBeInTheDocument()
     expect(screen.getByText('محفظة إلكترونية')).toBeInTheDocument()
-    expect(screen.getByText('300.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('300 ج.م')).toBeInTheDocument()
   })
 
   it('renders collector name using collected_by_name and links preview with collector ID', () => {
@@ -138,7 +138,7 @@ describe('CurrentCustodySection', () => {
 
     expect(screen.getByText('Owner Tarek')).toBeInTheDocument()
     const negativeTotal = screen
-      .getAllByText('-200.00 ج.م')
+      .getAllByText('-200 ج.م')
       .find((element) => element.getAttribute('data-custody-state') === 'negative')
 
     expect(negativeTotal).toHaveAttribute(
@@ -146,7 +146,7 @@ describe('CurrentCustodySection', () => {
       'negative',
     )
     expect(
-      screen.queryByText('المبلغ المستحق للتسليم: 200.00 ج.م'),
+      screen.queryByText('المبلغ المستحق للتسليم: 200 ج.م'),
     ).not.toBeInTheDocument()
     expect(
       screen.queryByText('صافي المبلغ المستحق حاليًا: 0 ج.م'),

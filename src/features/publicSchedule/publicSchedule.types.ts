@@ -88,12 +88,15 @@ export interface PlayerBookingRequest {
   id: number
   review_status: PlayerBookingReviewStatus
   booking_status: string
-  club: { slug: string; name: string }
+  /** `phone_number` is E.164, "" or null when the Club has none. */
+  club: { slug: string; name: string; phone_number: string | null }
   court: { id: number; name: string }
   start_time: string
   end_time: string
   total_price: string
   deposit_amount: string
+  /** What the court manager recorded on confirm (may be below the deposit). */
+  paid_amount: string
   payment_method: {
     id: number
     method_type: PlayerPaymentMethodType

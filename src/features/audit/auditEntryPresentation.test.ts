@@ -64,7 +64,7 @@ describe('getAuditEntryPresentation', () => {
         { label: 'العميل', value: 'أحمد' },
         { label: 'الحالة', value: 'العربون مدفوع' },
         { label: 'نوع الحجز', value: 'أسبوعي' },
-        { label: 'القيمة', value: '300.00 ج.م' },
+        { label: 'القيمة', value: '300 ج.م' },
       ]),
     )
     expect(presentation.summaryDetails).toEqual([
@@ -101,12 +101,12 @@ describe('getAuditEntryPresentation', () => {
     expect(presentation.title).toBe('تسجيل استرداد للعميل')
     expect(presentation.summaryDetails).toEqual([
       { label: 'العميل', value: 'أحمد' },
-      { label: 'المبلغ', value: '-250.00 ج.م · نقدي' },
+      { label: 'المبلغ', value: '-250 ج.م · نقدي' },
     ])
     expect(presentation.details).toEqual(
       expect.arrayContaining([
         { label: 'نوع المعاملة', value: 'استرداد' },
-        { label: 'القيمة', value: '-250.00 ج.م' },
+        { label: 'القيمة', value: '-250 ج.م' },
         { label: 'طريقة الدفع', value: 'نقدي' },
       ]),
     )
@@ -172,7 +172,7 @@ describe('getAuditEntryPresentation', () => {
     expect(presentation.actorLabel).toBe('أحمد محمود')
     expect(presentation.summaryDetails).toEqual([
       { label: 'الموظف', value: 'محمد أحمد' },
-      { label: 'المبلغ', value: '1,250.00 ج.م' },
+      { label: 'المبلغ', value: '1,250 ج.م' },
       { label: 'عدد المعاملات', value: '12' },
     ])
   })
