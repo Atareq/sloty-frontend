@@ -59,7 +59,7 @@ The statement's meaning is reused naturally in titles, descriptions, visible cop
 
 These two routes are the complete list in `indexablePublicPages` ([`publicSite.seo.ts`](../src/features/publicSite/publicSite.seo.ts)) and the only URLs in `sitemap.xml`. The router matches `/about` with or without the trailing slash; links and canonicals always use `/about/`.
 
-`/` is shared with the authenticated app: [`HomeRoute`](../src/app/HomeRoute.tsx) renders public discovery only for visitors **without a session in a normal browser tab**. Signed-in users, session hydration/errors, and installed-PWA launches keep the role-aware `AuthLandingRedirect` (a signed-out standalone launch still goes to `/login`). Login has no visitor shortcut (`المتابعة كزائر` was removed as misleading). A signed-in player sees public discovery with the player burger menu instead of the login button.
+`/` is shared with the authenticated app: [`HomeRoute`](../src/app/HomeRoute.tsx) renders public discovery only for visitors **without a session in a normal browser tab**. Signed-in users, session hydration/errors, and installed-PWA launches keep the role-aware `AuthLandingRedirect` (a signed-out standalone launch still goes to `/login`). Login has `المتابعة كزائر`, which opens public discovery at `/` without a session (also in the installed app, via `guestHomeEntryState`). A signed-in player sees public discovery with the player burger menu instead of the login button.
 
 ### Non-indexable routes (rule)
 
@@ -124,9 +124,9 @@ Rules:
 
 ```text
 PageHeader H1   سلوتي لحجز ملاعب كرة القدم
-short intro     one sentence of Sloty identity + one «عن سلوتي» link (signed-out only; players use the burger)
+short intro     one sentence of Sloty identity + one «عن سلوتي» link (signed-out only; a player sees their waiting request «طلبك مستني رد الملعب» instead)
 H2              ملاعب كرة القدم
-filter bar      [ اختار ملعب معين ] [ اختار اليوم ] [ اختار المواعيد ] (no Search or clear-all button)
+filter bar      [ اليوم ] [ الساعة ] [ أونلاين بس ] + «مسح الفلاتر» when a filter is on (no Search button)
 Court cards     real Courts from Backend → existing Public Schedule (the page ends here: no closing card, no footer)
 ```
 
@@ -157,10 +157,10 @@ Phase 2/3/4/5 filtered search:
   usePublicCourtDiscovery()                   loading · error · ready, retry, loadMore, runSearch, clearSearch
                                               (called on every filter change; previous request aborted)
         ↓
-  DiscoveryCourtList → DiscoveryCourtCard / DiscoveryMatchedCourtCard → buildPublicCourtSchedulePath()
+  DiscoveryCourtList → DiscoveryCourtCard → buildPublicCourtSchedulePath()
 ```
 
-Backend field names are read only in `publicDiscovery.types.ts` (`PublicCourtDiscoveryItemResponse`) and `publicDiscovery.mappers.ts`. If the live contract differs when Backend lands, adapt those two files; the hook and UI use `DiscoveryCourt` and `DiscoveryCourtOption`.
+Backend field names are read only in `publicDiscovery.types.ts` (`PublicCourtDiscoveryItemResponse`) and `publicDiscovery.mappers.ts`. If the live contract differs when Backend lands, adapt those two files; the hook and UI use `DiscoveryCourt`.
 
 Approved contract item (DRF `{ count, next, previous, results }` envelope):
 
@@ -183,21 +183,13 @@ Mapping rules: `image_url` is kept only when it is an absolute `http(s)` URL; an
 
 ### Card, filter, and state rules
 
-- **Filter Bar (`DiscoveryCourtList` + `DiscoveryCourtFilterSheet` + `DiscoveryFilterSheet`):**
-  - Default browsing (`selectedCourt === null`, `selectedDate === null`, `activeSearch === null`) renders `[ اختار ملعب معين ]`, `[ اختار اليوم ]`, `[ اختار المواعيد ]`, and the `[ احجز أونلاين بس ]` toggle chip only, and loads `GET /api/v1/public/courts/?page=1`. There is no `بحث` button and no clear-all button.
-  - **Phase 4 Court selection (`اختار ملعب معين`):** opens `DiscoveryCourtFilterSheet` (`AppSheet`), loading real publicly discoverable Court options from `GET /api/v1/public/courts/?page=…` with its own loading, error + retry, empty, and `عرض ملاعب أكثر` pagination states. Courts are selected by stable Backend identity (`courtId` + `clubSlug`), never by display name. When two or more Courts share the same normalized `courtName` (e.g. `ملعب 1` across different Clubs), `clubName` is shown as secondary disambiguation text inside the selector only. Selecting a Court updates the trigger to the Court name (truncated visually when long while preserving the full accessible name), closes the sheet, and searches immediately. Selection is **single-select**: Backend search accepts one `court_id`, so picking another Court replaces the previous one. Multi-Court selection is blocked until Backend exposes a multi-Court filter parameter.
-  - **Phase 2 Day selection (`اختار اليوم`):** opens `AppSheet` with a single-tap rolling 7-day strip and full month `DayPicker` calendar (`YYYY-MM-DD`).
-  - **Phase 2 Time selection (`اختار المواعيد`):** depends on the selected day; if tapped before a day is selected, it prompts `اختار اليوم الأول عشان نعرض مواعيده` and transitions to time selection once a day is picked. Time slots reuse the Schedule morning/evening (`مواعيد الصباح` / `مواعيد المساء`) slot visual language and cap selection at 5 (`MAX_DISCOVERY_SELECTED_TIMES = 5`, disabling unselected slots when 5 are chosen). Changing the day clears selected times.
-  - **Online booking chip (`احجز أونلاين بس`):** a toggle (`aria-pressed`, `Zap` icon, same selected style as the other triggers). On, it adds `player_booking=true` to every search; off, it drops it. It needs no day or Court.
-  - **Reactive search (no `بحث` button):** every Court, day, time, or online-chip change, and every `مسح الاختيار`, immediately calls `GET /api/v1/public/courts/search/` with the remaining `court_id` (Phase 4), `date` + `times` (Phase 2/3), and `player_booking`, or restores the default `GET /api/v1/public/courts/` browse when no Court, day, or online chip remains. Changing the day keeps the Court, clears times, and searches the new day without the old times. Backend stays the availability authority; loaded Courts are never filtered locally.
-  - **Race & loading safety:** `usePublicCourtDiscovery` aborts the previous request on every new query and ignores late responses, so an older response never overwrites newer results. Only the results area switches to `جاري تحميل الملاعب...` while loading; the filter bar and selected values stay, and previous results are never shown under new criteria. No debounce or timers.
-  - **Selector sheets (`AppSheet` `footer` slot):** the Court, day, and times sheets share one structure: fixed header with `×`, a scrollable body (only the options scroll), and a sticky footer with one `مسح الاختيار` button (`DiscoveryClearSelectionButton`, Sloty light-yellow secondary, never red, no icon). It is always rendered and disabled when that selector is empty. Court: clears the Court. Day: clears the day and its times. Times: clears all times and keeps the day. Clearing keeps the sheet open and searches immediately. `×` only closes the sheet; it never clears, applies, or cancels.
-  - **Phase 3 & Phase 4 Result Presentation:**
-    - Time-filtered searches (`activeSearch.times.length > 0`) render `DiscoveryMatchedCourtCard`, showing the Court image, name, address, and `المواعيد المتاحة` (the Backend `matching_times` subset of requested times available at that Court).
-    - Default browse, day-only searches, and Phase 4 Court-only searches render the simple `DiscoveryCourtCard` without `المواعيد المتاحة`.
-  - Filtered results heading: `الملاعب المناسبة لمواعيدك` (day + times), `الملاعب المتاحة في اليوم المختار` (day-only), `الملعب المختار` (Court-only), or `ملاعب بتتحجز أونلاين` (online chip only).
-  - There is no filter-bar `مسح الاختيارات` (clear-all). Each filter is cleared from its own sheet's `مسح الاختيار` (the online chip by tapping it again); once no Court, day, or online chip remains, the unfiltered Court list returns automatically.
-- Cards show only the Backend **image**, **Court name**, **address**, the size chip (`CourtSizeChip`, from `players_count`) and the grass type chip (`CourtSurfaceChip`) when the owner set `surface_type`, and the booking flag (`DiscoveryBookingFlag`) on the picture's top corner: green `احجز أونلاين` when `acceptsPlayerBooking`, otherwise white `المواعيد بس`. Cards never show the Court description; it is only on the Public Schedule. No ratings, reviews, prices, availability text, keyword badges, or location stuffing. The whole card is one link whose accessible name is the Court name.
+- **Filter bar (`DiscoveryCourtList`):** three equal controls in one row: `اليوم` (`أي يوم` until picked), `الساعة` (`أي وقت`), and the `أونلاين بس` switch (`role="switch"`). Default browsing loads `GET /api/v1/public/courts/?page=1`. There is no `بحث` button.
+  - **Day (`DiscoveryDayPanel`):** tapping `اليوم` opens an inline strip of 7 days (`النهارده`, `بكرة`, then weekday names). `يوم تاني؟ افتح النتيجة` opens a `DayPicker` sheet for the next 31 days. Picking a day closes the panel and searches.
+  - **Hours (`DiscoveryHourPanel`):** tapping `الساعة` opens a mini schedule board: `الصبح` / `بالليل` switch (evening first) and 12 hour tiles in 4 columns, up to 5 picked (`MAX_DISCOVERY_SELECTED_TIMES`). The tiles are search choices only, never availability. Hours need a day, so picking an hour first uses today. Changing the day keeps the hours. `تم` closes the board.
+  - **Online switch:** on adds `player_booking=true` to every search; off drops it. It needs no day.
+  - **Reactive search:** every change calls `GET /api/v1/public/courts/search/` with `date` + `times` and `player_booking`, or returns to the default browse when no day and no online switch remain. `مسح الفلاتر` clears all three. Backend stays the availability authority; loaded Courts are never filtered locally. `usePublicCourtDiscovery` aborts the previous request, so an older response never overwrites newer results.
+  - Filtered results heading: `الملاعب المناسبة لمواعيدك` (day + hours), `الملاعب المتاحة في اليوم المختار` (day only), or `ملاعب بتتحجز أونلاين` (online switch only).
+- Cards show only the Backend **image**, **Court name**, **address**, the size chip (`CourtSizeChip`, from `players_count`) and the grass type chip (`CourtSurfaceChip`) when the owner set `surface_type`, the booking flag (`DiscoveryBookingFlag`) as the first chip: green `احجز أونلاين` when `acceptsPlayerBooking`, otherwise grey `المواعيد بس`, and `المواعيد المتاحة` links (Backend `matching_times`) when hours were picked. Cards never show the Court description; it is only on the Public Schedule. No ratings, reviews, prices, availability text, keyword badges, or location stuffing. The Court name link covers the card; matching-time links sit above it (no nesting).
 - No image (or a failed image load) shows `CourtImagePlaceholder`: the Sloty green field surface with a white `Sloty` wordmark, never a substitute photo or invented URL. It uses design tokens only.
 - States reuse the app's list pattern (`AppCard` with text, as in `CourtsListPage`; danger text plus `إعادة المحاولة`, as in `ProtectedRoute`). Only the Courts section changes state; the rest of the page always renders.
 - **Loading:** `AppCard` with `role="status"` text `جاري تحميل الملاعب...`.
@@ -343,9 +335,9 @@ Internal links follow the real journey, with descriptive anchor text and no hidd
 | Phase 0 | Public discovery foundation: discovery at `/`, SEO hierarchy, About page | Complete |
 | Phase 1 | Browse Courts: real Court list, cards, Public Schedule handoff | Complete |
 | Phase 2 | Day + up to 5 Times filtering (`GET public/courts/search/`) | Complete |
-| Phase 3 | Matching Courts + matching requested times (`matching_times`, `DiscoveryMatchedCourtCard`) | Complete |
-| Phase 4 | Choose a specific Court (`اختار ملعب معين`, `DiscoveryCourtFilterSheet`, `court_id`) | Complete |
-| Phase 5 | Combined Court + day/time filtering (`court_id` + `date` + `times`) | Complete |
+| Phase 3 | Matching Courts + matching requested times (`matching_times` on `DiscoveryCourtCard`) | Complete |
+| Phase 4 | Choose a specific Court (`court_id`) | Removed from the UI 2026-12-09 (the API wrapper still supports `court_id`) |
+| Phase 5 | Combined Court + day/time filtering (`court_id` + `date` + `times`) | Removed from the UI with Phase 4 |
 | Phase 6 | Enhanced Schedule handoff (`?date=YYYY-MM-DD` and optional `&time=HH:MM`) | Implemented |
 | Shipped (per Court) | Player self-booking | Available only on Courts with payment methods; public discovery copy must not promise it for every Court |
 

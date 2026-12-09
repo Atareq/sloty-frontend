@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearAuthTokens } from '../core/auth/authStorage'
@@ -205,7 +205,7 @@ describe('App', () => {
     expect(canonical()).toEqual([])
   })
 
-  it('shows no «المتابعة كزائر» shortcut on /login, while signed-out visitors still get the Public Courts Home at /', async () => {
+  it('«المتابعة كزائر» on /login opens the Public Courts Home at /', async () => {
     render(<App />)
 
     await navigate('/login')
@@ -213,14 +213,7 @@ describe('App', () => {
     expect(
       await screen.findByRole('button', { name: 'اعمل حساب' }),
     ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'المتابعة كزائر' }),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByText('مش من فريق العمل في الملعب؟'),
-    ).not.toBeInTheDocument()
-
-    await navigate('/')
+    fireEvent.click(screen.getByRole('button', { name: 'المتابعة كزائر' }))
 
     expect(
       await screen.findByRole('heading', {

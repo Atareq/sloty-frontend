@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  mapDiscoveryCourtPageToOptionPage,
-  mapDiscoveryCourtToOption,
   mapMatchingTimes,
   mapPublicCourtDiscoveryItem,
   mapPublicCourtDiscoveryResponse,
@@ -132,39 +130,6 @@ describe('publicDiscovery mappers', () => {
 
     const mapped = mapPublicCourtDiscoveryItem(rawWithExtraBackendFields)
     expect(mapped.matchingTimes).toEqual(['10:00', '18:00'])
-  })
-
-  it('maps DiscoveryCourt items and pages into Phase 4 DiscoveryCourtOption models', () => {
-    const page = mapPublicCourtDiscoveryResponse({
-      count: 1,
-      next: null,
-      previous: null,
-      results: [makeItem({ court_id: 12, club_slug: 'champions', court_name: 'ملعب الأبطال', club_name: 'نادي الأبطال' })],
-    })
-
-    expect(mapDiscoveryCourtToOption(page.courts[0]!)).toEqual({
-      key: 'champions:12',
-      courtId: 12,
-      courtName: 'ملعب الأبطال',
-      clubSlug: 'champions',
-      clubName: 'نادي الأبطال',
-      imageUrl: 'https://images.example/courts/1.jpg',
-    })
-
-    expect(mapDiscoveryCourtPageToOptionPage(page)).toEqual({
-      options: [
-        {
-          key: 'champions:12',
-          courtId: 12,
-          courtName: 'ملعب الأبطال',
-          clubSlug: 'champions',
-          clubName: 'نادي الأبطال',
-          imageUrl: 'https://images.example/courts/1.jpg',
-        },
-      ],
-      totalCount: 1,
-      hasNextPage: false,
-    })
   })
 
   it('drops items that cannot link to a public schedule and reports the next page', () => {

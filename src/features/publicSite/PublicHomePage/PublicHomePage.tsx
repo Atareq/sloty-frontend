@@ -5,34 +5,26 @@ import { DiscoveryCourtList } from '../../publicDiscovery/components/DiscoveryCo
 import { PublicSiteLayout, PublicSiteSection } from '../components/PublicSiteLayout'
 import { homePageCopy, publicSiteNavCopy } from '../publicSite.copy'
 import { ABOUT_PATH } from '../publicSite.seo'
+import { PendingRequestBanner } from './PendingRequestBanner'
 
 const COURTS_HEADING_ID = 'home-courts'
 
 /**
- * Public player discovery at `/` for visitors without a session.
- *
- * The primary SEO and product surface: a short Sloty identity line, then the
- * real football Courts from the public discovery API. Each Court
- * links to its existing guest Public Schedule. Brand and owner content lives
- * on `/about/`, linked once next to the intro (players use the burger). No
- * footer or closing cards: the page ends with the Courts. Players see it too;
- * staff, session errors and installed-PWA launches get the workspace
- * redirect from `HomeRoute`.
+ * Public player discovery at `/`: a short Sloty identity line, then the real
+ * football Courts. Guests (and the SEO prerender, which has no auth) see the
+ * intro and the About link; a signed-in player sees their waiting request
+ * instead and reaches About from the burger. No footer.
  */
 export function PublicHomePage() {
   const isPlayer = useOptionalAuth()?.isPlayer === true
 
   return (
-    <PublicSiteLayout
-      subtitle={homePageCopy.subtitle}
-      title={homePageCopy.heading}
-    >
-      <div className="max-w-3xl space-y-1">
-        <p className="text-base leading-8 text-[var(--sloty-text-primary)]">
-          {homePageCopy.intro}
-        </p>
-        {/* Players have «عن سلوتي» in their burger menu. */}
-        {isPlayer ? null : (
+    <PublicSiteLayout subtitle={homePageCopy.subtitle} title={homePageCopy.heading}>
+      {isPlayer ? (
+        <PendingRequestBanner />
+      ) : (
+        <div className="max-w-3xl space-y-1">
+          <p className="text-base leading-8 text-[var(--sloty-text-primary)]">{homePageCopy.intro}</p>
           <Link
             className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--sloty-primary)] underline-offset-4 hover:underline focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)]/30"
             to={ABOUT_PATH}
@@ -40,8 +32,8 @@ export function PublicHomePage() {
             {publicSiteNavCopy.about}
             <ArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0" />
           </Link>
-        )}
-      </div>
+        </div>
+      )}
 
       <PublicSiteSection id={COURTS_HEADING_ID} title={homePageCopy.courtsTitle}>
         <DiscoveryCourtList labelledBy={COURTS_HEADING_ID} />

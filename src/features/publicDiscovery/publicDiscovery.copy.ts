@@ -1,5 +1,5 @@
 /**
- * Copy for the public Court discovery list and Phase 2/3/4/5 search filters.
+ * Copy for the public Court discovery list and its filters.
  *
  * Cards show real Backend data only; this module holds state, filter, and
  * action text, never Court content. See docs/copy.md section 11.
@@ -11,45 +11,41 @@ export const courtDiscoveryCopy = {
   empty: 'مفيش ملاعب متاحة حاليًا.',
   emptyDayAndTimes: 'مفيش ملاعب متاحة في المواعيد دي حاليًا.',
   emptyDayOnly: 'مفيش ملاعب متاحة في اليوم ده حاليًا.',
-  emptyCourtDayAndTimes: 'الملعب ده مش متاح في المواعيد دي حاليًا.',
-  emptyCourtDayOnly: 'الملعب ده مش متاح في اليوم ده حاليًا.',
   emptyOnlineBooking: 'مفيش ملاعب بتتحجز أونلاين حاليًا.',
   loadMore: 'عرض ملاعب أكثر',
   loadingMore: 'جاري تحميل المزيد...',
   loadMoreError: 'تعذر تحميل المزيد من الملاعب. حاول مرة أخرى.',
   imageAlt: (courtName: string) => `صورة ${courtName}`,
 
-  /** Phase 2/4/5 filter bar controls; every change searches immediately */
-  filterGroupAriaLabel: 'تصفية الملاعب حسب الملعب واليوم والمواعيد',
-  chooseCourt: 'اختار ملعب معين',
+  /** Filter bar: every change searches immediately. */
+  filterGroupAriaLabel: 'تصفية الملاعب حسب اليوم والساعة',
+  dayLabel: 'اليوم',
+  hourLabel: 'الساعة',
+  anyDay: 'أي يوم',
+  anyHour: 'أي وقت',
+  today: 'النهارده',
+  tomorrow: 'بكرة',
+  otherDay: 'يوم تاني؟ افتح النتيجة',
   chooseDay: 'اختار اليوم',
-  chooseTimes: 'اختار المواعيد',
-  /** On/off chip: only Courts players can book online. */
-  onlineBookingOnly: 'احجز أونلاين بس',
-  /** Card picture flags (`DiscoveryBookingFlag`). */
+  onlineBookingOnly: 'أونلاين بس',
+  clearFilters: 'مسح الفلاتر',
+  /** Card flags (`DiscoveryBookingFlag`). */
   onlineBookingFlag: 'احجز أونلاين',
   viewOnlyFlag: 'المواعيد بس',
-  /** Sticky selector-sheet footer action: clears only that selector. */
-  clearSelection: 'مسح الاختيار',
 
-  /** Phase 2/3/4/5 filtered results headings & labels */
+  /** Mini hour board, same look as the schedule's slots. */
+  morning: 'الصبح',
+  evening: 'بالليل',
+  timeSelectionHint: 'اختار لحد 5 مواعيد',
+  fiveTimesSelected: 'تم اختيار 5 مواعيد',
+  doneSelectingTimes: 'تم',
+  slotSelectedLabel: 'مختار',
+
+  /** Filtered results headings & labels */
   matchingTimesHeading: 'الملاعب المناسبة لمواعيدك',
   availableDayHeading: 'الملاعب المتاحة في اليوم المختار',
-  selectedCourtHeading: 'الملعب المختار',
   onlineBookingHeading: 'ملاعب بتتحجز أونلاين',
   availableMatchingTimesLabel: 'المواعيد المتاحة',
   matchingTimeAriaLabel: (courtName: string, time24: string, time12: string) =>
     `موعد متاح ${time24} (${time12}) في ${courtName}`,
-
-  /** Phase 2 day + time sheet copy */
-  chooseDayFirstHint: 'اختار اليوم الأول عشان نعرض مواعيده',
-  changeDayAction: 'تغيير اليوم',
-  timeSelectionHint: 'اختار حتى 5 مواعيد',
-  fiveTimesSelected: 'تم اختيار 5 مواعيد',
-  doneSelectingTimes: 'تم',
-  morningPeriodKicker: 'الفترة الصباحية',
-  morningPeriodTitle: 'مواعيد الصباح',
-  eveningPeriodKicker: 'الفترة المسائية',
-  eveningPeriodTitle: 'مواعيد المساء',
-  slotSelectedLabel: 'مختار',
 } as const

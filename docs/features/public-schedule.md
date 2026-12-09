@@ -89,7 +89,7 @@ GET /api/v1/public/clubs/{club_slug}/courts/{court_id}/availability/?date=YYYY-M
 
 ### Staff Login Affordance
 - Public schedule offers a clear bridge (`تسجيل الدخول`) for staff members to access `/login`.
-- On `/login`, the visitor always sees the primary `تسجيل الدخول` action and the global guest block (`مش من فريق العمل في الملعب؟` · `تقدر تدخل كزائر وتشوف المواعيد المتاحة فقط.` · `المتابعة كزائر`). `المتابعة كزائر` navigates to the existing Public Courts Home (`/`), not back to the Public Schedule, without creating any authentication state or Backend identity.
+- On `/login`, the visitor always sees the primary `تسجيل الدخول` action and the `المتابعة كزائر` button. `المتابعة كزائر` navigates to the existing Public Courts Home (`/`), not back to the Public Schedule, without creating any authentication state or Backend identity.
 
 ---
 

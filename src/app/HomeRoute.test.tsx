@@ -87,6 +87,16 @@ describe('HomeRoute', () => {
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
   })
 
+  it('shows the public homepage in the installed PWA after «المتابعة كزائر»', () => {
+    mockedIsRunningStandalone.mockReturnValue(true)
+
+    renderHome([{ pathname: '/', state: { guestHomeEntry: true } }])
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'سلوتي لحجز ملاعب كرة القدم' }),
+    ).toBeInTheDocument()
+  })
+
   it('keeps the role-aware workspace redirect for signed-in users', () => {
     mockedUseAuth.mockReturnValue({
       ...signedOutAuth,

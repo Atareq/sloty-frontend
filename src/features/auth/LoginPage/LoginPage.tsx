@@ -10,6 +10,7 @@ import {
 import type { ApiFieldError } from '../../../core/api/apiClient'
 import { loginWithPassword } from '../../../core/auth/authApi'
 import { consumeSessionExpiredNotice } from '../../../core/auth/authStorage'
+import { guestHomeEntryState } from '../../../core/auth/guestHomeEntry'
 import {
   buildPlayerReturnState,
   getPlayerReturnTo,
@@ -47,8 +48,8 @@ const initialFormState: LoginFormState = {
  * Players and staff share this page (same JWT login). A player sent here from
  * a public slot carries `state.returnTo` (validated by `getPlayerReturnTo`)
  * and returns to that slot after login; `guestReturnTo` stays ignored. New
- * players open sign-up from here. There is no «المتابعة كزائر» block: visitors
- * already browse public Courts without logging in.
+ * players open sign-up from here. «المتابعة كزائر» opens the public Courts
+ * home (`/`) without a session, also inside the installed app.
  */
 export function LoginPage() {
   const navigate = useNavigate()
@@ -144,13 +145,10 @@ export function LoginPage() {
       navigate(returnTo ?? '/')
     } catch (error) {
       if (isApiClientError(error) && error.status === 401) {
-        setError('تعذر تسجيل الدخول. تأكد من البيانات وحاول مرة أخرى')
+        setError('رقم الموبايل أو كلمة المرور مش صح. راجعهم وجرّب تاني.')
       } else {
         setError(
-          getApiErrorMessage(
-            error,
-            'تعذر تسجيل الدخول. تأكد من البيانات وحاول مرة أخرى',
-          ),
+          getApiErrorMessage(error, 'معرفناش ندخّلك. جرّب تاني.'),
         )
       }
       setFieldErrors(getApiFieldErrors(error))
@@ -279,6 +277,14 @@ export function LoginPage() {
                 variant="outline"
               >
                 {authCopy.createPlayerAccount}
+              </AppButton>
+              <AppButton
+                fullWidth
+                onClick={() => navigate('/', { replace: true, state: guestHomeEntryState })}
+                type="button"
+                variant="ghost"
+              >
+                {authCopy.continueAsGuest}
               </AppButton>
             </div>
 

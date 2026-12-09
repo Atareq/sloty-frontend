@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiClientError } from '../../../core/api/apiClient'
 import { AuthProvider } from '../../../core/auth/AuthProvider'
@@ -66,6 +66,10 @@ const currentUserProfile: CurrentUserProfile = {
   is_active: true,
   profile_role: 'STAFF',
   account_created_by: { id: 2, name: 'مالك النادي' },
+}
+
+function GuestStateProbe() {
+  return <p data-testid="guest-state">{JSON.stringify(useLocation().state)}</p>
 }
 
 function renderLoginPage() {
@@ -139,7 +143,7 @@ describe('LoginPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders the Sloty brand block, login fields, primary login action, and the player sign-up entry without a visitor shortcut', () => {
+  it('renders the Sloty brand block, login fields, primary login action, the player sign-up entry and «المتابعة كزائر»', () => {
     renderLoginPage()
 
     expect(screen.getByText('سلوتي')).toBeInTheDocument()
@@ -154,14 +158,29 @@ describe('LoginPage', () => {
     expect(
       screen.getByRole('button', { name: 'اعمل حساب' }),
     ).toHaveAttribute('type', 'button')
-    // The yellow «continue as visitor» block was removed: visitors already
-    // browse public Courts without logging in, so it only misled players.
     expect(
-      screen.queryByRole('button', { name: 'المتابعة كزائر' }),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByText('مش من فريق العمل في الملعب؟'),
-    ).not.toBeInTheDocument()
+      screen.getByRole('button', { name: 'المتابعة كزائر' }),
+    ).toHaveAttribute('type', 'button')
+  })
+
+  it('«المتابعة كزائر» opens the public Courts home without signing in', async () => {
+    const user = userEvent.setup()
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/login']}>
+          <Routes>
+            <Route element={<GuestStateProbe />} path="/" />
+            <Route element={<LoginPage />} path="/login" />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'المتابعة كزائر' }))
+
+    expect(screen.getByTestId('guest-state')).toHaveTextContent('{"guestHomeEntry":true}')
+    expect(mockedLoginWithPassword).not.toHaveBeenCalled()
+    expect(getAccessToken()).toBeNull()
   })
 
   // Test 1 — payload: sends phone_number and password, NO username or email
@@ -256,9 +275,7 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'تسجيل الدخول' }))
 
     expect(
-      await screen.findByText(
-        'تعذر تسجيل الدخول. تأكد من البيانات وحاول مرة أخرى',
-      ),
+      await screen.findByText('رقم الموبايل أو كلمة المرور مش صح. راجعهم وجرّب تاني.'),
     ).toBeInTheDocument()
     expect(screen.queryByText('لوحة التحكم')).not.toBeInTheDocument()
     expect(getAccessToken()).toBeNull()

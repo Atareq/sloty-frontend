@@ -35,6 +35,8 @@ export const homePageCopy = {
   intro:
     'سلوتي (Sloty) منصة مصرية لحجز وإدارة الملاعب والمرافق الرياضية، تساعدك على معرفة مواعيد الملاعب المتاحة بسهولة.',
   courtsTitle: 'ملاعب كرة القدم',
+  /** Player-only notice linking to «طلباتي». */
+  pendingRequest: 'طلبك مستني رد الملعب',
 } as const
 
 /**

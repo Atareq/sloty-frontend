@@ -50,7 +50,7 @@ export type PublicCourtDiscoveryRawImage =
  *
  * Only `publicDiscovery.mappers.ts` reads these field names. If the Backend
  * contract changes, adapt this type and the mapper; UI code uses
- * `DiscoveryCourt` and `DiscoveryCourtOption`.
+ * `DiscoveryCourt`.
  */
 export interface PublicCourtDiscoveryItemResponse {
   court_id: number
@@ -114,33 +114,9 @@ export interface DiscoveryCourt {
   matchingTimes: string[]
 }
 
-/**
- * Phase 4 UI model for one selectable Court option in the Court filter sheet.
- *
- * Uses stable Backend identity (`key`, `courtId`, `clubSlug`) rather than
- * comparing Courts by display name.
- */
-export interface DiscoveryCourtOption {
-  /** Stable Court identity across clubs: `{clubSlug}:{courtId}`. */
-  key: string
-  courtId: number
-  courtName: string
-  clubSlug: string
-  clubName: string
-  /** Optional validated primary image URL from Backend, or `null`. */
-  imageUrl: string | null
-}
-
 /** One mapped page of discovery results. */
 export interface DiscoveryCourtPage {
   courts: DiscoveryCourt[]
-  totalCount: number
-  hasNextPage: boolean
-}
-
-/** One mapped page of selectable Court options for the Phase 4 Court selector. */
-export interface DiscoveryCourtOptionPage {
-  options: DiscoveryCourtOption[]
   totalCount: number
   hasNextPage: boolean
 }

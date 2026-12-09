@@ -13,7 +13,7 @@ export function CourtImagePlaceholder({ className = '' }: CourtImagePlaceholderP
       className={`sloty-green-surface flex h-full w-full items-center justify-center ${className}`}
       data-testid="discovery-court-image-placeholder"
     >
-      <span className="text-2xl font-black tracking-wide text-white/90">Sloty</span>
+      <span className="text-base font-black tracking-wide text-white/90">Sloty</span>
     </div>
   )
 }

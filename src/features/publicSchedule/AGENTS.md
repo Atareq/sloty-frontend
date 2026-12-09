@@ -78,7 +78,7 @@ For the detailed architectural specification, consult [`docs/features/public-sch
    - **Slot Click Guidance:** Clicking an available slot on public schedule opens the `PublicScheduleVisitorPopup` (`AppSheet` modal/dialog) with exact Arabic guidance for players and staff. It does not open the booking flow, does not redirect, does not trigger login button highlights, and strictly preserves the user's scroll and schedule position. There is **zero booking flow** on guest public schedule.
    - **Isolation Boundary:** Authenticated schedule retains its standalone share button with full text and never adopts guest compact icon styling.
    - **Login Page Affordance (`/login`):**
-     - Every unauthenticated `/login` visit shows the primary `تسجيل الدخول` action and the approved guest block: `مش من فريق العمل في الملعب؟` · `تقدر تدخل كزائر وتشوف المواعيد المتاحة فقط.` · `المتابعة كزائر`. Visibility never depends on the entry route.
+     - Every unauthenticated `/login` visit shows the primary `تسجيل الدخول` action and the `المتابعة كزائر` button (under `اعمل حساب`). Visibility never depends on the entry route.
      - Tapping `المتابعة كزائر` always navigates to the existing Public Courts Home (`/`), never back to the originating Public Schedule (`guestReturnTo` is ignored), and creates no authentication state.
 
 ---

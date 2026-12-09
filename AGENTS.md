@@ -111,8 +111,8 @@ When determining factual system behavior, what features exist, and how contracts
 ### 5b. Player Self-Booking
 - Players (profile_role `PLAYER`) sign up at `/signup`, log in on `/login`, and request a slot from the Public Schedule with a deposit transfer screenshot (InstaPay / Vodafone Cash). Players never enter AppShell; `ProtectedRoute` sends them to `/` (court discovery). `/my-bookings` lists their requests. On their pages (`/`, Public Schedule, `/my-bookings`) the `PageHeader` burger opens `PlayerMenu` (`src/layout/PlayerMenu`: الملاعب, طلباتي, عن سلوتي; bottom row: تسجيل الخروج + round call-center button) instead of a login button.
 - Owners turn player booking on per court in court settings (`Court.player_booking_enabled`) and manage the InstaPay / Vodafone Cash receiving numbers («أرقام استلام العربون») in the «الحجز والدفع» section; both are saved by the page's one floating save (see «Court settings» below). Players can book only when the switch is on, the deposit is above zero, and an active payment method exists.
-- Discovery cards on `/` flag each Court «احجز أونلاين» or «المواعيد بس» from Backend `accepts_player_booking` (same rule as above; the frontend never recomputes it). The «احجز أونلاين بس» chip adds `player_booking=true` to the search.
-- A pending player request is a backend HOLD (`payment_review_status = PENDING`) that only Owner/Admin can accept or reject. The operational schedule shows a read-only notice for it.
+- Discovery cards on `/` flag each Court «احجز أونلاين» or «المواعيد بس» from Backend `accepts_player_booking` (same rule as above; the frontend never recomputes it). The «أونلاين بس» switch adds `player_booking=true` to the search; the other filters are «اليوم» (7-day strip) and «الساعة» (mini hour board).
+- A pending player request is a backend HOLD (`payment_review_status = PENDING`) that only Owner/Admin can accept or reject, on `/requests` «طلبات اللاعبين» (Staff read-only). The schedule shows an amber banner; a pending slot opens its card. Detailed in [`docs/features/owner-player-requests.md`](docs/features/owner-player-requests.md).
 - Detailed in [`src/features/publicSchedule/AGENTS.md`](src/features/publicSchedule/AGENTS.md) §7.
 
 ### 5c. Court settings (`/settings/courts/:courtId`, Owner)
@@ -210,7 +210,7 @@ Run targeted validation commands before reporting completion:
 
 ### Coding Style & Refactoring
 - **Refactor in Place:** Do not introduce parallel `V2`, `New`, or wizard variants for existing pages, sheets, or flows.
-- **Educational Comments & JSDoc:** Add clear JSDoc explanations to services, hooks, reusable components, and API modules. Avoid noisy comments that restate obvious syntax.
+- **Simple code, few comments:** Write the simplest code that works; no extra abstractions. Comment only a non-obvious "why", in one short line; no JSDoc blocks. In docs, change only the lines that must change.
 - **Strict Typing:** Always define explicit interfaces and avoid `any`.
 - **Digits (one style):** Arabic words with Latin digits (0-9) everywhere: dates, times, money, phones, counts and copy (`الخميس، 2 يوليو · 9:00 م`). Format with `APP_DISPLAY_LOCALE` (`'ar-EG-u-nu-latn'`) from `src/shared/utils/locale.ts`. Never pass plain `'ar-EG'` to `Intl` or `toLocaleString`, and never write Arabic-Indic digits (٠-٩) in code or copy. ESLint (`no-restricted-syntax`) blocks both.
 - **Phone numbers:** All phone fields use `SlotyPhoneNumberInput` plus `validatePhoneNumber()` in `src/shared/validation/phone.ts`. Localized validation copy comes from `getPhoneValidationMessage()` / `phoneValidationCopy`. Do not add page-specific phone regexes or hardcoded Arabic/English phone errors. Backend field errors still flow through the existing API error helpers.
@@ -252,6 +252,8 @@ For detailed domain rules, UI specifications, and feature guides, consult [`docs
 This is the team's default way to ship any feature that touches the UI and the API. Follow it unless the user says otherwise.
 
 1. **Design first (Stitch).** Design the UI/UX screens in the Sloty Stitch project (mobile first, desktop when it matters), following [`DESIGN.md`](DESIGN.md). Write no code until the user approves the screens.
+   - Player discovery reviews cover guest and signed-in `PLAYER` journeys at 390px and desktop. Verify generated Stitch screens visibly render before presenting them for approval; distinguish proposed availability from data supported by the current API.
+   - Discovery filter previews must exercise online-only off/on, the expandable weekday strip, and the compact schedule-style hour picker. Hour-filter tiles represent search choices; availability labels require actual court availability data.
 2. **Contract.** After the design is approved, write the API contract and a short model review (lean fields, no duplication), and ask every open question in one batch. Wait for approval.
 3. **Two workers in parallel.** Start one **Backend worker** (works only in `../sloty-backend`, backend tests) and one **Frontend worker** (works only in this repo, Vitest + lint + build). Both build against the approved contract; neither edits the other repo. The Frontend worker codes against the contract (mocked API) until the Backend lands.
 4. **Lead integrates.** The main session reviews both diffs, runs both test suites, checks the real flow in the browser (390px and desktop), updates the md files, and reports.
