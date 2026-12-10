@@ -16,3 +16,15 @@ export function useAuth(): AuthContextValue {
 
   return context
 }
+
+/**
+ * Like `useAuth()`, but returns `null` instead of throwing when there is no
+ * `AuthProvider`.
+ *
+ * Only for public, indexable pages that are also rendered at build time
+ * without providers (SEO prerender of `/` and `/about/`). There they show the
+ * signed-out view; in the browser they adapt to the signed-in player.
+ */
+export function useOptionalAuth(): AuthContextValue | null {
+  return useContext(AuthContext)
+}

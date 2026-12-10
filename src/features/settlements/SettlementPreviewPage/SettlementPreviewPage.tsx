@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import {
   getApiErrorCode,
@@ -14,7 +15,6 @@ import { offlineRepositories } from '../../../offline/repositories/offlineReposi
 import type { OfflineScope } from '../../../offline/offline.types'
 import { AppButton } from '../../../shared/components/AppButton/AppButton'
 import { AppCard } from '../../../shared/components/AppCard/AppCard'
-import { PageActions } from '../../../shared/components/PageActions/PageActions'
 import { financeCopy } from '../../../shared/copy/appCopy'
 import { toQueryObject } from '../../../shared/utils/queryParams'
 import { ConfirmSettlementDialog } from '../components/ConfirmSettlementDialog/ConfirmSettlementDialog'
@@ -289,11 +289,14 @@ export function SettlementPreviewPage() {
 
   return (
     <div className="space-y-5">
-      <PageActions>
-        <Link to="/settlements">
-          <AppButton variant="secondary">رجوع إلى إدارة الأموال</AppButton>
-        </Link>
-      </PageActions>
+      <Link
+        aria-label="رجوع إلى إدارة الأموال"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--sloty-border)] bg-[var(--sloty-surface)] text-[var(--sloty-text-primary)] shadow-xs transition hover:bg-[var(--sloty-bg)] focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)]/30"
+        title="رجوع إلى إدارة الأموال"
+        to="/settlements"
+      >
+        <ArrowRight aria-hidden="true" className="h-5 w-5" />
+      </Link>
 
       {!selectedClubSlug ? (
         <AppCard>

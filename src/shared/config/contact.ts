@@ -1,20 +1,29 @@
 /**
  * Canonical, product-approved Sloty contact details.
  *
- * The single source for public contact actions (the About page «ابدأ مجانًا»
- * sheet). Never hardcode these values in pages or components.
+ * One phone number for everything: the call center. Player support links
+ * (`CallCenterLink`, the player menu call button) and the About page
+ * «اتصل بنا» all dial it. «راسلنا» opens mail to the product email. Never
+ * hardcode these values in pages or components.
  *
- * Approval: both values were provided explicitly by the product owner on
- * 2026-10-06 as Sloty's public contact details for the About CTA.
+ * Approval: the call center number was provided by the product owner on
+ * 2026-12-05 (player self-booking, no OTP: support resolves phone ownership
+ * issues), and on the same day the owner asked the About «اتصل بنا» to dial
+ * it too. The email was approved on 2026-10-06.
  */
+export const slotyCallCenter = {
+  /** E.164 for `tel:`. Product rule: dial it, never print it in the UI. */
+  phone: '+201035740749',
+  href: 'tel:+201035740749',
+} as const
+
 export const slotyContact = {
-  /** International (E.164) format so `tel:` dials correctly from any device. */
-  phone: '+201002828648',
+  phone: slotyCallCenter.phone,
   email: 'tarekahmad8509@gmail.com',
 } as const
 
 /** Semantic `tel:` / `mailto:` hrefs; the browser picks the right app. */
 export const slotyContactLinks = {
-  phone: `tel:${slotyContact.phone}`,
+  phone: slotyCallCenter.href,
   email: `mailto:${slotyContact.email}`,
 } as const

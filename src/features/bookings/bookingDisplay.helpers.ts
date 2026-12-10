@@ -5,15 +5,16 @@ import type {
 import { bookingStatusCopy } from '../../shared/copy/appCopy'
 import { hasPositiveRemainingAmount } from './bookingPayment.helpers'
 import { hasActiveRecurrence } from './bookingRecurrence.helpers'
+import { APP_DISPLAY_LOCALE } from '../../shared/utils/locale'
 
-const arabicDateTimeFormatter = new Intl.DateTimeFormat('ar-EG', {
+const arabicDateTimeFormatter = new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
   day: 'numeric',
   month: 'long',
   timeZone: 'Africa/Cairo',
   weekday: 'long',
 })
 
-const arabicTimeFormatter = new Intl.DateTimeFormat('ar-EG', {
+const arabicTimeFormatter = new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
   hour: 'numeric',
   minute: '2-digit',
   timeZone: 'Africa/Cairo',

@@ -52,6 +52,7 @@ export function ProtectedRoute({
     isOperational,
     logout,
     refreshCurrentUser,
+    isPlayer,
     role,
     selectedClubSlug,
     sessionError,
@@ -79,6 +80,11 @@ export function ProtectedRoute({
     }
 
     if (!isOperational) {
+      // Player accounts are customers: staff pages send them to court discovery.
+      if (isPlayer) {
+        return <Navigate replace to="/" />
+      }
+
       return <Navigate replace to="/no-operational-access" />
     }
   }

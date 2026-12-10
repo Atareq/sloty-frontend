@@ -193,7 +193,7 @@ describe('BookingListCard', () => {
       />,
     )
 
-    const badge = screen.getByText('متبقي: 150.00 ج.م')
+    const badge = screen.getByText('متبقي: 150 ج.م')
     expect(badge).toBeInTheDocument()
     expect(badge).toHaveClass('text-[var(--sloty-balance-due)]')
     expect(screen.getByText('العربون مدفوع')).toBeInTheDocument()
@@ -223,7 +223,7 @@ describe('BookingListCard', () => {
       />,
     )
 
-    const badge = screen.getByText('متبقي: 200.00 ج.م')
+    const badge = screen.getByText('متبقي: 200 ج.م')
     expect(badge).toBeInTheDocument()
     expect(badge).toHaveClass('text-[var(--sloty-balance-due)]')
     expect(screen.getByText('بانتظار العربون')).toBeInTheDocument()
@@ -266,7 +266,7 @@ describe('BookingListCard', () => {
     )
 
     expect(
-      screen.getByText('الحد الأدنى للعربون: 100.00 ج.م'),
+      screen.getByText('الحد الأدنى للعربون: 100 ج.م'),
     ).toBeInTheDocument()
   })
 })

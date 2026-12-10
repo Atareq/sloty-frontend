@@ -254,9 +254,9 @@ export function RecordPaymentSheet({
         <div className="space-y-1">
           <p className="text-sm leading-6 text-[var(--sloty-text-muted)]">
             {paymentPurpose === 'deposit'
-              ? 'سجل العربون لتأكيد الحجز'
+              ? 'سجّل العربون عشان الحجز يتأكد'
               : paymentPurpose === 'remaining'
-                ? 'سجل المبلغ الذي تم تحصيله لهذا الحجز'
+                ? 'سجّل المبلغ اللي اتحصّل للحجز ده'
                 : 'سجل دفعة جديدة لهذا الحجز'}
           </p>
           {paymentPurpose === 'deposit' && minimumDepositHint ? (

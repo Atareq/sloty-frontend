@@ -33,7 +33,7 @@ function isTrue(value: BookingsQueryParams[keyof BookingsQueryParams]): boolean 
 }
 
 function normalizeSearchValue(value: string): string {
-  return value.trim().toLocaleLowerCase('ar-EG')
+  return value.trim().toLocaleLowerCase('ar')
 }
 
 function normalizePhoneValue(value: string): string {

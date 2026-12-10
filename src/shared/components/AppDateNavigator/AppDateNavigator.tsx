@@ -20,6 +20,7 @@ import {
   formatDateInputValue,
   getRollingDateValues,
 } from '../../utils/date'
+import { APP_DISPLAY_LOCALE } from '../../utils/locale'
 
 export interface AppDateNavigatorProps {
   value: string
@@ -38,7 +39,7 @@ function toValidDate(value: string | undefined): Date {
 }
 
 function formatSelectedDateLabel(value: string): string {
-  return new Intl.DateTimeFormat('ar-EG', {
+  return new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

@@ -93,7 +93,7 @@ export function CurrentCustodyPaymentBreakdown({
   return (
     <dl
       aria-label="تفصيل العهدة الحالية حسب طريقة الدفع"
-      className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+      className="grid grid-cols-1 gap-2"
     >
       {visibleMethods.map((method) => (
         <div
@@ -103,7 +103,7 @@ export function CurrentCustodyPaymentBreakdown({
           <dt className="font-bold text-[var(--sloty-text-muted)]">
             {settlementPaymentMethodLabels[method]}
           </dt>
-          <dd className="font-black text-[var(--sloty-text-primary)]" dir="ltr">
+          <dd className="whitespace-nowrap font-black text-[var(--sloty-text-primary)]" dir="ltr">
             {formatMoneyAmount(totals[method], { suffix: 'ج.م' })}
           </dd>
         </div>

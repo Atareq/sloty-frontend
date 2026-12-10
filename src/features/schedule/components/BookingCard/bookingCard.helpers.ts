@@ -1,5 +1,6 @@
 import type { ScheduleBooking } from '../../schedule.types'
 import { bookingStatusCopy } from '../../../../shared/copy/appCopy'
+import { isFullyPaidAmount } from '../../../bookings/bookingPayment.helpers'
 
 export type ScheduleSlotTone =
   | 'available'
@@ -58,8 +59,13 @@ export function getScheduleSlotPresentation(
   const opensDetails =
     OPENS_BOOKING_DETAILS.has(slot.status) || Boolean(slot.booking)
 
+  const isFullyPaid =
+    slot.status === 'confirmed' && isFullyPaidAmount(slot.booking?.remaining_amount)
+
   return {
-    label: fallbackLabels[slot.status] || slot.label || 'متاح',
+    label: isFullyPaid
+      ? bookingStatusCopy.CONFIRMED_FULLY_PAID
+      : fallbackLabels[slot.status] || slot.label || 'متاح',
     isClickable: isFree
       ? slot.isAvailable === true
       : opensDetails,

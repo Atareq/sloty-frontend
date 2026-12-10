@@ -332,7 +332,8 @@ export function DashboardPage() {
       try {
         if (isStaff) {
           const staffPreview = await getSettlementPreview(selectedClubSlug, {})
-          const records = [staffPreview]
+          // Nothing unsettled is a 200 with zero totals (was 409): same empty state.
+          const records = staffPreview.transaction_count > 0 ? [staffPreview] : []
 
           if (isActive) {
             setCustodyRecords(records)
@@ -419,7 +420,8 @@ export function DashboardPage() {
               snapshot.snapshot_kind === 'grouped_summary' &&
                 'results' in snapshot.payload
                 ? snapshot.payload.results
-                : 'results' in snapshot.payload
+                : 'results' in snapshot.payload ||
+                    snapshot.payload.transaction_count <= 0
                   ? []
                   : [snapshot.payload],
             )
@@ -646,7 +648,14 @@ export function DashboardPage() {
                 <p className="text-sm font-bold text-[var(--sloty-text-muted)]">
                   الحجوزات
                 </p>
-                <p className="text-2xl font-black text-[var(--sloty-primary-dark)]">
+                {/* A count reads as a big number; the empty sentence stays body size. */}
+                <p
+                  className={
+                    scopedSummary.summary.total_bookings === 0
+                      ? 'text-base font-bold text-[var(--sloty-text-muted)]'
+                      : 'text-2xl font-black text-[var(--sloty-primary-dark)]'
+                  }
+                >
                   {getBookingCountCopy(
                     scopedSummary.summary.total_bookings,
                     isTodaySummary,

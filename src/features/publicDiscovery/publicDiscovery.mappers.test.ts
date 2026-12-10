@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  mapDiscoveryCourtPageToOptionPage,
-  mapDiscoveryCourtToOption,
   mapMatchingTimes,
   mapPublicCourtDiscoveryItem,
   mapPublicCourtDiscoveryResponse,
@@ -57,6 +55,35 @@ describe('publicDiscovery mappers', () => {
     ])
   })
 
+  it('keeps a known grass type and drops unknown or missing ones', () => {
+    expect(
+      mapPublicCourtDiscoveryItem(makeItem({ surface_type: 'NATURAL_GRASS' })).surfaceType,
+    ).toBe('NATURAL_GRASS')
+    expect(
+      mapPublicCourtDiscoveryItem(makeItem({ surface_type: 'CLAY' })),
+    ).not.toHaveProperty('surfaceType')
+    expect(mapPublicCourtDiscoveryItem(makeItem({ surface_type: null }))).not.toHaveProperty(
+      'surfaceType',
+    )
+  })
+
+  it('labels the court size and drops a missing players count', () => {
+    expect(mapPublicCourtDiscoveryItem(makeItem({ players_count: 12 })).sizeLabel).toBe('سداسي')
+    expect(mapPublicCourtDiscoveryItem(makeItem({ players_count: null }))).not.toHaveProperty(
+      'sizeLabel',
+    )
+  })
+
+  it('flags a Court as bookable online only when Backend says true', () => {
+    expect(
+      mapPublicCourtDiscoveryItem(makeItem({ accepts_player_booking: true })).acceptsPlayerBooking,
+    ).toBe(true)
+    expect(
+      mapPublicCourtDiscoveryItem(makeItem({ accepts_player_booking: false })).acceptsPlayerBooking,
+    ).toBe(false)
+    expect(mapPublicCourtDiscoveryItem(makeItem()).acceptsPlayerBooking).toBe(false)
+  })
+
   it('builds the address from real fields without repeating a place name', () => {
     expect(mapPublicCourtDiscoveryItem(makeItem()).addressLabel).toBe(
       'شارع عباس العقاد، القاهرة',
@@ -103,39 +130,6 @@ describe('publicDiscovery mappers', () => {
 
     const mapped = mapPublicCourtDiscoveryItem(rawWithExtraBackendFields)
     expect(mapped.matchingTimes).toEqual(['10:00', '18:00'])
-  })
-
-  it('maps DiscoveryCourt items and pages into Phase 4 DiscoveryCourtOption models', () => {
-    const page = mapPublicCourtDiscoveryResponse({
-      count: 1,
-      next: null,
-      previous: null,
-      results: [makeItem({ court_id: 12, club_slug: 'champions', court_name: 'ملعب الأبطال', club_name: 'نادي الأبطال' })],
-    })
-
-    expect(mapDiscoveryCourtToOption(page.courts[0]!)).toEqual({
-      key: 'champions:12',
-      courtId: 12,
-      courtName: 'ملعب الأبطال',
-      clubSlug: 'champions',
-      clubName: 'نادي الأبطال',
-      imageUrl: 'https://images.example/courts/1.jpg',
-    })
-
-    expect(mapDiscoveryCourtPageToOptionPage(page)).toEqual({
-      options: [
-        {
-          key: 'champions:12',
-          courtId: 12,
-          courtName: 'ملعب الأبطال',
-          clubSlug: 'champions',
-          clubName: 'نادي الأبطال',
-          imageUrl: 'https://images.example/courts/1.jpg',
-        },
-      ],
-      totalCount: 1,
-      hasNextPage: false,
-    })
   })
 
   it('drops items that cannot link to a public schedule and reports the next page', () => {

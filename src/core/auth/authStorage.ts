@@ -6,27 +6,48 @@ const SESSION_EXPIRED_NOTICE =
   'انتهت الجلسة. سجّل دخولك تاني علشان تكمل.'
 
 /**
- * Reads the current access token from session storage.
+ * Reads a token from localStorage, migrating a legacy per-tab sessionStorage
+ * value once so existing sessions survive the storage change.
+ */
+function readToken(key: string): string | null {
+  const stored = localStorage.getItem(key)
+  if (stored) {
+    return stored
+  }
+
+  const legacy = sessionStorage.getItem(key)
+  if (legacy) {
+    localStorage.setItem(key, legacy)
+    sessionStorage.removeItem(key)
+  }
+
+  return legacy
+}
+
+/**
+ * Reads the current access token.
  *
- * Tokens are stored in one helper so components never talk directly to storage
- * or duplicate token key names.
+ * Tokens live in localStorage for every role, so a login survives new tabs
+ * (e.g. a court link opened from WhatsApp) and browser restarts. Tokens are
+ * stored in one helper so components never talk directly to storage or
+ * duplicate token key names.
  */
 export function getAccessToken(): string | null {
-  return sessionStorage.getItem(ACCESS_TOKEN_STORAGE_KEY)
+  return readToken(ACCESS_TOKEN_STORAGE_KEY)
 }
 
 /**
- * Reads the optional refresh token from session storage.
+ * Reads the optional refresh token.
  */
 export function getRefreshToken(): string | null {
-  return sessionStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)
+  return readToken(REFRESH_TOKEN_STORAGE_KEY)
 }
 
 /**
- * Stores the current access token for the browser tab session.
+ * Stores the current access token on this device.
  */
 export function setAccessToken(token: string): void {
-  sessionStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, token)
+  localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, token)
 }
 
 /**
@@ -34,17 +55,19 @@ export function setAccessToken(token: string): void {
  */
 export function setRefreshToken(token?: string): void {
   if (token) {
-    sessionStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, token)
+    localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, token)
     return
   }
 
-  sessionStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY)
+  localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY)
 }
 
 /**
- * Clears all frontend auth token state.
+ * Clears all frontend auth token state (current and legacy storage).
  */
 export function clearAuthTokens(): void {
+  localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY)
+  localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY)
   sessionStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY)
   sessionStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY)
 }

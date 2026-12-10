@@ -35,3 +35,6 @@ references/*.zip
 # Playwright output
 test-results/
 playwright-report/
+
+# Playwright MCP browser-test artifacts (screenshots, logs)
+.playwright-mcp/

@@ -32,7 +32,7 @@ import type {
   CurrentUserProfile,
   ProfileId,
 } from './auth.types'
-import { isOperationalRole } from './auth.types'
+import { isOperationalRole, isPlayerRole } from './auth.types'
 import { fetchCurrentUserProfile } from './authApi'
 import { getClub, listClubs } from '../../features/clubs/clubsApi'
 import type { Club } from '../../features/clubs/clubs.types'
@@ -160,6 +160,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const isOperational = useMemo(() => {
     return Boolean(isAuthenticated && !isLoadingSession && role)
   }, [isAuthenticated, isLoadingSession, role])
+
+  const isPlayer = useMemo(() => {
+    return Boolean(
+      isAuthenticated &&
+        !isLoadingSession &&
+        isPlayerRole(currentUser?.profile_role),
+    )
+  }, [currentUser, isAuthenticated, isLoadingSession])
 
   // ── Internal helpers ──────────────────────────────────────────────────────
 
@@ -849,6 +857,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       role,
       isAuthenticated,
       isOperational,
+      isPlayer,
       isLoadingSession,
       isTokenExpired,
       sessionError,
@@ -871,6 +880,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated,
       isLoadingSession,
       isOperational,
+      isPlayer,
       isTokenExpired,
       login,
       logout,

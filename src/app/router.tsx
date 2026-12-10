@@ -1,5 +1,8 @@
 import { Navigate, createBrowserRouter } from 'react-router'
 import { LoginPage } from '../features/auth/LoginPage/LoginPage'
+import { SignupPage } from '../features/player/SignupPage/SignupPage'
+import { MyBookingsPage } from '../features/player/MyBookingsPage/MyBookingsPage'
+import { PlayerRoute } from '../core/auth/PlayerRoute'
 import { ClubSelectionPage } from '../features/auth/ClubSelectionPage/ClubSelectionPage'
 import { NoClubAccessPage } from '../features/auth/NoClubAccessPage/NoClubAccessPage'
 import { NoOperationalAccessPage } from '../features/auth/NoOperationalAccessPage/NoOperationalAccessPage'
@@ -10,6 +13,7 @@ import { AdminUsersPage } from '../features/adminUsers/AdminUsersPage/AdminUsers
 import { BookingsListPage } from '../features/bookings/BookingsListPage/BookingsListPage'
 import { DashboardPage } from '../features/dashboard/DashboardPage/DashboardPage'
 import { SchedulePage } from '../features/schedule/SchedulePage/SchedulePage'
+import { PlayerRequestsPage } from '../features/playerRequests/PlayerRequestsPage/PlayerRequestsPage'
 import { ClubFormPage } from '../features/clubs/ClubFormPage/ClubFormPage'
 import { ClubsListPage } from '../features/clubs/ClubsListPage/ClubsListPage'
 import { CourtFormPage } from '../features/courts/CourtFormPage/CourtFormPage'
@@ -67,6 +71,18 @@ export const router = createBrowserRouter([
         element: <LoginPage />,
       },
       {
+        path: '/signup',
+        element: <SignupPage />,
+      },
+      {
+        path: '/my-bookings',
+        element: (
+          <PlayerRoute>
+            <MyBookingsPage />
+          </PlayerRoute>
+        ),
+      },
+      {
         path: '/public/:clubSlug/courts/:courtId/schedule',
         element: <PublicSchedulePage />,
         handle: routeSeo(publicScheduleSeo),
@@ -115,6 +131,14 @@ export const router = createBrowserRouter([
             element: (
               <RoleRoute allowedRoles={['OWNER', 'STAFF']}>
                 <SchedulePage />
+              </RoleRoute>
+            ),
+          },
+          {
+            path: '/requests',
+            element: (
+              <RoleRoute allowedRoles={['ADMIN', 'OWNER', 'STAFF']}>
+                <PlayerRequestsPage />
               </RoleRoute>
             ),
           },

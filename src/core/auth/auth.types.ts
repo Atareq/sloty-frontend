@@ -19,6 +19,14 @@ export function isOperationalRole(role: unknown): role is AuthRole {
   )
 }
 
+/**
+ * Player accounts (self sign-up) are NOT operational roles: they never enter
+ * the staff AppShell and only use public pages plus their own requests.
+ */
+export function isPlayerRole(role: unknown): boolean {
+  return role === 'PLAYER'
+}
+
 export type SessionState =
   | 'restoring'
   | 'operational'
@@ -62,6 +70,12 @@ export interface AccountCreator {
   name: string
 }
 
+/** The player's own identity returned by /me for PLAYER accounts. */
+export interface PlayerIdentity {
+  full_name: string
+  phone_number: string
+}
+
 export interface CurrentUserProfile {
   id: UserId
   profile_id?: ProfileId | null
@@ -73,6 +87,7 @@ export interface CurrentUserProfile {
   is_active: boolean
   profile_role: ProfileRole
   account_created_by: AccountCreator | null
+  player?: PlayerIdentity | null
 }
 
 export interface AuthContextValue {
@@ -87,6 +102,11 @@ export interface AuthContextValue {
   role: AuthRole | null
   isAuthenticated: boolean
   isOperational: boolean
+  /**
+   * True for a logged-in player account (profile_role PLAYER). Optional so
+   * existing context fixtures stay valid; undefined means "not a player".
+   */
+  isPlayer?: boolean
   isLoadingSession: boolean
   isTokenExpired: boolean
   sessionError: string | null

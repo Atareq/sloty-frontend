@@ -9,6 +9,8 @@ import { useAuth } from '../../core/auth/useAuth'
 import { useBackendBuildInfo } from '../../core/system/useBackendBuildInfo'
 import { LogoutConfirmationSheet } from '../../features/auth/LogoutConfirmationSheet/LogoutConfirmationSheet'
 import { ChangePasswordSheet } from '../../features/settings/components/ChangePasswordSheet/ChangePasswordSheet'
+import { PlayerRequestsCountProvider } from '../../features/playerRequests/PlayerRequestsCountProvider'
+import { usePlayerRequestsCount } from '../../features/playerRequests/playerRequestsCountContext'
 import { OfflineSyncProvider } from '../../offline/sync/OfflineSyncProvider'
 import { useOfflineSync } from '../../offline/sync/offlineSyncContext'
 import { PwaExperience } from '../../pwa/PwaExperience'
@@ -22,6 +24,7 @@ import {
 } from '../../shared/components/AppSheet/appSheetOverlay'
 import { AppButton } from '../../shared/components/AppButton/AppButton'
 import { AdminBuildInfoFooter } from '../../shared/components/BuildInfo/BuildInfo'
+import { CallCenterIconLink } from '../../shared/components/CallCenterLink/CallCenterIconLink'
 import { NewBookingFAB } from '../../shared/components/NewBookingFAB/NewBookingFAB'
 import { PageHeader } from '../../shared/components/PageHeader/PageHeader'
 import { PageHeaderActionContext } from '../../shared/components/PageHeader/pageHeaderActionContext'
@@ -50,12 +53,30 @@ function isNavigationItemActive(pathname: string, itemPath: string): boolean {
 function canShowNavigationItem(
   item: NavigationItem,
   role: AuthRole | null,
+  selectedClubSlug: string | null,
 ): boolean {
   if (item.path === '/settlements') {
     return canViewOwnSettlements(role)
   }
 
+  // A platform admin without a club has no player requests.
+  if (item.path === appRoutes.playerRequests) {
+    return Boolean(selectedClubSlug)
+  }
+
   return true
+}
+
+function NavCountBadge({ count }: { count: number }) {
+  if (count <= 0) {
+    return null
+  }
+
+  return (
+    <span className="ms-auto inline-flex min-w-6 items-center justify-center rounded-full bg-[var(--sloty-hold)] px-1.5 py-0.5 text-xs font-black leading-4 text-white">
+      {count > 99 ? '99+' : count}
+    </span>
+  )
 }
 
 function getFlashMessage(locationState: unknown): string | null {
@@ -130,9 +151,13 @@ function OfflineFreshnessNotice() {
  * drawer/account menu, desktop navigation, and global mobile booking action.
  */
 export function AppShell() {
+  const { selectedClubSlug } = useAuth()
+
   return (
     <OfflineSyncProvider>
-      <AppShellInner />
+      <PlayerRequestsCountProvider clubSlug={selectedClubSlug}>
+        <AppShellInner />
+      </PlayerRequestsCountProvider>
     </OfflineSyncProvider>
   )
 }
@@ -159,6 +184,7 @@ function AppShellInner() {
   const [viewMode, setViewMode] = useState<ViewMode>(getStoredViewMode)
   const [pageHeaderAction, setPageHeaderAction] = useState<ReactNode>(null)
   const hasActiveAppSheet = useHasActiveAppSheet()
+  const { count: playerRequestsCount } = usePlayerRequestsCount()
   const hasActiveModalTask = useHasActiveModalTask()
   const pageHeaderMeta = getPageHeaderMeta(
     location.pathname,
@@ -173,10 +199,10 @@ function AppShellInner() {
             role,
             { primaryOnly: true },
           ).filter((item) =>
-            canShowNavigationItem(item, role),
+            canShowNavigationItem(item, role, selectedClubSlug),
           )
         : [],
-    [role],
+    [role, selectedClubSlug],
   )
   const displayName = getAuthenticatedUserDisplayName(
     currentUser,
@@ -332,6 +358,9 @@ function AppShellInner() {
               >
                 <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
                 {item.label}
+                {item.path === appRoutes.playerRequests ? (
+                  <NavCountBadge count={playerRequestsCount} />
+                ) : null}
               </NavLink>
             )
           })}
@@ -373,14 +402,17 @@ function AppShellInner() {
             >
               عرض الهاتف
             </button>
-            <button
-              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--sloty-danger)]/20 bg-[var(--sloty-danger-soft)] px-3 py-2 text-sm font-black text-[var(--sloty-danger)] transition hover:border-[var(--sloty-danger)]/35 hover:bg-[var(--sloty-danger-soft)]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sloty-danger)]"
-              onClick={handleLogoutRequest}
-              type="button"
-            >
-              <LogOut aria-hidden="true" className="h-4 w-4" />
-              <span>تسجيل الخروج</span>
-            </button>
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-[var(--sloty-danger)]/20 bg-[var(--sloty-danger-soft)] px-3 py-2 text-sm font-black text-[var(--sloty-danger)] transition hover:border-[var(--sloty-danger)]/35 hover:bg-[var(--sloty-danger-soft)]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sloty-danger)]"
+                onClick={handleLogoutRequest}
+                type="button"
+              >
+                <LogOut aria-hidden="true" className="h-4 w-4" />
+                <span>تسجيل الخروج</span>
+              </button>
+              <CallCenterIconLink />
+            </div>
             {isAdmin ? (
               <AdminBuildInfoFooter
                 backendBuildInfo={backendBuildInfo}
@@ -402,6 +434,7 @@ function AppShellInner() {
           <PageHeader
             clubName={selectedClubName}
             endAction={pageHeaderAction ?? undefined}
+            menuBadgeCount={playerRequestsCount}
             onHomeClick={() => {
               navigate(appRoutes.home)
             }}
@@ -502,6 +535,9 @@ function AppShellInner() {
                   >
                     <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
                     {item.label}
+                    {item.path === appRoutes.playerRequests ? (
+                      <NavCountBadge count={playerRequestsCount} />
+                    ) : null}
                   </NavLink>
                 )
               })}
@@ -542,14 +578,18 @@ function AppShellInner() {
                   تغيير النادي
                 </button>
               ) : null}
-              <button
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--sloty-danger)]/20 bg-[var(--sloty-danger-soft)] px-3 py-2 text-[15px] font-black text-[var(--sloty-danger)] transition hover:border-[var(--sloty-danger)]/35 hover:bg-[var(--sloty-danger-soft)]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sloty-danger)]"
-                onClick={handleLogoutRequest}
-                type="button"
-              >
-                <LogOut aria-hidden="true" className="h-4 w-4" />
-                <span>تسجيل الخروج</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-[var(--sloty-danger)]/20 bg-[var(--sloty-danger-soft)] px-3 py-2 text-[15px] font-black text-[var(--sloty-danger)] transition hover:border-[var(--sloty-danger)]/35 hover:bg-[var(--sloty-danger-soft)]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sloty-danger)]"
+                  onClick={handleLogoutRequest}
+                  type="button"
+                >
+                  <LogOut aria-hidden="true" className="h-4 w-4" />
+                  <span>تسجيل الخروج</span>
+                </button>
+                {/* Call center next to logout: dials, never shows the number. */}
+                <CallCenterIconLink />
+              </div>
               {isAdmin ? (
                 <AdminBuildInfoFooter
                   backendBuildInfo={backendBuildInfo}

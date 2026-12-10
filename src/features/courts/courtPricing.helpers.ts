@@ -17,8 +17,8 @@ export const COURT_PRICING_UNCONFIGURED_LABEL = 'لم يتم ضبط الأسعا
  *
  * Rules:
  * - pricing_configured === false -> 'لم يتم ضبط الأسعار'
- * - min === max -> single price (e.g. '200 جنيه'), never '200 - 200'
- * - min !== max -> range (e.g. '200 - 300 جنيه')
+ * - min === max -> single price (e.g. '200 ج.م'), never '200 - 200'
+ * - min !== max -> range (e.g. '200 - 300 ج.م')
  * - both null/empty -> 'لم يتم ضبط الأسعار' (never invent 0)
  * - Zero fallback to default_price or period calculations
  */

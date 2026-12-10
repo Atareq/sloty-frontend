@@ -1422,7 +1422,7 @@ export function BookingsListPage() {
             </p>
           ) : (
             <p className="mt-1 text-xs font-bold text-[var(--sloty-text-muted)]">
-              سجل الحجوزات المعروض محدود بآخر ٧ أيام محفوظة على الجهاز.
+              سجل الحجوزات المعروض محدود بآخر 7 أيام محفوظة على الجهاز.
             </p>
           )}
         </AppCard>

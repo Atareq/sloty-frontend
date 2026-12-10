@@ -1,4 +1,9 @@
-export type AppButtonVariant = 'primary' | 'secondary' | 'danger'
+export type AppButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'danger'
+  | 'outline'
+  | 'ghost'
 
 const baseClasses =
   'inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60'
@@ -10,6 +15,10 @@ const variantClasses: Record<AppButtonVariant, string> = {
     'border-[var(--sloty-border)] bg-[var(--sloty-surface)] text-[var(--sloty-text-primary)] hover:border-[var(--sloty-primary)]',
   danger:
     'border-transparent bg-[var(--sloty-danger)] text-white shadow-sm hover:bg-[var(--sloty-no-show)]',
+  outline:
+    'border-[var(--sloty-primary)] bg-transparent text-[var(--sloty-primary)] hover:bg-[var(--sloty-soft-mint)]',
+  ghost:
+    'border-transparent bg-transparent text-[var(--sloty-primary)] hover:bg-[var(--sloty-soft-mint)]',
 }
 
 export interface AppButtonClassNameOptions {

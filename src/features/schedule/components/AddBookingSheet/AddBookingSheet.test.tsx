@@ -5,6 +5,7 @@ import { AddBookingSheet } from './AddBookingSheet'
 import { getPhoneValidationMessage } from '../../../../shared/copy/phoneValidation'
 import { listClubPlayers } from '../../../players/playersApi'
 import type { ClubPlayer } from '../../../players/players.types'
+import { byTextContent } from '../../../../test/textContent'
 
 vi.mock('../../../players/playersApi', () => ({
   listClubPlayers: vi.fn(),
@@ -45,7 +46,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -64,7 +65,7 @@ describe('AddBookingSheet', () => {
     await user.click(screen.getByRole('button', { name: 'تأكيد الحجز' }))
 
     expect(
-      screen.getByText('اسم العميل مطلوب'),
+      screen.getByText('اسم اللاعب مطلوب'),
     ).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
   })
@@ -73,7 +74,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -94,7 +95,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring={null}
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -121,7 +122,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -153,7 +154,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -164,7 +165,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('السعر 350.00 جنيه')).toBeInTheDocument()
+    expect(screen.getByText('السعر 350 ج.م')).toBeInTheDocument()
     expect(screen.queryByLabelText('السعر')).not.toBeInTheDocument()
   })
 
@@ -172,7 +173,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="01:00"
         error={null}
         isSubmitting={false}
@@ -182,7 +183,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('01:00 AM - 12:00 AM')).toHaveAttribute(
+    expect(screen.getByText(byTextContent('1:00 ص - 12:00 ص'))).toHaveAttribute(
       'dir',
       'ltr',
     )
@@ -203,7 +204,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="13:00"
         error={null}
         isSubmitting={false}
@@ -225,7 +226,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="13:00"
         error={null}
         isSubmitting={false}
@@ -235,7 +236,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('01:00 PM - 12:00 PM')).toHaveAttribute(
+    expect(screen.getByText(byTextContent('1:00 م - 12:00 م'))).toHaveAttribute(
       'dir',
       'ltr',
     )
@@ -251,7 +252,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -261,7 +262,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('07:00 PM - 06:00 PM')).toHaveAttribute(
+    expect(screen.getByText(byTextContent('7:00 م - 6:00 م'))).toHaveAttribute(
       'dir',
       'ltr',
     )
@@ -273,7 +274,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting
@@ -295,7 +296,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -342,7 +343,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring={null}
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -371,7 +372,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -404,7 +405,7 @@ describe('AddBookingSheet', () => {
     expect(screen.queryByText('حجز أسبوعي')).not.toBeInTheDocument()
     expect(
       screen.getByText(
-        'هنطلب من السيرفر تثبيت نفس اليوم والساعة للعميل كل أسبوع.',
+        'نفس اليوم والساعة هيتحجزوا للاعب ده كل أسبوع.',
       ),
     ).toBeInTheDocument()
   })
@@ -414,7 +415,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring={false}
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         firstRecurringConflictStart="2026-09-08T18:00:00+03:00"
@@ -442,7 +443,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         canStartRecurring={false}
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         firstRecurringConflictStart="2026-09-08T18:00:00+03:00"
@@ -468,7 +469,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -499,7 +500,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -530,7 +531,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -562,14 +563,14 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error="يرجى مراجعة البيانات المدخلة."
         fieldErrors={{
           customer_name: [
             {
               code: 'REQUIRED',
-              message: 'اسم العميل مطلوب',
+              message: 'اسم اللاعب مطلوب',
             },
           ],
           phone_number: [
@@ -586,7 +587,7 @@ describe('AddBookingSheet', () => {
       />,
     )
 
-    expect(screen.getByText('اسم العميل مطلوب')).toBeInTheDocument()
+    expect(screen.getByText('اسم اللاعب مطلوب')).toBeInTheDocument()
     expect(
       screen.getByText('رقم الهاتف غير صحيح من الخادم'),
     ).toBeInTheDocument()
@@ -599,7 +600,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -637,7 +638,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -666,7 +667,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -702,7 +703,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -738,7 +739,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -786,7 +787,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -823,7 +824,7 @@ describe('AddBookingSheet', () => {
     render(
       <AddBookingSheet
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         initialValues={{
@@ -886,7 +887,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -970,7 +971,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1035,7 +1036,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1081,7 +1082,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1153,7 +1154,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1204,7 +1205,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1257,7 +1258,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1287,7 +1288,7 @@ describe('AddBookingSheet', () => {
 
     // Name was not automatically restored, required validation shows
     expect(nameCombobox).toHaveValue('')
-    expect(screen.getByText('اسم العميل مطلوب')).toBeInTheDocument()
+    expect(screen.getByText('اسم اللاعب مطلوب')).toBeInTheDocument()
   })
 
   it('prevents repeated overwrites when phone is changed after user modifies the name', async () => {
@@ -1320,7 +1321,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1378,7 +1379,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1411,7 +1412,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1461,7 +1462,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1505,7 +1506,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1544,7 +1545,7 @@ describe('AddBookingSheet', () => {
       <AddBookingSheet
         clubSlug="barcelona-fc"
         courtName="ملعب 1"
-        dateLabel="الخميس، ٢ يوليو"
+        dateLabel="الخميس، 2 يوليو"
         endTime="19:00"
         error={null}
         isSubmitting={false}
@@ -1573,7 +1574,7 @@ describe('AddBookingSheet', () => {
 
     await user.type(nameInput, 'Mohamed Adel')
     expect(nameInput).toHaveValue('Mohamed Adel')
-    expect(screen.queryByText('اسم العميل مطلوب')).not.toBeInTheDocument()
+    expect(screen.queryByText('اسم اللاعب مطلوب')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'تأكيد الحجز' }))
 

@@ -14,6 +14,7 @@ describe('navigation config', () => {
 
     expect(staffPaths).toEqual([
       '/schedule',
+      '/requests',
       '/dashboard',
       '/bookings',
       '/transactions',
@@ -54,6 +55,7 @@ describe('navigation config', () => {
 
     expect(ownerPrimaryLabels).toEqual([
       'الرئيسية',
+      'طلبات اللاعبين',
       'سجل الحجوزات',
       'إدارة الأموال',
       'الإعدادات',
@@ -99,6 +101,7 @@ describe('navigation config', () => {
         .map((item) => item.label),
     ).toEqual([
       'الرئيسية',
+      'طلبات اللاعبين',
       'سجل الحجوزات',
       'عهدتي',
     ])

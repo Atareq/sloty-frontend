@@ -53,8 +53,8 @@ describe('ScheduleClosingSection', () => {
     expect(screen.getByText('حجوزات اليوم التي تحتاج دفع أو إكمال'))
       .toBeInTheDocument()
     expect(screen.getByText('أحمد علي')).toBeInTheDocument()
-    expect(screen.getByText(/الثلاثاء، ٢١ يوليو/)).toBeInTheDocument()
-    expect(screen.getByText('متبقي 50.00 جنيه')).toBeInTheDocument()
+    expect(screen.getByText(/الثلاثاء، 21 يوليو/)).toBeInTheDocument()
+    expect(screen.getByText('متبقي 50 ج.م')).toBeInTheDocument()
     expect(screen.getByText('اضغط للمراجعة')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /أحمد علي/ }))

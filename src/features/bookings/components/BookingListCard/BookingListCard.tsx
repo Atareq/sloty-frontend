@@ -28,7 +28,7 @@ export function BookingListCard({
     minimumDeposit ?? (booking as { minimum_deposit?: string | null }).minimum_deposit
 
   const content = (
-    <AppCard className="flex flex-col justify-between space-y-3">
+    <AppCard className="flex flex-1 flex-col space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -99,7 +99,7 @@ export function BookingListCard({
     return (
       <button
         aria-label={`مراجعة حجز ${booking.customer_name || 'العميل'}`}
-        className="block w-full rounded-2xl text-right transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)]/30"
+        className="flex h-full w-full flex-col rounded-2xl text-right transition hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)]/30"
         onClick={() => onSelect(booking)}
         type="button"
       >

@@ -191,7 +191,8 @@ function timeToMinutes(time: string): number {
   return hours * 60 + minutes
 }
 
-function extractTime24Hour(value: string): string {
+/** "2026-12-11T21:00:00+02:00" -> "21:00" (backend local Cairo time). */
+export function extractTime24Hour(value: string): string {
   const timePart = value.includes('T') ? value.split('T')[1] : value
   return timePart.slice(0, 5)
 }
@@ -349,6 +350,8 @@ export function mapPublicAvailabilityToScheduleSlots(
       startTime,
       endTime,
       isAvailable: slot.availability === 'AVAILABLE',
+      isPendingReview: slot.availability === 'PENDING_REVIEW',
+      price: slot.price ?? null,
       period: startMinutes < PM_START_MINUTES ? 'am' : 'pm',
       raw: slot,
     }

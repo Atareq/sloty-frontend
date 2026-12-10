@@ -1,0 +1,87 @@
+import type { PlayerRequestMethodType } from './playerRequests.types'
+
+export const playerRequestsCopy = {
+  trust: 'اتأكد إن التحويل وصل حسابك قبل ما تأكد',
+  review: 'راجع',
+  loading: 'جاري تحميل الطلبات...',
+  loadFailed: 'معرفناش نجيب الطلبات. جرّب تاني.',
+  retry: 'جرّب تاني',
+  empty: 'مفيش طلبات مستنياك',
+  ownerDecides: 'التأكيد والرفض للمالك بس.',
+  noClub: 'اختار نادي الأول عشان تشوف طلباته.',
+  // Card
+  from: 'من',
+  slotLabel: 'ميعاد الحجز:',
+  newPlayer: 'لاعب جديد',
+  openPlayer: (name: string) => `بيانات اللاعب ${name}`,
+  receiptAlt: 'صورة التحويل',
+  noReceipt: 'مفيش صورة تحويل',
+  zoomReceipt: 'كبّر صورة التحويل',
+  closeZoom: 'اقفل الصورة',
+  // «وصلك العربون؟» box (Owner/Admin)
+  question: 'وصلك العربون؟',
+  yesArrived: (amount: string) => `أيوه، وصل ${amount}`,
+  otherAmount: 'وصل مبلغ تاني',
+  notArrived: 'ماوصلش',
+  amountLabel: 'المبلغ اللي وصلك',
+  confirm: 'أكّد الحجز',
+  confirmWith: (amount: string) => `أكّد الحجز بـ ${amount}`,
+  back: 'رجوع',
+  confirming: 'جاري التأكيد...',
+  amountRequired: 'اكتب المبلغ اللي وصلك، لازم يكون أكبر من 0',
+  confirmFailed: 'معرفناش نأكد الحجز. جرّب تاني.',
+  confirmedTitle: 'اتأكد الحجز',
+  depositShort: (amount: string) => `عربون ${amount}`,
+  offline: 'محتاج إنترنت عشان تأكد أو ترفض',
+  decidedElsewhere: 'الطلب ده اتقرر من حد تاني. حدّثنا القائمة.',
+  // R3 reject sheet
+  rejectTitle: 'رفض الطلب',
+  rejectReasonLabel: 'السبب (بيظهر للاعب)',
+  rejectReasons: ['التحويل ماوصلش', 'المبلغ مش كامل', 'الميعاد مش متاح'] as const,
+  rejectConsequence: 'الحجز هيتلغي والميعاد يرجع متاح.',
+  rejectSubmit: 'رفض الطلب',
+  rejecting: 'جاري الرفض...',
+  rejectFailed: 'معرفناش نرفض الطلب. جرّب تاني.',
+  rejected: 'اترفض الطلب',
+  // R4 player profile
+  profileTitle: 'بيانات اللاعب',
+  profileLoading: 'جاري تحميل بيانات اللاعب...',
+  profileLoadFailed: 'معرفناش نجيب بيانات اللاعب. جرّب تاني.',
+  callPlayer: 'اتصل باللاعب',
+  offlineProfile: 'محتاج إنترنت عشان تقيّم أو تحظر',
+  blockedChip: 'محظور',
+  statsBookings: 'حجز',
+  statsNoShows: 'غياب',
+  statsCancellations: 'إلغاء',
+  statsScope: 'في كل الملاعب',
+  yourRating: 'تقييمك',
+  starAria: (stars: number) => `${stars} من 5`,
+  rateLater: 'تقدر تقيّمه بعد أول حجز عندك',
+  rateFailed: 'معرفناش نحفظ التقييم. جرّب تاني.',
+  recentBookings: 'آخر الحجوزات',
+  reviewPending: 'قيد المراجعة',
+  block: 'حظر اللاعب',
+  blockHelper: 'مش هيقدر يبعت طلبات لملاعبك',
+  unblock: 'إلغاء الحظر',
+  unblocking: 'جاري إلغاء الحظر...',
+  unblockFailed: 'معرفناش نلغي الحظر. جرّب تاني.',
+  // R5 block confirm
+  blockConfirmTitle: (name: string) => `تحظر ${name}؟`,
+  blockConsequence: 'مش هيقدر يبعت طلبات حجز لملاعبك. تقدر تلغي الحظر بعدين.',
+  blockReasonLabel: 'السبب (اختياري، ليك إنت بس)',
+  blockReasonPlaceholder: 'مثلاً: غاب أكتر من مرة',
+  blockSubmit: 'حظر',
+  blocking: 'جاري الحظر...',
+  blockFailed: 'معرفناش نحظر اللاعب. جرّب تاني.',
+} as const
+
+export const playerRequestMethodLabels: Record<PlayerRequestMethodType, string> = {
+  INSTAPAY: 'InstaPay',
+  VODAFONE_CASH: 'فودافون كاش',
+}
+
+// Someone else already confirmed or rejected the request.
+export const decidedElsewhereCodes = [
+  'TRANSACTION_BOOKING_LOCKED',
+  'PAYMENT_PROOF_ALREADY_REVIEWED',
+] as const

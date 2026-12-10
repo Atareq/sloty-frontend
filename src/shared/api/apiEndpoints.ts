@@ -11,7 +11,15 @@ export const apiEndpoints = {
     token: 'auth/token/',
     refresh: 'auth/token/refresh/',
     passwordChange: 'auth/password/change/',
+    playerRegister: 'auth/player/register/',
     me: 'me/',
+  },
+  /** Logged-in player (role PLAYER) endpoints: only the player's own data. */
+  player: {
+    bookingRequests: 'player/booking-requests/',
+    bookingRequestDetail: (id: ApiId) => `player/booking-requests/${id}/`,
+    createBookingRequest: (clubSlug: string, courtId: ApiId) =>
+      `player/clubs/${clubSlug}/courts/${courtId}/booking-requests/`,
   },
   /**
    * Resolves to `/api/system/version/` from the `/api/v1/` API base URL.
@@ -49,6 +57,13 @@ export const apiEndpoints = {
         `clubs/${clubSlug}/bookings/${id}/recurrence-next/`,
       reschedule: (clubSlug: string, id: ApiId) =>
         `clubs/${clubSlug}/bookings/${id}/reschedule/`,
+      acceptPaymentProof: (clubSlug: string, id: ApiId) =>
+        `clubs/${clubSlug}/bookings/${id}/payment-proof/accept/`,
+      rejectPaymentProof: (clubSlug: string, id: ApiId) =>
+        `clubs/${clubSlug}/bookings/${id}/payment-proof/reject/`,
+    },
+    bookingRequests: {
+      list: (clubSlug: string) => `clubs/${clubSlug}/booking-requests/`,
     },
     bookingAttempts: {
       list: (clubSlug: string) => `clubs/${clubSlug}/booking-attempts/`,
@@ -73,12 +88,27 @@ export const apiEndpoints = {
         detail: (clubSlug: string, courtId: ApiId, courtImageId: ApiId) =>
           `clubs/${clubSlug}/courts/${courtId}/images/${courtImageId}/`,
       },
+      paymentMethods: {
+        list: (clubSlug: string, courtId: ApiId) =>
+          `clubs/${clubSlug}/courts/${courtId}/payment-methods/`,
+        detail: (clubSlug: string, courtId: ApiId, paymentMethodId: ApiId) =>
+          `clubs/${clubSlug}/courts/${courtId}/payment-methods/${paymentMethodId}/`,
+      },
     },
     dashboard: {
       summary: (clubSlug: string) => `clubs/${clubSlug}/dashboard/summary/`,
     },
     players: {
       list: (clubSlug: string) => `clubs/${clubSlug}/players/`,
+    },
+    // Ids are player_profile_id, not ClubPlayer id.
+    playerProfiles: {
+      summary: (clubSlug: string, playerProfileId: ApiId) =>
+        `clubs/${clubSlug}/player-profiles/${playerProfileId}/summary/`,
+      rating: (clubSlug: string, playerProfileId: ApiId) =>
+        `clubs/${clubSlug}/player-profiles/${playerProfileId}/rating/`,
+      block: (clubSlug: string, playerProfileId: ApiId) =>
+        `clubs/${clubSlug}/player-profiles/${playerProfileId}/block/`,
     },
     reports: {
       courtUsage: (clubSlug: string) =>

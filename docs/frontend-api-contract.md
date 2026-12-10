@@ -63,6 +63,12 @@ Backend Responsibility:
 | **Bookings** | `clubs/{slug}/bookings/{id}/reschedule/` | `POST` | **YES** | `{ start_time, end_time, court }` | `BookingListItem` | Object DTO |
 | **Bookings** | `clubs/{slug}/bookings/{id}/end-recurrence/` | `POST` | **YES** | `{ reason?: string }` | `BookingListItem` | Object DTO |
 | **Bookings** | `clubs/{slug}/bookings/{id}/recurrence-next/` | `GET` | **YES** | None | `BookingRecurrenceNextPreview` | Object DTO |
+| **Player Requests** | `clubs/{slug}/booking-requests/` | `GET` | **APPROVED, PENDING DEPLOY** | Owner/Admin/Staff; Query: `page` | `PendingPlayerRequest` (oldest first) | `PaginatedResponse<PendingPlayerRequest>` (`count` = nav badge) |
+| **Player Requests** | `clubs/{slug}/bookings/{id}/payment-proof/accept/` | `POST` | **APPROVED, PENDING DEPLOY** | Owner/Admin; `{ deposit_amount }` | Booking | Object DTO |
+| **Player Requests** | `clubs/{slug}/bookings/{id}/payment-proof/reject/` | `POST` | **APPROVED, PENDING DEPLOY** | Owner/Admin; `{ reason }` | Booking | Object DTO |
+| **Player Profiles** | `clubs/{slug}/player-profiles/{player_profile_id}/summary/` | `GET` | **APPROVED, PENDING DEPLOY** | None | `PlayerProfileClubSummary` | Object DTO |
+| **Player Profiles** | `clubs/{slug}/player-profiles/{player_profile_id}/rating/` | `PUT` | **APPROVED, PENDING DEPLOY** | Owner/Admin; `{ stars: 1-5 }` | Rating | Object DTO |
+| **Player Profiles** | `clubs/{slug}/player-profiles/{player_profile_id}/block/` | `POST`, `DELETE` | **APPROVED, PENDING DEPLOY** | Owner/Admin; POST `{ reason? }` | `PlayerBlockState` | Object DTO (DELETE may be 204) |
 | **Booking Attempts** | `clubs/{slug}/booking-attempts/` | `GET` | **YES** | Query: `court`, `date`, `status`, `page` | `BookingAttempt` | `PaginatedResponse<BookingAttempt>` |
 | **Booking Attempts** | `clubs/{slug}/booking-attempts/{id}/dismiss/` | `POST` | **YES** | `{}` | `BookingAttempt` | Object DTO |
 | **Transactions** | `clubs/{slug}/transactions/` | `GET` | **YES** | Query: `booking`, `court`, `created_by`, `date`, `page` | `Transaction` | `PaginatedResponse<Transaction>` |
@@ -82,7 +88,7 @@ Backend Responsibility:
 | **Reports** | `clubs/{slug}/reports/court-usage/` | `GET` | **YES** | Query: date range, court, period, staff | `CourtUsageReport` | Object DTO |
 | **Public Availability** | `public/clubs/{slug}/courts/{id}/availability/` | `GET` | **YES** | Anonymous (`omitAuth`) | `PublicCourtAvailabilityResponse` | Object DTO |
 | **Public Court Discovery** | `public/courts/` | `GET` | **APPROVED, PENDING DEPLOY** | Anonymous (`omitAuth`); Query: `page` | `PublicCourtDiscoveryItemResponse` → mapped to `DiscoveryCourt` | `PaginatedResponse<PublicCourtDiscoveryItemResponse>` |
-| **Public Court Search (Phase 2/3/4/5)** | `public/courts/search/` | `GET` | **APPROVED, PENDING DEPLOY** | Anonymous (`omitAuth`); Query: optional `court_id` (Phase 4), optional `date` (`YYYY-MM-DD`), optional `times` (`HH:MM,...`, up to 5), `page` | `PublicCourtDiscoveryItemResponse` (incl. `matching_times`) → mapped to `DiscoveryCourt` | `PaginatedResponse<PublicCourtDiscoveryItemResponse>` |
+| **Public Court Search (Phase 2/3/4/5)** | `public/courts/search/` | `GET` | **APPROVED, PENDING DEPLOY** | Anonymous (`omitAuth`); Query: optional `court_id` (Phase 4), optional `date` (`YYYY-MM-DD`), optional `times` (`HH:MM,...`, up to 5), optional `player_booking=true` (only Courts players can book online), `page` | `PublicCourtDiscoveryItemResponse` (incl. `matching_times`, `accepts_player_booking`) → mapped to `DiscoveryCourt` | `PaginatedResponse<PublicCourtDiscoveryItemResponse>` |
 | **Platform Users** | `users/` | `GET` | **YES** | Admin/Owner scope | `PlatformUser` | `PaginatedResponse<PlatformUser>` |
 | **Platform Users** | `users/{id}/` | `GET`, `PATCH` | **YES** | `{ is_active?, email?, first_name?, last_name?, phone_number? }` | `PlatformUser` | Object DTO |
 

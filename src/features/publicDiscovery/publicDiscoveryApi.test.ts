@@ -43,6 +43,38 @@ describe('publicDiscoveryApi', () => {
     expect(buildPublicCourtDiscoveryPath({ page: 3 })).toBe('public/courts/?page=3')
   })
 
+  it('adds player_booking=true only when the online-booking filter is on', () => {
+    expect(
+      buildPublicCourtSearchPath({
+        date: null,
+        times: [],
+        playerBookingOnly: true,
+        page: 1,
+      }),
+    ).toBe('public/courts/search/?player_booking=true&page=1')
+
+    expect(
+      buildPublicCourtSearchPath({
+        date: '2026-10-09',
+        times: ['18:00'],
+        courtId: 12,
+        playerBookingOnly: true,
+        page: 2,
+      }),
+    ).toBe(
+      'public/courts/search/?court_id=12&date=2026-10-09&times=18:00&player_booking=true&page=2',
+    )
+
+    expect(
+      buildPublicCourtSearchPath({
+        date: '2026-10-09',
+        times: [],
+        playerBookingOnly: false,
+        page: 1,
+      }),
+    ).toBe('public/courts/search/?date=2026-10-09&page=1')
+  })
+
   it('builds the Phase 2/3/4/5 search path for Court-only, day-only, Court + day, and combined Court + day + up to 5 sorted times', () => {
     expect(
       buildPublicCourtSearchPath({
@@ -129,6 +161,7 @@ describe('publicDiscoveryApi', () => {
           addressLabel: 'شارع عباس العقاد، القاهرة',
           imageUrl: 'https://images.example/courts/1.jpg',
           matchingTimes: [],
+          acceptsPlayerBooking: false,
         },
       ],
       totalCount: 1,

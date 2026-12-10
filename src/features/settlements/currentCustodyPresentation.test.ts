@@ -16,7 +16,7 @@ describe('getCurrentCustodyPresentation', () => {
     expect(
       getCurrentCustodyPresentation({ transactionCount: 2, netAmount: '0.00' }),
     ).toEqual({
-      amountLabel: '0.00 ج.م',
+      amountLabel: '0 ج.م',
       copy: 'صافي المبلغ المستحق حاليًا: 0 ج.م',
       state: 'zero',
     })
@@ -29,8 +29,8 @@ describe('getCurrentCustodyPresentation', () => {
         netAmount: '1250.00',
       }),
     ).toEqual({
-      amountLabel: '1,250.00 ج.م',
-      copy: 'المبلغ المستحق للتسليم: 1,250.00 ج.م',
+      amountLabel: '1,250 ج.م',
+      copy: 'المبلغ المستحق للتسليم: 1,250 ج.م',
       state: 'positive',
     })
   })
@@ -42,7 +42,7 @@ describe('getCurrentCustodyPresentation', () => {
         netAmount: '-200.00',
       }),
     ).toEqual({
-      amountLabel: '-200.00 ج.م',
+      amountLabel: '-200 ج.م',
       copy: null,
       state: 'negative',
     })

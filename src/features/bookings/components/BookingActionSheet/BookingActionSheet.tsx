@@ -14,6 +14,7 @@ import {
 } from '../../bookingActionPresentation.helpers'
 import { hasActiveRecurrence } from '../../bookingRecurrence.helpers'
 import { formatBookingDetailDateTimeRange } from '../../bookingDetailTime.helpers'
+import { formatEgyptLocalPhone } from '../../../publicSchedule/playerBooking.helpers'
 import { BookingDetailTimeRange } from '../BookingDetailTimeRange/BookingDetailTimeRange'
 import {
   formatBookingDateTimeRangeWithWeekday,
@@ -197,7 +198,7 @@ export function BookingActionSheet({
                   className="mt-1 w-fit text-base font-medium text-[var(--sloty-text-muted)]"
                   dir="ltr"
                 >
-                  {booking.customer_phone}
+                  {formatEgyptLocalPhone(booking.customer_phone)}
                 </p>
               ) : null}
               <div className="mt-3">

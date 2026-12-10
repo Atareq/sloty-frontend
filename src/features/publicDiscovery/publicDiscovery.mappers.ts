@@ -1,7 +1,7 @@
+import { parseCourtSurfaceType } from '../../shared/court/courtSurface'
+import { getCourtSizeLabel } from '../../shared/court/courtSize'
 import type {
   DiscoveryCourt,
-  DiscoveryCourtOption,
-  DiscoveryCourtOptionPage,
   DiscoveryCourtPage,
   PublicCourtDiscoveryItemResponse,
   PublicCourtDiscoveryRawImage,
@@ -176,38 +176,24 @@ export function mapPublicCourtDiscoveryItem(
     addressLabel: buildAddressLabel(item),
     imageUrl: resolvedPrimaryImage,
     matchingTimes: mapMatchingTimes(item.matching_times),
+    acceptsPlayerBooking: item.accepts_player_booking === true,
   }
 
   if (allSafeImages.length > 1) {
     mapped.images = allSafeImages
   }
 
+  const surfaceType = parseCourtSurfaceType(item.surface_type)
+  if (surfaceType) {
+    mapped.surfaceType = surfaceType
+  }
+
+  const sizeLabel = getCourtSizeLabel(item.players_count)
+  if (sizeLabel) {
+    mapped.sizeLabel = sizeLabel
+  }
+
   return mapped
-}
-
-/** Maps a `DiscoveryCourt` model to a Phase 4 `DiscoveryCourtOption`. */
-export function mapDiscoveryCourtToOption(
-  court: DiscoveryCourt,
-): DiscoveryCourtOption {
-  return {
-    key: court.key,
-    courtId: court.courtId,
-    courtName: court.courtName,
-    clubSlug: court.clubSlug,
-    clubName: court.clubName,
-    imageUrl: court.imageUrl,
-  }
-}
-
-/** Maps a `DiscoveryCourtPage` to a Phase 4 `DiscoveryCourtOptionPage`. */
-export function mapDiscoveryCourtPageToOptionPage(
-  page: DiscoveryCourtPage,
-): DiscoveryCourtOptionPage {
-  return {
-    options: page.courts.map(mapDiscoveryCourtToOption),
-    totalCount: page.totalCount,
-    hasNextPage: page.hasNextPage,
-  }
 }
 
 /**

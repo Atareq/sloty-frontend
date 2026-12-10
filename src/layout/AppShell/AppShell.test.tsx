@@ -8,9 +8,11 @@ import { getFrontendBuildInfo } from '../../core/config/buildInfo'
 import { useBackendBuildInfo } from '../../core/system/useBackendBuildInfo'
 import { PageActions } from '../../shared/components/PageActions/PageActions'
 import { AppSheet } from '../../shared/components/AppSheet/AppSheet'
+import { slotyCallCenter } from '../../shared/config/contact'
 import { HEADER_COLLAPSE_END_PX } from '../../shared/hooks/usePageHeaderScroll'
 import type { OfflineSyncContextValue } from '../../offline/sync/offlineSyncContext'
 import { PageHeaderAction } from '../../shared/components/PageHeader/PageHeaderAction'
+import { getPendingPlayerRequestsCount } from '../../features/playerRequests/playerRequestsApi'
 import { AppShell } from './AppShell'
 
 vi.mock('../../core/auth/useAuth', () => ({
@@ -58,6 +60,10 @@ vi.mock('../../offline/sync/offlineSyncContext', async () => {
   }
 })
 
+vi.mock('../../features/playerRequests/playerRequestsApi', () => ({
+  getPendingPlayerRequestsCount: vi.fn(),
+}))
+
 vi.mock('../../core/system/useBackendBuildInfo', () => ({
   useBackendBuildInfo: vi.fn(() => ({
     backendBuildInfo: null,
@@ -81,6 +87,7 @@ vi.mock('../../core/config/buildInfo', async () => {
 })
 
 const mockedUseAuth = vi.mocked(useAuth)
+const mockedPlayerRequestsCount = vi.mocked(getPendingPlayerRequestsCount)
 const mockedUseBackendBuildInfo = vi.mocked(useBackendBuildInfo)
 const mockedGetFrontendBuildInfo = vi.mocked(getFrontendBuildInfo)
 const clearSelectedClub = vi.fn()
@@ -221,6 +228,7 @@ function renderAppShell(
 describe('AppShell', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockedPlayerRequestsCount.mockResolvedValue(0)
     mockedUseBackendBuildInfo.mockReturnValue({
       backendBuildInfo: null,
       isLoaded: true,
@@ -648,6 +656,28 @@ describe('AppShell', () => {
     ).toBeTruthy()
   })
 
+  it('puts the call-center button next to logout in the owner burger and desktop sidebar', async () => {
+    const user = userEvent.setup()
+    mockedUseAuth.mockReturnValue(getAuthValue(0, { role: 'OWNER' }))
+
+    renderAppShell('/schedule')
+
+    await user.click(screen.getByRole('button', { name: 'فتح القائمة' }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('link', { name: 'كلّم خدمة العملاء' })).toHaveAttribute(
+      'href',
+      slotyCallCenter.href,
+    )
+    cleanup()
+
+    window.localStorage.setItem('sloty:view-mode', 'desktop')
+    renderAppShell('/schedule')
+    expect(screen.getByRole('link', { name: 'كلّم خدمة العملاء' })).toHaveAttribute(
+      'href',
+      slotyCallCenter.href,
+    )
+  })
+
   it('shows FE and API build info in the admin desktop sidebar footer', () => {
     window.localStorage.setItem('sloty:view-mode', 'desktop')
     mockedUseAuth.mockReturnValue(getAuthValue(0, { role: 'ADMIN' }))
@@ -832,7 +862,7 @@ describe('AppShell', () => {
       name: 'تسجيل الخروج؟',
     })
     expect(within(confirmation).getByText(
-      'تنبيه: بيانات الحجوزات و المواعيد المحفوظه علي جهازك سيتم حذفها لو سجلت خروج.',
+      'الحجوزات والمواعيد المحفوظة على الجهاز هتتمسح.',
     )).toBeInTheDocument()
     await user.click(
       within(confirmation).getByRole('button', { name: 'تسجيل الخروج' }),
@@ -1341,5 +1371,35 @@ describe('AppShell', () => {
     expect(
       screen.queryByRole('button', { name: 'طلب تحديث الآن' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('shows the pending player-request count on the burger and the menu item', async () => {
+    const user = userEvent.setup()
+    mockedPlayerRequestsCount.mockResolvedValue(3)
+    mockedUseAuth.mockReturnValue(getAuthValue(1, { role: 'OWNER' }))
+
+    renderAppShell()
+
+    expect(await screen.findByTestId('menu-badge')).toHaveTextContent('3')
+    expect(mockedPlayerRequestsCount).toHaveBeenCalledWith('demo-football-club')
+
+    await user.click(screen.getByRole('button', { name: 'فتح القائمة' }))
+    expect(
+      within(screen.getByRole('dialog')).getByRole('link', { name: /طلبات اللاعبين\s*3/ }),
+    ).toHaveAttribute('href', '/requests')
+  })
+
+  it('shows no badge without pending requests and no item for an admin without a club', async () => {
+    const user = userEvent.setup()
+    mockedUseAuth.mockReturnValue(getAuthValue(0, { role: 'ADMIN' }))
+
+    renderAppShell('/admin/users')
+
+    await user.click(screen.getByRole('button', { name: 'فتح القائمة' }))
+    expect(
+      within(screen.getByRole('dialog')).queryByRole('link', { name: /طلبات اللاعبين/ }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByTestId('menu-badge')).not.toBeInTheDocument()
+    expect(mockedPlayerRequestsCount).not.toHaveBeenCalled()
   })
 })
