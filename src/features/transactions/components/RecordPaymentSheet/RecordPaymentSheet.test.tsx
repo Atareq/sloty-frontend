@@ -201,8 +201,8 @@ describe('RecordPaymentSheet', () => {
   })
 
   it.each([
-    ['deposit', 'تسجيل العربون', 'سجل العربون لتأكيد الحجز'],
-    ['remaining', 'تحصيل المبلغ المتبقي', 'سجل المبلغ الذي تم تحصيله لهذا الحجز'],
+    ['deposit', 'تسجيل العربون', 'سجّل العربون عشان الحجز يتأكد'],
+    ['remaining', 'تحصيل المبلغ المتبقي', 'سجّل المبلغ اللي اتحصّل للحجز ده'],
   ] as const)('uses contextual %s payment copy', (paymentPurpose, title, description) => {
     render(
       <RecordPaymentSheet
@@ -367,7 +367,7 @@ describe('RecordPaymentSheet', () => {
     expect(
       screen.getByText(/أقل عربون تقدر تسجل بيه/, { selector: 'p' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('100.00 ج.م')).toBeInTheDocument()
+    expect(screen.getByText('100 ج.م')).toBeInTheDocument()
   })
 
   it('allows zero deposit when backend minimum deposit requirement is zero', async () => {
@@ -429,7 +429,7 @@ describe('RecordPaymentSheet', () => {
     ).not.toBeInTheDocument()
     // Must show minimum deposit validation message
     expect(
-      screen.getByText('الدفعة الأولى لازم تكون على الأقل 100.00 ج.م.'),
+      screen.getByText('الدفعة الأولى لازم تكون على الأقل 100 ج.م.'),
     ).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
 

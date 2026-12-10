@@ -77,7 +77,9 @@ export interface BookingListItem {
   total_price?: string | null
   paid_amount?: string | null
   remaining_amount?: string | null
-  source?: 'MANUAL' | 'ADMIN_CORRECTION' | 'RECURRING'
+  source?: 'MANUAL' | 'ADMIN_CORRECTION' | 'RECURRING' | 'PLAYER'
+  /** PENDING while a player's deposit proof waits for the owner's decision. */
+  payment_review_status?: 'PENDING' | 'ACCEPTED' | 'REJECTED' | null
   is_recurring: boolean
   recurrence_status: BookingRecurrenceStatus | null
   previous_recurring_booking_id: number | null
@@ -129,7 +131,9 @@ export interface BookingSlotBookingSummary {
   total_booking_value: string
   total_paid_amount: string
   remaining_amount: string
-  source?: 'MANUAL' | 'ADMIN_CORRECTION' | 'RECURRING'
+  source?: 'MANUAL' | 'ADMIN_CORRECTION' | 'RECURRING' | 'PLAYER'
+  /** PENDING while a player's deposit proof waits for the owner's decision. */
+  payment_review_status?: 'PENDING' | 'ACCEPTED' | 'REJECTED' | null
   is_recurring: boolean
   recurrence_status: BookingRecurrenceStatus | null
 }

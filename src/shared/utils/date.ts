@@ -1,3 +1,5 @@
+import { APP_DISPLAY_LOCALE } from './locale'
+
 function padDatePart(value: number): string {
   return String(value).padStart(2, '0')
 }
@@ -52,7 +54,7 @@ export function formatArabicDateWithWeekday(dateValue: string): string {
     return dateValue
   }
 
-  return new Intl.DateTimeFormat('ar-EG', {
+  return new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -73,10 +75,10 @@ export function formatArabicCompactDay(dateValue: string): {
   }
 
   return {
-    weekday: new Intl.DateTimeFormat('ar-EG', {
+    weekday: new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
       weekday: 'short',
     }).format(date),
-    day: new Intl.DateTimeFormat('ar-EG', {
+    day: new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
       day: 'numeric',
     }).format(date),
   }
@@ -93,7 +95,7 @@ export function formatArabicDateTime(value: string | null | undefined): string |
     return value
   }
 
-  return new Intl.DateTimeFormat('ar-EG', {
+  return new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: 'Africa/Cairo',
@@ -119,7 +121,7 @@ export function formatArabicConflictMoment(
     return null
   }
 
-  const parts = new Intl.DateTimeFormat('ar-EG', {
+  const parts = new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
@@ -143,7 +145,7 @@ export function formatArabicConflictMoment(
   return `${dateLabel}، ${timeWithPeriod}`
 }
 
-const cairoPeriodFormatter = new Intl.DateTimeFormat('ar-EG', {
+const cairoPeriodFormatter = new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
   day: 'numeric',
   hour: 'numeric',
   minute: '2-digit',
@@ -245,7 +247,7 @@ export function formatCairoLastUpdate(
     return null
   }
 
-  const cairoTimeFormatter = new Intl.DateTimeFormat('ar-EG', {
+  const cairoTimeFormatter = new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
     hour: 'numeric',
     minute: '2-digit',
     timeZone: 'Africa/Cairo',
@@ -265,7 +267,7 @@ export function formatCairoLastUpdate(
     return `آخر تحديث ${timeLabel}`
   }
 
-  const cairoDateFormatter = new Intl.DateTimeFormat('ar-EG', {
+  const cairoDateFormatter = new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
     day: 'numeric',
     month: 'short',
     timeZone: 'Africa/Cairo',
@@ -358,7 +360,7 @@ export function formatArabicMonthYear(monthValue: string): string {
 
   const date = new Date(year, month - 1, 1)
 
-  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+  return new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
     month: 'long',
     year: 'numeric',
   }).format(date)

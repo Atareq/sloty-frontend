@@ -8,6 +8,9 @@ import type {
   CourtImage,
   CourtMonthlyStatistics,
   CourtPayload,
+  CourtPaymentMethod,
+  CourtPaymentMethodCreateInput,
+  CourtUpdateInput,
 } from './courts.types'
 
 export interface ListCourtsParams {
@@ -88,7 +91,7 @@ export function getCourt(
 export function updateCourt(
   clubSlug: string,
   courtId: number | string,
-  payload: CourtPayload,
+  payload: CourtUpdateInput,
 ): Promise<Court> {
   return apiRequest<Court>(
     apiEndpoints.clubs.courts.detail(clubSlug, courtId),
@@ -110,6 +113,61 @@ export function listCourtImages(
 ): Promise<CourtImage[]> {
   return apiRequest<CourtImage[]>(
     apiEndpoints.clubs.courts.images.list(clubSlug, courtId),
+  )
+}
+
+/**
+ * Lists the Court's player-deposit receiving accounts (active and inactive).
+ *
+ * GET /api/v1/clubs/{club_slug}/courts/{court_id}/payment-methods/
+ * (plain array, not paginated).
+ */
+export function listCourtPaymentMethods(
+  clubSlug: string,
+  courtId: number | string,
+): Promise<CourtPaymentMethod[]> {
+  return apiRequest<CourtPaymentMethod[]>(
+    apiEndpoints.clubs.courts.paymentMethods.list(clubSlug, courtId),
+  )
+}
+
+/**
+ * Adds the Court's active payment method of `method_type`.
+ *
+ * POST /api/v1/clubs/{club_slug}/courts/{court_id}/payment-methods/
+ * Backend deactivates the previous active method of the same type in the same
+ * transaction, so "change the number" is just another create (old proofs keep
+ * pointing at the old row). Admin/Owner only.
+ */
+export function createCourtPaymentMethod(
+  clubSlug: string,
+  courtId: number | string,
+  payload: CourtPaymentMethodCreateInput,
+): Promise<CourtPaymentMethod> {
+  return apiRequest<CourtPaymentMethod>(
+    apiEndpoints.clubs.courts.paymentMethods.list(clubSlug, courtId),
+    { method: 'POST', body: payload },
+  )
+}
+
+/**
+ * Turns a payment method off (players stop seeing it). Rows are immutable
+ * except `is_active`.
+ *
+ * PATCH /api/v1/clubs/{club_slug}/courts/{court_id}/payment-methods/{id}/
+ */
+export function deactivateCourtPaymentMethod(
+  clubSlug: string,
+  courtId: number | string,
+  paymentMethodId: number,
+): Promise<CourtPaymentMethod> {
+  return apiRequest<CourtPaymentMethod>(
+    apiEndpoints.clubs.courts.paymentMethods.detail(
+      clubSlug,
+      courtId,
+      paymentMethodId,
+    ),
+    { method: 'PATCH', body: { is_active: false } },
   )
 }
 

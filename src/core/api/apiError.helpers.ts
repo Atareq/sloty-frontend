@@ -7,6 +7,10 @@ import {
 const blockedMessages = new Set(['', 'undefined', 'null', '[object Object]'])
 
 const productErrorMessages: Readonly<Record<string, string>> = {
+  PLAYER_BOOKING_REVIEW_REQUIRED:
+    'ده طلب لاعب مستني قرار مدير الملعب. مينفعش تغيّره دلوقتي.',
+  PAYMENT_PROOF_ALREADY_REVIEWED: 'التحويل ده اتراجع قبل كده.',
+  PHONE_ALREADY_REGISTERED: 'الرقم ده عليه حساب بالفعل. سجّل دخول بيه.',
   BOOKING_SLOT_UNAVAILABLE: 'المعاد مبقاش متاح. اختار ميعاد تاني.',
   BOOKING_OUTSIDE_WORKING_HOURS:
     'الموعد خارج مواعيد عمل الملعب.',

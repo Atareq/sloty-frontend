@@ -58,15 +58,15 @@ describe('AppDateNavigator', () => {
     const { container } = render(<ControlledNavigator initialValue="2026-08-16" />)
 
     const buttons = getStripButtons(container)
-    expect(buttons[0]).toHaveTextContent('١٦')
-    expect(buttons[6]).toHaveTextContent('٢٢')
+    expect(buttons[0]).toHaveTextContent('16')
+    expect(buttons[6]).toHaveTextContent('22')
 
     await user.click(buttons[3])
 
     const nextButtons = getStripButtons(container)
-    expect(nextButtons[0]).toHaveTextContent('١٦')
+    expect(nextButtons[0]).toHaveTextContent('16')
     expect(nextButtons[3]).toHaveAttribute('aria-pressed', 'true')
-    expect(nextButtons[6]).toHaveTextContent('٢٢')
+    expect(nextButtons[6]).toHaveTextContent('22')
   })
 
   it('rebuilds the visible range from a calendar-selected outside date', async () => {
@@ -79,9 +79,9 @@ describe('AppDateNavigator', () => {
 
     const buttons = getStripButtons(container)
 
-    expect(buttons[0]).toHaveTextContent('٢٥')
+    expect(buttons[0]).toHaveTextContent('25')
     expect(buttons[0]).toHaveAttribute('aria-pressed', 'true')
-    expect(buttons[6]).toHaveTextContent('٣١')
+    expect(buttons[6]).toHaveTextContent('31')
     expect(screen.getByRole('button', { name: 'فتح تقويم تاريخ الحجز' }))
       .toBeInTheDocument()
   })

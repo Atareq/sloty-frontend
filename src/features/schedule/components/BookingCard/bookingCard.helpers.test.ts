@@ -68,3 +68,22 @@ describe('getScheduleSlotPresentation clickability', () => {
     ).toBe(false)
   })
 })
+
+describe('getScheduleSlotPresentation label', () => {
+  function confirmedSlot(remaining: string): ScheduleBooking {
+    const slot = occupiedSlot('2026-09-22')
+    return {
+      ...slot,
+      status: 'confirmed',
+      booking: { ...slot.booking!, status: 'CONFIRMED', remaining_amount: remaining },
+    }
+  }
+
+  it('says «مدفوع بالكامل» for a confirmed booking with nothing left', () => {
+    expect(getScheduleSlotPresentation(confirmedSlot('0.00')).label).toBe('مدفوع بالكامل')
+  })
+
+  it('keeps «العربون مدفوع» while something remains', () => {
+    expect(getScheduleSlotPresentation(confirmedSlot('150.00')).label).toBe('العربون مدفوع')
+  })
+})

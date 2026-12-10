@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ChevronLeft, LogIn } from 'lucide-react'
-import { Link, NavLink, useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { useOptionalAuth } from '../../../core/auth/useAuth'
+import { PlayerMenu } from '../../../layout/PlayerMenu/PlayerMenu'
 import { RouteScrollReset } from '../../../layout/RouteScrollReset'
 import { PageHeader } from '../../../shared/components/PageHeader/PageHeader'
-import { publicSiteIdentityCopy, publicSiteNavCopy } from '../publicSite.copy'
-import { ABOUT_PATH, PUBLIC_HOME_PATH } from '../publicSite.seo'
+import { publicSiteNavCopy } from '../publicSite.copy'
 
 export interface PublicBreadcrumb {
   label: string
@@ -21,8 +22,8 @@ export interface PublicSiteLayoutProps {
   children: ReactNode
 }
 
-const footerLinkClassName =
-  'inline-flex min-h-11 items-center rounded-xl px-1 text-sm font-bold text-[var(--sloty-text-primary)] underline-offset-4 transition hover:text-[var(--sloty-primary)] hover:underline focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)]/30 aria-[current=page]:text-[var(--sloty-primary)]'
+const breadcrumbLinkClassName =
+  'inline-flex min-h-11 items-center rounded-xl px-1 text-sm font-bold text-[var(--sloty-text-primary)] underline-offset-4 transition hover:text-[var(--sloty-primary)] hover:underline focus:outline-none focus:ring-2 focus:ring-[var(--sloty-primary)]/30'
 
 /**
  * Staff login entry in the public header.
@@ -53,7 +54,7 @@ function PublicBreadcrumbs({ items }: { items: readonly PublicBreadcrumb[] }) {
               <ChevronLeft aria-hidden="true" className="h-4 w-4 shrink-0" />
             ) : null}
             {item.to ? (
-              <Link className={footerLinkClassName} to={item.to}>
+              <Link className={breadcrumbLinkClassName} to={item.to}>
                 {item.label}
               </Link>
             ) : (
@@ -71,50 +72,20 @@ function PublicBreadcrumbs({ items }: { items: readonly PublicBreadcrumb[] }) {
   )
 }
 
-function PublicSiteFooter() {
-  return (
-    <footer className="border-t border-[var(--sloty-border)] bg-[var(--sloty-surface)]">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <div className="space-y-1">
-          <p className="text-base font-black text-[var(--sloty-text-primary)]">
-            {publicSiteNavCopy.brand}
-          </p>
-          <p className="text-sm leading-6 text-[var(--sloty-text-muted)]">
-            {publicSiteIdentityCopy.footerTagline}
-          </p>
-        </div>
-        <nav aria-label={publicSiteNavCopy.footerNavLabel}>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1">
-            <li>
-              <NavLink className={footerLinkClassName} end to={PUBLIC_HOME_PATH}>
-                {publicSiteNavCopy.home}
-              </NavLink>
-            </li>
-            <li>
-              <NavLink className={footerLinkClassName} to={ABOUT_PATH}>
-                {publicSiteNavCopy.about}
-              </NavLink>
-            </li>
-            <li>
-              <Link className={footerLinkClassName} rel="nofollow" to="/login">
-                {publicSiteNavCopy.staffLogin}
-              </Link>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </footer>
-  )
-}
-
 /**
  * Shared frame for Sloty's public, indexable pages.
  *
  * Uses the canonical `PageHeader` (its title is the page H1) outside
- * `AppShell`, like the guest Public Schedule. The footer carries the real
- * internal links between public pages. Pages never touch the document head;
- * route SEO is owned by `SeoRouteBoundary`. Navigation between public pages
- * starts at the top via the canonical `RouteScrollReset`.
+ * `AppShell`, like the guest Public Schedule. There is no footer: the home
+ * page links to About next to its intro, About links home in its breadcrumb,
+ * and a logged-in player reaches both from the burger. Pages never touch the
+ * document head; route SEO is owned by `SeoRouteBoundary`. Navigation between
+ * public pages starts at the top via the canonical `RouteScrollReset`.
+ *
+ * A logged-in player sees the burger (`PlayerMenu`: الملاعب, طلباتي,
+ * عن سلوتي, logout, call) instead of the login link. The build-time SEO
+ * prerender has no `AuthProvider`, so auth is read with `useOptionalAuth()`
+ * and falls back to the signed-out view.
  */
 export function PublicSiteLayout({
   title,
@@ -123,14 +94,17 @@ export function PublicSiteLayout({
   children,
 }: PublicSiteLayoutProps) {
   const { pathname } = useLocation()
+  const isPlayer = useOptionalAuth()?.isPlayer === true
+  const [isPlayerMenuOpen, setIsPlayerMenuOpen] = useState(false)
 
   return (
     <div className="flex min-h-svh flex-col bg-[var(--sloty-bg)]" dir="rtl">
       <RouteScrollReset />
       <PageHeader
-        endAction={<PublicStaffLoginLink />}
+        endAction={isPlayer ? undefined : <PublicStaffLoginLink />}
+        onMenuClick={() => setIsPlayerMenuOpen(true)}
         resetKey={pathname}
-        showMenuButton={false}
+        showMenuButton={isPlayer}
         subtitle={subtitle}
         title={title}
       />
@@ -138,7 +112,12 @@ export function PublicSiteLayout({
         {breadcrumbs ? <PublicBreadcrumbs items={breadcrumbs} /> : null}
         {children}
       </main>
-      <PublicSiteFooter />
+      {isPlayer ? (
+        <PlayerMenu
+          isOpen={isPlayerMenuOpen}
+          onClose={() => setIsPlayerMenuOpen(false)}
+        />
+      ) : null}
     </div>
   )
 }
@@ -161,17 +140,5 @@ export function PublicSiteSection({ id, title, children }: PublicSiteSectionProp
       </h2>
       {children}
     </section>
-  )
-}
-
-/** Icon tile matching Sloty's soft-mint accent surfaces. */
-export function PublicSiteIcon({ children }: { children: ReactNode }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--sloty-soft-mint)] text-[var(--sloty-primary)]"
-    >
-      {children}
-    </span>
   )
 }

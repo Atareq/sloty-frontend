@@ -37,6 +37,7 @@ export function QuickSearchShortcuts({
       <button
         aria-expanded={isQuickSearchExpanded}
         className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-[var(--sloty-border)] bg-[var(--sloty-surface)] px-3 text-sm font-bold text-[var(--sloty-text-primary)]"
+        aria-label={searchCopy.quickShortcuts}
         onClick={() => setIsQuickSearchExpanded((current) => !current)}
         type="button"
       >
@@ -45,7 +46,9 @@ export function QuickSearchShortcuts({
             aria-hidden="true"
             className="h-4 w-4 shrink-0 text-[var(--sloty-text-muted)]"
           />
-          <span>{searchCopy.quickShortcuts}</span>
+          {/* Short visible word so it stays on one line on phones; the full
+              name stays the accessible label. */}
+          <span className="whitespace-nowrap">{searchCopy.quickShortcutsShort}</span>
         </span>
         {isQuickSearchExpanded ? (
           <ChevronUp aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--sloty-text-muted)]" />

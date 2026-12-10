@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { slotyContactLinks } from '../../../shared/config/contact'
+import { slotyCallCenter, slotyContactLinks } from '../../../shared/config/contact'
 import { listPublicCourts } from '../../publicDiscovery/publicDiscoveryApi'
 import { PublicHomePage } from '../PublicHomePage/PublicHomePage'
 import { homePageCopy, publicSiteIdentityCopy } from '../publicSite.copy'
@@ -164,8 +164,9 @@ describe('AboutPage', () => {
       'href',
       slotyContactLinks.email,
     )
-    expect(slotyContactLinks.phone).toMatch(/^tel:\+\d+$/)
-    expect(slotyContactLinks.email).toMatch(/^mailto:[^@\s]+@[^@\s]+$/)
+    // «اتصل بنا» dials the same call center as player support; «راسلنا» mails.
+    expect(slotyContactLinks.phone).toBe(slotyCallCenter.href)
+    expect(slotyContactLinks.email).toBe('mailto:tarekahmad8509@gmail.com')
     expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument()
   })
 
@@ -181,7 +182,7 @@ describe('AboutPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'هدفنا' })).toBeInTheDocument()
   })
 
-  it('keeps the shared public header, breadcrumb, and footer, lists no Courts, and calls no API', () => {
+  it('keeps the shared public header and breadcrumb, has no footer, lists no Courts, and calls no API', () => {
     renderAbout()
 
     expect(screen.getByRole('banner')).toBeInTheDocument()
@@ -189,9 +190,7 @@ describe('AboutPage', () => {
     expect(within(breadcrumb).getByRole('link', { name: 'Sloty' })).toHaveAttribute('href', '/')
     expect(within(breadcrumb).getByText('عن سلوتي')).toHaveAttribute('aria-current', 'page')
 
-    const footerNav = screen.getByRole('navigation', { name: 'روابط سلوتي' })
-    expect(within(footerNav).getByRole('link', { name: 'الرئيسية' })).toHaveAttribute('href', '/')
-    expect(within(footerNav).getByRole('link', { name: 'عن سلوتي' })).toHaveAttribute('href', '/about/')
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
 
     expect(screen.queryByTestId('discovery-court-card')).not.toBeInTheDocument()
     expect(mockedListPublicCourts).not.toHaveBeenCalled()

@@ -3,6 +3,7 @@ import { listPublicCourts, searchPublicCourts } from '../publicDiscoveryApi'
 import type {
   DiscoveryCourt,
   PublicCourtSearchCriteria,
+  PublicCourtSearchParams,
 } from '../publicDiscovery.types'
 
 export type PublicCourtDiscoveryStatus = 'loading' | 'error' | 'ready'
@@ -28,6 +29,20 @@ export interface PublicCourtDiscoveryState {
 interface DiscoveryQueryRequest {
   criteria: PublicCourtSearchCriteria | null
   key: number
+}
+
+/** One page of the active search; optional filters travel only when set. */
+function toSearchParams(
+  criteria: PublicCourtSearchCriteria,
+  page: number,
+): PublicCourtSearchParams {
+  return {
+    date: criteria.date,
+    times: criteria.times,
+    ...(criteria.courtId != null ? { courtId: criteria.courtId } : {}),
+    ...(criteria.playerBookingOnly ? { playerBookingOnly: true } : {}),
+    page,
+  }
 }
 
 function isAbortError(error: unknown): boolean {
@@ -84,14 +99,7 @@ export function usePublicCourtDiscovery(): PublicCourtDiscoveryState {
       try {
         const result = activeCriteria
           ? await searchPublicCourts(
-              {
-                date: activeCriteria.date,
-                times: activeCriteria.times,
-                ...(activeCriteria.courtId != null
-                  ? { courtId: activeCriteria.courtId }
-                  : {}),
-                page: 1,
-              },
+              toSearchParams(activeCriteria, 1),
               { signal: controller.signal },
             )
           : await listPublicCourts(
@@ -143,6 +151,7 @@ export function usePublicCourtDiscovery(): PublicCourtDiscoveryState {
         date: criteria.date,
         times: [...criteria.times],
         ...(criteria.courtId != null ? { courtId: criteria.courtId } : {}),
+        ...(criteria.playerBookingOnly ? { playerBookingOnly: true } : {}),
       },
       key: current.key + 1,
     }))
@@ -169,17 +178,9 @@ export function usePublicCourtDiscovery(): PublicCourtDiscoveryState {
     setLoadMoreFailed(false)
 
     const requestPromise = activeCriteria
-      ? searchPublicCourts(
-          {
-            date: activeCriteria.date,
-            times: activeCriteria.times,
-            ...(activeCriteria.courtId != null
-              ? { courtId: activeCriteria.courtId }
-              : {}),
-            page: nextPage,
-          },
-          { signal: controller.signal },
-        )
+      ? searchPublicCourts(toSearchParams(activeCriteria, nextPage), {
+          signal: controller.signal,
+        })
       : listPublicCourts(
           { page: nextPage },
           { signal: controller.signal },

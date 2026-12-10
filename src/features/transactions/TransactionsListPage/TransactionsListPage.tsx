@@ -1375,7 +1375,7 @@ export function TransactionsListPage() {
             {offlineFreshness ? ` · ${offlineFreshness.text}` : ''}
           </p>
           <p className="mt-1 text-xs font-bold text-[var(--sloty-text-muted)]">
-            سجل المعاملات المعروض محدود بآخر ٧ أيام محفوظة على الجهاز. البحث
+            سجل المعاملات المعروض محدود بآخر 7 أيام محفوظة على الجهاز. البحث
             دون إنترنت يستخدم مرجع الدفع وبيانات العميل المحفوظة من الخادم.
           </p>
         </AppCard>
@@ -1587,24 +1587,6 @@ export function TransactionsListPage() {
                 </div>
 
                 <div className="space-y-2 pt-1">
-                  {!cancelState.isHidden && !transaction.is_cancelled ? (
-                    <div title={cancelState.disabledReason}>
-                      <AppButton
-                        aria-disabled={!cancelState.canCancel}
-                        disabled={!cancelState.canCancel}
-                        fullWidth
-                        onClick={() => {
-                          if (!cancelState.canCancel) return
-                          setCancelTarget(transaction)
-                          setCancelError(null)
-                          setCancelFieldErrors(null)
-                        }}
-                        variant="danger"
-                      >
-                        إلغاء التحصيل
-                      </AppButton>
-                    </div>
-                  ) : null}
                   <AppButton
                     fullWidth
                     onClick={() => {
@@ -1615,6 +1597,28 @@ export function TransactionsListPage() {
                   >
                     عرض التفاصيل
                   </AppButton>
+                  {/* Destructive action kept apart and quiet (DESIGN.md Rule 7). */}
+                  {!cancelState.isHidden && !transaction.is_cancelled ? (
+                    <div
+                      className="mt-3 border-t border-[var(--sloty-border)] pt-2"
+                      title={cancelState.disabledReason}
+                    >
+                      <button
+                        aria-disabled={!cancelState.canCancel}
+                        className="min-h-11 w-full rounded-xl text-sm font-bold text-[var(--sloty-danger)] transition hover:bg-[var(--sloty-danger-soft)] disabled:cursor-not-allowed disabled:opacity-50"
+                        disabled={!cancelState.canCancel}
+                        onClick={() => {
+                          if (!cancelState.canCancel) return
+                          setCancelTarget(transaction)
+                          setCancelError(null)
+                          setCancelFieldErrors(null)
+                        }}
+                        type="button"
+                      >
+                        إلغاء التحصيل
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
               </AppCard>
             )

@@ -74,6 +74,7 @@ All active documentation is organized into focused, single-responsibility guides
 | [`architecture.md`](./architecture.md) | Frontend system architecture & contracts | Auth session (`currentUser`, `selectedClubSlug`, `selectedCourtId`), API client, routing, AppShell, PWA service worker |
 | [`frontend-ci-cd.md`](./frontend-ci-cd.md) | Production CI/CD and static publication | GitHub Actions, FE GitHub Releases, `scripts/deploy-sloty-frontend`, Nginx static publish |
 | [`domain-rules.md`](./domain-rules.md) | Business invariants & domain rules | Bookings lifecycle, financial ledger, custody & settlements, working hours pricing periods |
+| [`DESIGN.md`](../DESIGN.md) | Mandatory UX Rules & visual tokens for people and AI tools | 9 UX Rules (main button position, labels, error wording, scroll preservation, progress bars, single selection color, destructive separation, disabled-button reasons, simple Egyptian Arabic), tokens, core component look |
 | [`ui-system.md`](./ui-system.md) | Design system & UI patterns | `KEEP IT UNITED`, single `PageHeader`, `AppSheet`, design tokens, search/filter/order-by/pagination patterns |
 | [`offline.md`](./offline.md) | Offline storage & sync boundaries | Read-only offline model, Dexie `sloty_local_db` schema v3, bounded windows, offline safety |
 | [`copy.md`](./copy.md) | Canonical Arabic terminology | Standardized Egyptian-Arabic labels, statuses, actions, financial vocabulary, error messages |
@@ -137,7 +138,7 @@ Use this guide to quickly locate the relevant documents for your current enginee
 | **Booking lifecycle, deposits, holds, or rescheduling** | [`domain-rules.md`](./domain-rules.md) · [`copy.md`](./copy.md) |
 | **Payments, refunds, ledger, or custody & settlements** | [`domain-rules.md`](./domain-rules.md) · [`copy.md`](./copy.md) |
 | **Courts, working hours, or court pricing periods** | [`domain-rules.md`](./domain-rules.md) |
-| **UI layout, styling, sheets, headers, or buttons** | [`ui-system.md`](./ui-system.md) |
+| **UI layout, styling, sheets, headers, or buttons** | [`DESIGN.md`](../DESIGN.md) · [`ui-system.md`](./ui-system.md) |
 | **Arabic text, labels, status badges, or toasts** | [`copy.md`](./copy.md) |
 | **Offline behavior, Dexie database, or Service Worker** | [`offline.md`](./offline.md) · [`architecture.md`](./architecture.md) |
 | **Operational Schedule (`/schedule`)** | [`features/schedule.md`](./features/schedule.md) · [`ui-system.md`](./ui-system.md) |

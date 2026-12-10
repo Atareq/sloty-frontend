@@ -6,12 +6,12 @@ import {
 
 describe('formatBookingDetailTime', () => {
   it.each([
-    ['00:00', { value: '12:00 AM', clarification: 'منتصف الليل' }],
-    ['12:00', { value: '12:00 PM', clarification: 'ظهرًا' }],
-    ['00:30', { value: '12:30 AM', clarification: null }],
-    ['12:30', { value: '12:30 PM', clarification: null }],
-    ['18:00', { value: '06:00 PM', clarification: null }],
-    ['23:00', { value: '11:00 PM', clarification: null }],
+    ['00:00', { value: '12:00 ص', clarification: 'منتصف الليل' }],
+    ['12:00', { value: '12:00 م', clarification: 'ظهرًا' }],
+    ['00:30', { value: '12:30 ص', clarification: null }],
+    ['12:30', { value: '12:30 م', clarification: null }],
+    ['18:00', { value: '6:00 م', clarification: null }],
+    ['23:00', { value: '11:00 م', clarification: null }],
   ])('formats %s as a 12-hour booking-detail value', (time, expected) => {
     expect(formatBookingDetailTime(time)).toEqual(expected)
   })
@@ -19,7 +19,7 @@ describe('formatBookingDetailTime', () => {
   it('can suppress clarification for the range end while keeping its 12-hour value', () => {
     expect(
       formatBookingDetailTime('12:00', { includeClarification: false }),
-    ).toEqual({ value: '12:00 PM', clarification: null })
+    ).toEqual({ value: '12:00 م', clarification: null })
   })
 })
 
@@ -31,9 +31,9 @@ describe('formatBookingDetailDateTimeRange', () => {
         '2026-07-21T12:00:00+03:00',
       ),
     ).toEqual({
-      date: 'الثلاثاء، ٢١ يوليو',
-      start: { value: '12:00 AM', clarification: 'منتصف الليل' },
-      end: { value: '12:00 PM', clarification: null },
+      date: 'الثلاثاء، 21 يوليو',
+      start: { value: '12:00 ص', clarification: 'منتصف الليل' },
+      end: { value: '12:00 م', clarification: null },
     })
   })
 
@@ -41,9 +41,9 @@ describe('formatBookingDetailDateTimeRange', () => {
     expect(
       formatBookingDetailDateTimeRange('00:00', '12:00', '2026-07-21'),
     ).toEqual({
-      date: 'الثلاثاء، ٢١ يوليو',
-      start: { value: '12:00 AM', clarification: 'منتصف الليل' },
-      end: { value: '12:00 PM', clarification: null },
+      date: 'الثلاثاء، 21 يوليو',
+      start: { value: '12:00 ص', clarification: 'منتصف الليل' },
+      end: { value: '12:00 م', clarification: null },
     })
   })
 
@@ -52,8 +52,8 @@ describe('formatBookingDetailDateTimeRange', () => {
       formatBookingDetailDateTimeRange('00:00', '01:00'),
     ).toEqual({
       date: '',
-      start: { value: '12:00 AM', clarification: 'منتصف الليل' },
-      end: { value: '01:00 AM', clarification: null },
+      start: { value: '12:00 ص', clarification: 'منتصف الليل' },
+      end: { value: '1:00 ص', clarification: null },
     })
   })
 })

@@ -251,7 +251,7 @@ describe('SettlementsHubPage', () => {
       '/settlements/preview?collected_by=15',
     )
     expect(
-      screen.getByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      screen.getByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
     expect(screen.getByText('3 معاملات')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'استلام المبلغ' }))
@@ -290,7 +290,7 @@ describe('SettlementsHubPage', () => {
     renderHub()
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
     expect(screen.queryByText('تعذر تحميل المبالغ الحالية'))
       .not.toBeInTheDocument()
@@ -339,9 +339,9 @@ describe('SettlementsHubPage', () => {
     renderHub()
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
-    expect(screen.queryByText('750.00 ج.م')).not.toBeInTheDocument()
+    expect(screen.queryByText('750 ج.م')).not.toBeInTheDocument()
     expect(mockedOfflineRepositories.readCachedTransactions)
       .not.toHaveBeenCalled()
   })
@@ -384,7 +384,7 @@ describe('SettlementsHubPage', () => {
     renderHub('/settlements?collected_by=15')
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
     expect(mockedOfflineRepositories.readCurrentCustodySnapshot)
       .toHaveBeenCalledWith(
@@ -482,17 +482,17 @@ describe('SettlementsHubPage', () => {
     renderHub()
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /كل الموظفين/ }))
     await user.click(screen.getByRole('option', { name: 'أحمد محمد' }))
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,450.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,450 ج.م'),
     ).toBeInTheDocument()
     expect(screen.getByText('4 معاملات')).toBeInTheDocument()
     expect(
-      screen.queryByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      screen.queryByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).not.toBeInTheDocument()
   })
 
@@ -535,7 +535,7 @@ describe('SettlementsHubPage', () => {
     renderHub('/settlements?history=true')
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
     expect(await screen.findByText('مفيش مبالغ مستلمة سابقًا مطابقة.'))
       .toBeInTheDocument()
@@ -546,7 +546,7 @@ describe('SettlementsHubPage', () => {
     })
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,450.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,450 ج.م'),
     ).toBeInTheDocument()
     expect(await screen.findByText('عرض التفاصيل')).toBeInTheDocument()
     expect(mockedGetCurrentCustodySummary).toHaveBeenCalledTimes(2)
@@ -559,7 +559,7 @@ describe('SettlementsHubPage', () => {
     renderHub()
 
     expect(
-      await screen.findByText('المبلغ المستحق للتسليم: 1,250.00 ج.م'),
+      await screen.findByText('المبلغ المستحق للتسليم: 1,250 ج.م'),
     ).toBeInTheDocument()
     expect(screen.getByText('أحمد محمد')).toBeInTheDocument()
     expect(mockedGetCurrentCustodySummary).toHaveBeenCalledWith(
@@ -657,7 +657,7 @@ describe('SettlementsHubPage', () => {
 
     expect(await screen.findByText('أحمد محمد')).toBeInTheDocument()
     const negativeTotal = screen
-      .getAllByText('-200.00 ج.م')
+      .getAllByText('-200 ج.م')
       .find((element) => element.getAttribute('data-custody-state') === 'negative')
 
     expect(negativeTotal).toHaveAttribute(
@@ -665,7 +665,7 @@ describe('SettlementsHubPage', () => {
       'negative',
     )
     expect(
-      screen.queryByText('المبلغ المستحق للتسليم: 200.00 ج.م'),
+      screen.queryByText('المبلغ المستحق للتسليم: 200 ج.م'),
     ).not.toBeInTheDocument()
     expect(
       screen.queryByText('صافي المبلغ المستحق حاليًا: 0 ج.م'),
@@ -768,6 +768,33 @@ describe('SettlementsHubPage', () => {
     expect(screen.queryByText('No unsettled transactions')).not.toBeInTheDocument()
   })
 
+  it('shows the same empty-custody state when the own preview is 200 with nothing unsettled', async () => {
+    mockedGetSettlementPreview.mockResolvedValueOnce({
+      club: 1,
+      collected_by: 1,
+      collected_by_name: 'أحمد علي',
+      is_self_preview: true,
+      can_approve: false,
+      approval_required: true,
+      period_start: '2026-08-16T10:00:00Z',
+      period_end: '2026-08-16T11:00:00Z',
+      transaction_count: 0,
+      total_amount: '0.00',
+      booking_payments: '0.00',
+      booking_refunds: '0.00',
+      net_amount: '0.00',
+      totals_by_payment_method: {},
+      transactions: [],
+    })
+
+    renderHub()
+
+    expect(
+      await screen.findByText('لا توجد مبالغ مستحقة للتسليم حاليًا'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('أحمد علي')).not.toBeInTheDocument()
+  })
+
   it('does not offer the signed-in manager as a custody review target', async () => {
     mockAuth('MANAGER', true)
     mockedListClubUsers.mockResolvedValueOnce({
@@ -826,7 +853,7 @@ describe('SettlementsHubPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'الإحصائيات الشهرية' }),
     ).toBeInTheDocument()
-    expect(await screen.findByText('5,250 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('5,250 ج.م')).toBeInTheDocument()
     expect(screen.getByText('42')).toBeInTheDocument()
     expect(mockedGetCourtMonthlyStatistics).toHaveBeenCalledWith(
       'nasr-club',

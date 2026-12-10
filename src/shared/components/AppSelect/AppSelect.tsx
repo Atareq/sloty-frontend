@@ -220,7 +220,7 @@ export function AppSelect({
     >
       {label ? (
         <span
-          className="mb-2 block text-xs font-bold text-[var(--sloty-text-muted)]"
+          className="mb-2 block text-sm font-bold text-[var(--sloty-text-primary)]"
           id={labelId}
         >
           {label}

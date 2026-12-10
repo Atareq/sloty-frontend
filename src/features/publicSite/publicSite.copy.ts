@@ -3,9 +3,9 @@
  *
  * Visible text and SEO metadata both read from here so headings, descriptions,
  * and structured data describe the same product. Claims must stay true to the
- * shipped product: players browse real Courts and view public availability,
- * then contact the court; they cannot self-book yet. See docs/seo.md and
- * docs/copy.md.
+ * shipped product: players browse real Courts and view public availability;
+ * on Courts whose owner turned player booking on, a signed-in player can send
+ * a booking request with a deposit proof. See docs/seo.md and docs/copy.md.
  */
 
 export const publicSiteIdentityCopy = {
@@ -15,7 +15,6 @@ export const publicSiteIdentityCopy = {
   /** English concept, rendered with `lang="en"`. */
   english:
     'Sloty is a platform for booking and managing football pitches and sports facilities in Egypt.',
-  footerTagline: 'منصة مصرية لحجز وإدارة ملاعب كرة القدم والمرافق الرياضية.',
 } as const
 
 export const publicSiteNavCopy = {
@@ -23,8 +22,6 @@ export const publicSiteNavCopy = {
   home: 'الرئيسية',
   about: 'عن سلوتي',
   login: 'تسجيل الدخول',
-  staffLogin: 'تسجيل الدخول لفريق العمل',
-  footerNavLabel: 'روابط سلوتي',
   breadcrumbLabel: 'مسار الصفحة',
 } as const
 
@@ -38,11 +35,8 @@ export const homePageCopy = {
   intro:
     'سلوتي (Sloty) منصة مصرية لحجز وإدارة الملاعب والمرافق الرياضية، تساعدك على معرفة مواعيد الملاعب المتاحة بسهولة.',
   courtsTitle: 'ملاعب كرة القدم',
-  courtsHint:
-    'اختر الملعب لتشاهد جدول مواعيده، ثم تواصل مع الملعب لتأكيد الحجز.',
-  aboutTitle: 'تعرّف على سلوتي',
-  aboutBody:
-    'من هي سلوتي، وكيف تساعد اللاعبين وأصحاب الملاعب وفريق العمل على تنظيم وحجز الملاعب بسهولة.',
+  /** Player-only notice linking to «طلباتي». */
+  pendingRequest: 'طلبك مستني رد الملعب',
 } as const
 
 /**

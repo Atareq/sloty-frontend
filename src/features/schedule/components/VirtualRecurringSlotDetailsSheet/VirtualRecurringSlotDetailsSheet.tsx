@@ -9,6 +9,7 @@ import {
 import { formatArabicDateWithWeekday } from '../../../../shared/utils/date'
 import { formatMoneyAmount } from '../../../../shared/utils/money'
 import { BookingDetailTimeRange } from '../../../bookings/components/BookingDetailTimeRange/BookingDetailTimeRange'
+import { formatEgyptLocalPhone } from '../../../publicSchedule/playerBooking.helpers'
 import type { ScheduleBooking } from '../../schedule.types'
 
 export interface VirtualRecurringSlotDetailsSheetProps {
@@ -70,7 +71,7 @@ export function VirtualRecurringSlotDetailsSheet({
                 className="mt-1 w-fit text-base font-bold text-[var(--sloty-text-primary)]"
                 dir="ltr"
               >
-                {context.customer_phone}
+                {formatEgyptLocalPhone(context.customer_phone)}
               </p>
             ) : null}
             {dateLabel ? (

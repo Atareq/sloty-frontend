@@ -62,14 +62,14 @@ describe('MonthlyCourtStatistics', () => {
       { signal: expect.any(AbortSignal) },
     )
 
-    expect(await screen.findByText('5,250 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('5,250 ج.م')).toBeInTheDocument()
     expect(screen.getByText('42')).toBeInTheDocument()
 
     expect(screen.getByText('إجمالي الدخل')).toBeInTheDocument()
     expect(screen.getByText('إجمالي الحجوزات')).toBeInTheDocument()
   })
 
-  it('renders legitimate zero values correctly (0 جنيه and 0)', async () => {
+  it('renders legitimate zero values correctly (0 ج.م and 0)', async () => {
     mockedApiRequest.mockResolvedValueOnce({
       month: '2026-09',
       total_income: '0.00',
@@ -84,7 +84,7 @@ describe('MonthlyCourtStatistics', () => {
       />,
     )
 
-    expect(await screen.findByText('0 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('0 ج.م')).toBeInTheDocument()
     expect(screen.getByText('0')).toBeInTheDocument()
 
     // Ensure legitimate zero is not replaced by falsy dashes or hidden
@@ -107,7 +107,7 @@ describe('MonthlyCourtStatistics', () => {
     ).toBeInTheDocument()
 
     // Never convert a failed request into fake zero statistics
-    expect(screen.queryByText('0 جنيه')).not.toBeInTheDocument()
+    expect(screen.queryByText('0 ج.م')).not.toBeInTheDocument()
     expect(screen.queryByText('0')).not.toBeInTheDocument()
     expect(screen.queryByText('إجمالي الدخل')).not.toBeInTheDocument()
     expect(screen.queryByText('إجمالي الحجوزات')).not.toBeInTheDocument()
@@ -149,7 +149,7 @@ describe('MonthlyCourtStatistics', () => {
       />,
     )
 
-    expect(await screen.findByText('5,000 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('5,000 ج.م')).toBeInTheDocument()
     expect(screen.getByText('25')).toBeInTheDocument()
     expect(screen.getByText('سبتمبر 2026')).toBeInTheDocument()
 
@@ -161,14 +161,14 @@ describe('MonthlyCourtStatistics', () => {
       'clubs/nasr-club/courts/3/monthly-statistics/?month=2026-10',
       { signal: expect.any(AbortSignal) },
     )
-    expect(await screen.findByText('7,200 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('7,200 ج.م')).toBeInTheDocument()
     expect(screen.getByText('36')).toBeInTheDocument()
     expect(screen.getByText('أكتوبر 2026')).toBeInTheDocument()
 
     // Navigate to previous month twice (back to September, then August)
     const prevButton = screen.getByRole('button', { name: 'الشهر السابق' })
     await user.click(prevButton) // returns to 2026-09 (instant from cache)
-    expect(await screen.findByText('5,000 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('5,000 ج.م')).toBeInTheDocument()
     expect(screen.getByText('سبتمبر 2026')).toBeInTheDocument()
 
     await user.click(prevButton) // goes to 2026-08
@@ -176,7 +176,7 @@ describe('MonthlyCourtStatistics', () => {
       'clubs/nasr-club/courts/3/monthly-statistics/?month=2026-08',
       { signal: expect.any(AbortSignal) },
     )
-    expect(await screen.findByText('3,100 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('3,100 ج.م')).toBeInTheDocument()
     expect(screen.getByText('18')).toBeInTheDocument()
     expect(screen.getByText('أغسطس 2026')).toBeInTheDocument()
   })
@@ -208,7 +208,7 @@ describe('MonthlyCourtStatistics', () => {
       />,
     )
 
-    expect(await screen.findByText('1,000 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('1,000 ج.م')).toBeInTheDocument()
     expect(screen.getByText('10')).toBeInTheDocument()
 
     // Switch to Court 2
@@ -225,7 +225,7 @@ describe('MonthlyCourtStatistics', () => {
       { signal: expect.any(AbortSignal) },
     )
 
-    expect(await screen.findByText('2,000 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('2,000 ج.م')).toBeInTheDocument()
     expect(screen.getByText('20')).toBeInTheDocument()
   })
 
@@ -251,7 +251,7 @@ describe('MonthlyCourtStatistics', () => {
     )
 
     // The component exclusively renders the backend-authoritative response
-    expect(await screen.findByText('9,999 جنيه')).toBeInTheDocument()
+    expect(await screen.findByText('9,999 ج.م')).toBeInTheDocument()
     expect(screen.getByText('77')).toBeInTheDocument()
   })
 
@@ -270,7 +270,7 @@ describe('MonthlyCourtStatistics', () => {
       />,
     )
 
-    await screen.findByText('4,500 جنيه')
+    await screen.findByText('4,500 ج.م')
 
     // Exactly two metric cards
     expect(screen.getByText('إجمالي الدخل')).toBeInTheDocument()

@@ -1,87 +1,89 @@
-import { useState } from 'react'
-import { CalendarDays, Clock3, MapPin } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { CalendarDays, ChevronDown, Clock3 } from 'lucide-react'
 import { AppButton } from '../../../shared/components/AppButton/AppButton'
 import { AppCard } from '../../../shared/components/AppCard/AppCard'
-import { formatArabicDateWithWeekday } from '../../../shared/utils/date'
+import { formatArabicCompactDay, formatDateInputValue } from '../../../shared/utils/date'
+import { getEgyptToday } from '../../publicSchedule/publicSchedule.helpers'
 import { formatTime12Hour } from '../../schedule/scheduleBoard.helpers'
 import { usePublicCourtDiscovery } from '../hooks/usePublicCourtDiscovery'
 import { courtDiscoveryCopy } from '../publicDiscovery.copy'
+import { getDiscoveryDayName } from '../publicDiscovery.helpers'
 import {
   MAX_DISCOVERY_SELECTED_TIMES,
-  type DiscoveryCourtOption,
   type PublicCourtSearchCriteria,
 } from '../publicDiscovery.types'
 import { DiscoveryCourtCard } from './DiscoveryCourtCard'
-import { DiscoveryCourtFilterSheet } from './DiscoveryCourtFilterSheet'
-import {
-  DiscoveryFilterSheet,
-  type DiscoveryFilterSheetMode,
-} from './DiscoveryFilterSheet'
-import { DiscoveryMatchedCourtCard } from './DiscoveryMatchedCourtCard'
+import { DiscoveryDayPanel } from './DiscoveryDayPanel'
+import { DiscoveryHourPanel } from './DiscoveryHourPanel'
 
 export interface DiscoveryCourtListProps {
   /** Id of the heading that names this list. */
   labelledBy: string
 }
 
-const browseGridClassName = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
-const matchedGridClassName = 'grid gap-4 lg:grid-cols-2'
+type OpenPanel = 'day' | 'hour' | null
 
-function formatSelectedTimesLabel(times: readonly string[]): string {
-  if (times.length === 0) {
-    return courtDiscoveryCopy.chooseTimes
-  }
-
-  return times.map((time) => formatTime12Hour(time)).join(' • ')
-}
-
-function getFilteredEmptyMessage(
-  activeSearch: PublicCourtSearchCriteria | null,
-  isTimeFilteredSearch: boolean,
-): string {
-  if (!activeSearch) {
-    return courtDiscoveryCopy.empty
-  }
-
-  const hasCourtFilter = activeSearch.courtId != null
-
-  if (isTimeFilteredSearch) {
-    return hasCourtFilter
-      ? courtDiscoveryCopy.emptyCourtDayAndTimes
-      : courtDiscoveryCopy.emptyDayAndTimes
-  }
-
-  if (activeSearch.date) {
-    return hasCourtFilter
-      ? courtDiscoveryCopy.emptyCourtDayOnly
-      : courtDiscoveryCopy.emptyDayOnly
-  }
-
+function getEmptyMessage(activeSearch: PublicCourtSearchCriteria | null): string {
+  if (!activeSearch) return courtDiscoveryCopy.empty
+  if (activeSearch.date && activeSearch.times.length > 0) return courtDiscoveryCopy.emptyDayAndTimes
+  if (activeSearch.date) return courtDiscoveryCopy.emptyDayOnly
+  if (activeSearch.playerBookingOnly) return courtDiscoveryCopy.emptyOnlineBooking
   return courtDiscoveryCopy.empty
 }
 
+function getResultsHeading(activeSearch: PublicCourtSearchCriteria | null): string | null {
+  if (!activeSearch) return null
+  if (activeSearch.date && activeSearch.times.length > 0) return courtDiscoveryCopy.matchingTimesHeading
+  if (activeSearch.date) return courtDiscoveryCopy.availableDayHeading
+  return courtDiscoveryCopy.onlineBookingHeading
+}
+
+interface FilterTriggerProps {
+  icon: ReactNode
+  label: string
+  value: ReactNode
+  isActive: boolean
+  isOpen: boolean
+  panelId: string
+  testId: string
+  onClick: () => void
+}
+
+function FilterTrigger({ icon, label, value, isActive, isOpen, panelId, testId, onClick }: FilterTriggerProps) {
+  return (
+    <button
+      aria-controls={panelId}
+      aria-expanded={isOpen}
+      className={[
+        'flex min-h-[52px] min-w-0 items-center gap-1.5 rounded-2xl border px-2.5 text-right transition sm:gap-2 sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sloty-primary)]/30',
+        isActive || isOpen
+          ? 'border-[var(--sloty-primary)] bg-[var(--sloty-soft-mint)] text-[var(--sloty-primary-dark)]'
+          : 'border-[var(--sloty-border)] bg-[var(--sloty-surface)] text-[var(--sloty-text-primary)] hover:border-[var(--sloty-primary)]/50',
+      ].join(' ')}
+      data-testid={testId}
+      onClick={onClick}
+      type="button"
+    >
+      {icon}
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-bold leading-4 text-[var(--sloty-text-muted)]">{label}</span>
+        <span className="block truncate text-sm font-black leading-5">{value}</span>
+      </span>
+      <ChevronDown
+        aria-hidden="true"
+        className={`h-4 w-4 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+      />
+    </button>
+  )
+}
+
 /**
- * Public Court discovery list with Phase 2/3/4/5 optional Court, Day, and up to
- * 5 Times filters, matching requested times display, and loading, error, empty,
- * and paged states.
- *
- * - Default browsing (`selectedCourt === null`, `selectedDate === null`, and
- *   `activeSearch === null`) preserves the Phase 1 unfiltered Court list
- *   (`DiscoveryCourtCard`).
- * - Searches without requested times (`Court-only`, `Day-only`, and `Court + Day`)
- *   render the simple Phase 1 `DiscoveryCourtCard` without `المواعيد المتاحة`.
- * - Searches with requested times (`Day + Times` and `Court + Day + Times`)
- *   render `DiscoveryMatchedCourtCard`, showing each Court's `matchingTimes`
- *   returned by Backend.
- * - There is no Search button: every Court, day, or time change (including
- *   each selector's `مسح الاختيار`) immediately sends a new Backend request.
- *   The hook aborts the previous request, so an older response can never
- *   overwrite newer results. Filters are cleared per selector, from each
- *   sheet's sticky `مسح الاختيار`; there is no clear-all action in the bar.
+ * Public Court list with three filters: day (7-day strip + calendar), up to 5
+ * hours (mini schedule board), and the «أونلاين بس» switch. Every change
+ * searches immediately; the hook drops stale responses. Hours need a day, so
+ * picking an hour first uses today.
  */
-export function DiscoveryCourtList({
-  labelledBy,
-}: DiscoveryCourtListProps) {
+export function DiscoveryCourtList({ labelledBy }: DiscoveryCourtListProps) {
   const {
     status,
     courts,
@@ -95,64 +97,20 @@ export function DiscoveryCourtList({
     clearSearch,
   } = usePublicCourtDiscovery()
 
-  const [selectedCourt, setSelectedCourt] =
-    useState<DiscoveryCourtOption | null>(null)
+  const today = useMemo(() => getEgyptToday(), [])
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [selectedTimes, setSelectedTimes] = useState<string[]>([])
-  const [sheetMode, setSheetMode] = useState<DiscoveryFilterSheetMode>(null)
-  const [isCourtSheetOpen, setIsCourtSheetOpen] = useState(false)
+  const [playerBookingOnly, setPlayerBookingOnly] = useState(false)
+  const [openPanel, setOpenPanel] = useState<OpenPanel>(null)
 
-  const isTimeFilteredSearch =
-    activeSearch !== null &&
-    Boolean(activeSearch.date) &&
-    activeSearch.times.length > 0
+  const dayPanelId = `${labelledBy}-day-panel`
+  const hourPanelId = `${labelledBy}-hour-panel`
+  const resultsHeadingId = `${labelledBy}-filtered-results`
+  const resultsHeading = getResultsHeading(activeSearch)
+  const hasFilters = selectedDate !== null || playerBookingOnly
 
-  const filteredHeadingId = `${labelledBy}-filtered-results`
-  const activeListLabelledBy =
-    activeSearch !== null ? filteredHeadingId : labelledBy
-
-  const filteredHeadingText =
-    activeSearch !== null
-      ? isTimeFilteredSearch
-        ? courtDiscoveryCopy.matchingTimesHeading
-        : activeSearch.date
-          ? courtDiscoveryCopy.availableDayHeading
-          : courtDiscoveryCopy.selectedCourtHeading
-      : null
-
-  const emptyMessage = getFilteredEmptyMessage(
-    activeSearch,
-    isTimeFilteredSearch,
-  )
-
-  function handleOpenCourtPicker(): void {
-    setIsCourtSheetOpen(true)
-  }
-
-  function handleOpenDayPicker(): void {
-    setSheetMode('day')
-  }
-
-  function handleOpenTimesPicker(): void {
-    if (!selectedDate) {
-      setSheetMode('day-then-times')
-      return
-    }
-
-    setSheetMode('times')
-  }
-
-  /**
-   * Applies a selection immediately: a Backend search while a Court or day is
-   * selected, otherwise the default Phase 1 browse. Times only travel with
-   * their day, so stale times from another date are never sent.
-   */
-  function applyFilters(
-    court: DiscoveryCourtOption | null,
-    date: string | null,
-    times: readonly string[],
-  ): void {
-    if (court === null && date === null) {
+  function applyFilters(date: string | null, times: readonly string[], onlineOnly: boolean): void {
+    if (date === null && !onlineOnly) {
       clearSearch()
       return
     }
@@ -160,51 +118,23 @@ export function DiscoveryCourtList({
     runSearch({
       date,
       times: date ? [...times] : [],
-      ...(court ? { courtId: court.courtId } : {}),
+      ...(onlineOnly ? { playerBookingOnly: true } : {}),
     })
   }
 
-  function handleSelectCourt(nextCourt: DiscoveryCourtOption): void {
-    if (selectedCourt?.key === nextCourt.key) {
-      return
-    }
-
-    setSelectedCourt(nextCourt)
-    applyFilters(nextCourt, selectedDate, selectedTimes)
+  function togglePanel(panel: Exclude<OpenPanel, null>): void {
+    setOpenPanel((current) => (current === panel ? null : panel))
   }
 
-  function handleClearCourt(): void {
-    if (selectedCourt === null) {
-      return
-    }
-
-    setSelectedCourt(null)
-    applyFilters(null, selectedDate, selectedTimes)
-  }
-
-  function handleSelectDate(nextDate: string): void {
-    if (selectedDate === nextDate) {
-      return
-    }
-
-    setSelectedDate(nextDate)
-    setSelectedTimes([])
-    applyFilters(selectedCourt, nextDate, [])
-  }
-
-  function handleClearDate(): void {
-    if (selectedDate === null) {
-      return
-    }
-
-    setSelectedDate(null)
-    setSelectedTimes([])
-    applyFilters(selectedCourt, null, [])
+  function handleSelectDate(date: string): void {
+    setOpenPanel(null)
+    if (date === selectedDate) return
+    setSelectedDate(date)
+    applyFilters(date, selectedTimes, playerBookingOnly)
   }
 
   function handleToggleTime(time: string): void {
     let nextTimes: string[]
-
     if (selectedTimes.includes(time)) {
       nextTimes = selectedTimes.filter((item) => item !== time)
     } else if (selectedTimes.length >= MAX_DISCOVERY_SELECTED_TIMES) {
@@ -213,123 +143,132 @@ export function DiscoveryCourtList({
       nextTimes = [...selectedTimes, time].sort()
     }
 
+    const date = selectedDate ?? formatDateInputValue(today)
+    setSelectedDate(date)
     setSelectedTimes(nextTimes)
-    applyFilters(selectedCourt, selectedDate, nextTimes)
+    applyFilters(date, nextTimes, playerBookingOnly)
   }
 
-  function handleClearTimes(): void {
-    if (selectedTimes.length === 0) {
-      return
-    }
+  function handleToggleOnline(): void {
+    const next = !playerBookingOnly
+    setPlayerBookingOnly(next)
+    applyFilters(selectedDate, selectedTimes, next)
+  }
 
+  function handleClearFilters(): void {
+    setSelectedDate(null)
     setSelectedTimes([])
-    applyFilters(selectedCourt, selectedDate, [])
+    setPlayerBookingOnly(false)
+    setOpenPanel(null)
+    clearSearch()
   }
+
+  const dayValue = selectedDate
+    ? `${getDiscoveryDayName(selectedDate, today)}${selectedDate > formatDateInputValue(today) ? ` ${formatArabicCompactDay(selectedDate).day}` : ''}`
+    : courtDiscoveryCopy.anyDay
+
+  const hourValue =
+    selectedTimes.length > 0 ? (
+      <span className="inline-flex items-center gap-1">
+        <bdi dir="ltr">{formatTime12Hour(selectedTimes[0])}</bdi>
+        {selectedTimes.length > 1 ? (
+          <bdi className="text-xs" dir="ltr">{`+${selectedTimes.length - 1}`}</bdi>
+        ) : null}
+      </span>
+    ) : (
+      courtDiscoveryCopy.anyHour
+    )
 
   return (
     <div className="space-y-4">
-      {/* Compact Phase 2/3/4/5 Filter Bar */}
-      <div
-        aria-label={courtDiscoveryCopy.filterGroupAriaLabel}
-        className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--sloty-border)] bg-[var(--sloty-surface)] p-2.5 shadow-sm sm:p-3"
-        data-testid="discovery-filter-bar"
-        role="group"
-      >
-        <button
-          aria-label={
-            selectedCourt
-              ? `${courtDiscoveryCopy.chooseCourt}: ${selectedCourt.courtName}`
-              : courtDiscoveryCopy.chooseCourt
-          }
-          className={[
-            'inline-flex max-w-full min-h-11 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sloty-primary)]/30',
-            selectedCourt
-              ? 'border-[var(--sloty-primary)] bg-[var(--sloty-soft-mint)] text-[var(--sloty-primary-dark)]'
-              : 'border-[var(--sloty-border)] bg-[var(--sloty-bg)] text-[var(--sloty-text-primary)] hover:border-[var(--sloty-primary)]/50 hover:bg-[var(--sloty-soft-mint)]/60',
-          ].join(' ')}
-          data-testid="discovery-court-trigger"
-          onClick={handleOpenCourtPicker}
-          type="button"
+      <div className="space-y-2 sm:max-w-2xl">
+        <div
+          aria-label={courtDiscoveryCopy.filterGroupAriaLabel}
+          className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2"
+          data-testid="discovery-filter-bar"
+          role="group"
         >
-          <MapPin
-            aria-hidden="true"
-            className="h-4 w-4 shrink-0 text-[var(--sloty-primary)]"
+          <FilterTrigger
+            icon={<CalendarDays aria-hidden="true" className="hidden h-4 w-4 shrink-0 text-[var(--sloty-primary)] sm:block" />}
+            isActive={selectedDate !== null}
+            isOpen={openPanel === 'day'}
+            label={courtDiscoveryCopy.dayLabel}
+            onClick={() => togglePanel('day')}
+            panelId={dayPanelId}
+            testId="discovery-day-trigger"
+            value={dayValue}
           />
-          <span className="max-w-[160px] truncate sm:max-w-[220px]">
-            {selectedCourt
-              ? selectedCourt.courtName
-              : courtDiscoveryCopy.chooseCourt}
-          </span>
-        </button>
-
-        <button
-          aria-label={
-            selectedDate
-              ? `${courtDiscoveryCopy.chooseDay}: ${formatArabicDateWithWeekday(selectedDate)}`
-              : courtDiscoveryCopy.chooseDay
-          }
-          className={[
-            'inline-flex max-w-full min-h-11 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sloty-primary)]/30',
-            selectedDate
-              ? 'border-[var(--sloty-primary)] bg-[var(--sloty-soft-mint)] text-[var(--sloty-primary-dark)]'
-              : 'border-[var(--sloty-border)] bg-[var(--sloty-bg)] text-[var(--sloty-text-primary)] hover:border-[var(--sloty-primary)]/50 hover:bg-[var(--sloty-soft-mint)]/60',
-          ].join(' ')}
-          data-testid="discovery-day-trigger"
-          onClick={handleOpenDayPicker}
-          type="button"
-        >
-          <CalendarDays
-            aria-hidden="true"
-            className="h-4 w-4 shrink-0 text-[var(--sloty-primary)]"
+          <FilterTrigger
+            icon={<Clock3 aria-hidden="true" className="hidden h-4 w-4 shrink-0 text-[var(--sloty-primary)] sm:block" />}
+            isActive={selectedTimes.length > 0}
+            isOpen={openPanel === 'hour'}
+            label={courtDiscoveryCopy.hourLabel}
+            onClick={() => togglePanel('hour')}
+            panelId={hourPanelId}
+            testId="discovery-times-trigger"
+            value={hourValue}
           />
-          <span className="truncate">
-            {selectedDate
-              ? formatArabicDateWithWeekday(selectedDate)
-              : courtDiscoveryCopy.chooseDay}
-          </span>
-        </button>
-
-        <button
-          aria-label={
-            selectedTimes.length > 0
-              ? `${courtDiscoveryCopy.chooseTimes}: ${formatSelectedTimesLabel(selectedTimes)}`
-              : courtDiscoveryCopy.chooseTimes
-          }
-          className={[
-            'inline-flex max-w-full min-h-11 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sloty-primary)]/30',
-            selectedTimes.length > 0
-              ? 'border-[var(--sloty-primary)] bg-[var(--sloty-soft-mint)] text-[var(--sloty-primary-dark)]'
-              : 'border-[var(--sloty-border)] bg-[var(--sloty-bg)] text-[var(--sloty-text-primary)] hover:border-[var(--sloty-primary)]/50 hover:bg-[var(--sloty-soft-mint)]/60',
-          ].join(' ')}
-          data-testid="discovery-times-trigger"
-          onClick={handleOpenTimesPicker}
-          type="button"
-        >
-          <Clock3
-            aria-hidden="true"
-            className="h-4 w-4 shrink-0 text-[var(--sloty-primary)]"
-          />
-          <span
-            className="max-w-[200px] truncate sm:max-w-[280px]"
-            dir={selectedTimes.length > 0 ? 'ltr' : undefined}
+          <button
+            aria-checked={playerBookingOnly}
+            className={[
+              'flex min-h-[52px] flex-col items-center justify-center gap-1 whitespace-nowrap rounded-2xl border px-2.5 text-[13px] font-black transition sm:flex-row sm:gap-2 sm:px-3 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sloty-primary)]/30',
+              playerBookingOnly
+                ? 'border-[var(--sloty-primary)] bg-[var(--sloty-soft-mint)] text-[var(--sloty-primary-dark)]'
+                : 'border-[var(--sloty-border)] bg-[var(--sloty-surface)] text-[var(--sloty-text-primary)]',
+            ].join(' ')}
+            data-testid="discovery-online-booking-toggle"
+            onClick={handleToggleOnline}
+            role="switch"
+            type="button"
           >
-            {formatSelectedTimesLabel(selectedTimes)}
-          </span>
-        </button>
+            {courtDiscoveryCopy.onlineBookingOnly}
+            <span
+              aria-hidden="true"
+              className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${playerBookingOnly ? 'bg-[var(--sloty-primary)]' : 'bg-slate-300'}`}
+            >
+              <span
+                className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${playerBookingOnly ? 'left-0.5' : 'left-[18px]'}`}
+              />
+            </span>
+          </button>
+        </div>
 
+        {openPanel === 'day' ? (
+          <DiscoveryDayPanel
+            id={dayPanelId}
+            onSelectDate={handleSelectDate}
+            selectedDate={selectedDate}
+            today={today}
+          />
+        ) : null}
+        {openPanel === 'hour' ? (
+          <DiscoveryHourPanel
+            id={hourPanelId}
+            onDone={() => setOpenPanel(null)}
+            onToggleTime={handleToggleTime}
+            selectedTimes={selectedTimes}
+          />
+        ) : null}
+
+        {hasFilters ? (
+          <div className="flex justify-end">
+            <button
+              className="min-h-10 px-1 text-sm font-bold text-[var(--sloty-primary)] underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sloty-primary)]/30"
+              onClick={handleClearFilters}
+              type="button"
+            >
+              {courtDiscoveryCopy.clearFilters}
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      {/* Filtered Results Heading */}
-      {filteredHeadingText ? (
-        <h3
-          className="text-base font-black text-[var(--sloty-text-primary)]"
-          id={filteredHeadingId}
-        >
-          {filteredHeadingText}
+      {resultsHeading ? (
+        <h3 className="text-base font-black text-[var(--sloty-text-primary)]" id={resultsHeadingId}>
+          {resultsHeading}
         </h3>
       ) : null}
 
-      {/* Results Area */}
       {status === 'loading' ? (
         <AppCard aria-busy="true">
           <p className="text-sm text-[var(--sloty-text-muted)]" role="status">
@@ -338,40 +277,24 @@ export function DiscoveryCourtList({
         </AppCard>
       ) : status === 'error' ? (
         <AppCard className="flex flex-col gap-3" role="alert">
-          <p className="text-sm font-semibold text-[var(--sloty-danger)]">
-            {courtDiscoveryCopy.error}
-          </p>
+          <p className="text-sm font-semibold text-[var(--sloty-danger)]">{courtDiscoveryCopy.error}</p>
           <AppButton className="sm:w-fit" onClick={retry}>
             {courtDiscoveryCopy.retry}
           </AppButton>
         </AppCard>
       ) : courts.length === 0 ? (
         <AppCard>
-          <p className="text-sm text-[var(--sloty-text-muted)]">
-            {emptyMessage}
-          </p>
+          <p className="text-sm text-[var(--sloty-text-muted)]">{getEmptyMessage(activeSearch)}</p>
         </AppCard>
       ) : (
         <div className="space-y-4">
           <ul
-            aria-labelledby={activeListLabelledBy}
-            className={
-              isTimeFilteredSearch ? matchedGridClassName : browseGridClassName
-            }
+            aria-labelledby={resultsHeading ? resultsHeadingId : labelledBy}
+            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
           >
             {courts.map((court) => (
               <li key={court.key}>
-                {isTimeFilteredSearch ? (
-                  <DiscoveryMatchedCourtCard
-                    court={court}
-                    handoffDate={activeSearch?.date ?? null}
-                  />
-                ) : (
-                  <DiscoveryCourtCard
-                    court={court}
-                    handoffDate={activeSearch?.date ?? null}
-                  />
-                )}
+                <DiscoveryCourtCard court={court} handoffDate={activeSearch?.date ?? null} />
               </li>
             ))}
           </ul>
@@ -383,34 +306,12 @@ export function DiscoveryCourtList({
                 </p>
               ) : null}
               <AppButton disabled={isLoadingMore} onClick={loadMore} variant="secondary">
-                {isLoadingMore
-                  ? courtDiscoveryCopy.loadingMore
-                  : courtDiscoveryCopy.loadMore}
+                {isLoadingMore ? courtDiscoveryCopy.loadingMore : courtDiscoveryCopy.loadMore}
               </AppButton>
             </div>
           ) : null}
         </div>
       )}
-
-      <DiscoveryCourtFilterSheet
-        isOpen={isCourtSheetOpen}
-        onClearCourt={handleClearCourt}
-        onClose={() => setIsCourtSheetOpen(false)}
-        onSelectCourt={handleSelectCourt}
-        selectedCourt={selectedCourt}
-      />
-
-      <DiscoveryFilterSheet
-        mode={sheetMode}
-        onClearDate={handleClearDate}
-        onClearTimes={handleClearTimes}
-        onClose={() => setSheetMode(null)}
-        onSelectDate={handleSelectDate}
-        onSwitchMode={setSheetMode}
-        onToggleTime={handleToggleTime}
-        selectedDate={selectedDate}
-        selectedTimes={selectedTimes}
-      />
     </div>
   )
 }

@@ -262,7 +262,7 @@ describe('TransactionsListPage', () => {
 
     renderTransactionsPage()
 
-    expect(await screen.findByText(/150\.00 ج\.م/)).toBeInTheDocument()
+    expect(await screen.findByText(/150 ج\.م/)).toBeInTheDocument()
     expect(screen.getByText('تحصيل')).toBeInTheDocument()
     expect(screen.getByText(/محفظة إلكترونية/)).toBeInTheDocument()
     expect(screen.getByText('ملعب النجوم')).toBeInTheDocument()
@@ -385,7 +385,7 @@ describe('TransactionsListPage', () => {
     renderTransactionsPage()
 
     expect(await screen.findByText('استرداد')).toBeInTheDocument()
-    expect(screen.getByText(/-250\.00 ج\.م/)).toBeInTheDocument()
+    expect(screen.getByText(/-250 ج\.م/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'إلغاء التحصيل' })).toBeInTheDocument()
   })
 
@@ -465,7 +465,7 @@ describe('TransactionsListPage', () => {
     )
     renderTransactionsPage()
 
-    await screen.findByText('150.00 ج.م · نقدي')
+    await screen.findByText('150 ج.م · نقدي')
     expect(
       screen.queryByRole('button', { name: 'إلغاء التحصيل' }),
     ).not.toBeInTheDocument()
@@ -541,7 +541,7 @@ describe('TransactionsListPage', () => {
 
     renderTransactionsPage()
 
-    expect(await screen.findByText(/175\.00 ج\.م/)).toBeInTheDocument()
+    expect(await screen.findByText(/175 ج\.م/)).toBeInTheDocument()
     expect(screen.getByText('بدون إنترنت', { exact: false })).toBeInTheDocument()
     expect(screen.getByText('BANK-50')).toBeInTheDocument()
     expect(mockedListTransactions).not.toHaveBeenCalled()
@@ -581,7 +581,7 @@ describe('TransactionsListPage', () => {
 
     renderTransactionsPage('/transactions?date_from=2026-07-14&date_to=2026-07-20')
 
-    expect(await screen.findByText(/225\.00 ج\.م/)).toBeInTheDocument()
+    expect(await screen.findByText(/225 ج\.م/)).toBeInTheDocument()
     expect(
       screen.getByText('تعذر تحديث البيانات حاليًا. يتم عرض آخر نسخة محفوظة.'),
     ).toBeInTheDocument()
@@ -698,7 +698,7 @@ describe('TransactionsListPage', () => {
 
     renderTransactionsPage()
 
-    expect(await screen.findByText(/100\.00 ج\.م/)).toBeInTheDocument()
+    expect(await screen.findByText(/100 ج\.م/)).toBeInTheDocument()
     await expandQuickShortcuts(user)
     await user.click(screen.getByRole('button', { name: 'فلترة المعاملات المالية' }))
     await chooseAppSelectOption(
@@ -710,9 +710,9 @@ describe('TransactionsListPage', () => {
     await user.click(screen.getByRole('button', { name: 'تطبيق الفلاتر' }))
 
     await waitFor(() => {
-      expect(screen.queryByText(/100\.00 ج\.م/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/100 ج\.م/)).not.toBeInTheDocument()
     })
-    expect(screen.getByText(/200\.00 ج\.م/)).toBeInTheDocument()
+    expect(screen.getByText(/200 ج\.م/)).toBeInTheDocument()
     expect(mockedListTransactions).not.toHaveBeenCalled()
   })
 
@@ -742,7 +742,7 @@ describe('TransactionsListPage', () => {
     expect(
       await screen.findByText('البيانات للفترة دي محتاجة إنترنت علشان تتعرض.'),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/100\.00 ج\.م/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/100 ج\.م/)).not.toBeInTheDocument()
     expect(mockedListTransactions).not.toHaveBeenCalled()
   })
 
@@ -780,15 +780,15 @@ describe('TransactionsListPage', () => {
 
     renderTransactionsPage()
 
-    expect(await screen.findByText(/100\.00 ج\.م/)).toBeInTheDocument()
+    expect(await screen.findByText(/100 ج\.م/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'ترتيب المعاملات: الأحدث أولاً' }))
 
     await waitFor(() => {
       const amounts = screen
-        .getAllByText(/\d+\.00 ج\.م/)
+        .getAllByText(/\d+ ج\.م/)
         .map((node) => node.textContent)
-      expect(amounts[0]).toContain('200.00')
-      expect(amounts[1]).toContain('100.00')
+      expect(amounts[0]).toContain('200 ج.م')
+      expect(amounts[1]).toContain('100 ج.م')
     })
     expect(mockedListTransactions).not.toHaveBeenCalled()
   })

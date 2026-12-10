@@ -2,6 +2,9 @@
 
 This document defines the visual design system, interaction patterns, and reusable component standards for the Sloty frontend.
 
+> [!IMPORTANT]
+> The mandatory **UX Rules** (main button position, labels, error wording, scroll preservation, progress in multi-step flows, single selection color, destructive-action separation, disabled-button explanations, simple Egyptian Arabic) live in root [`DESIGN.md`](../DESIGN.md). Every UI change must satisfy them.
+
 ---
 
 ## 1. Core Design Principle: KEEP IT UNITED
@@ -37,8 +40,9 @@ same behavior → same shared component
 
 Sloty's canonical palette uses a distinct green brand identity:
 
-- **Primary Green:** `#22C55E` (`var(--sloty-primary)`)
-- **Primary Dark / Surfaces:** `#15803D` / `#166534` (`var(--sloty-primary-dark)`)
+- **Primary Green:** `#0B6B3A` (`var(--sloty-primary)`); also the single selection color (see `DESIGN.md` Rule 6)
+- **Primary Dark:** `#064E3B` (`var(--sloty-primary-dark)`)
+- **Available slot border:** `#22C55E`
 - **Green Surface Button:** `.sloty-green-surface-button` (used for active selection, confirmed states, primary CTA)
 - **Backgrounds:**
   - Page Background: `var(--sloty-bg)` (`#F8FAFC`)
@@ -80,6 +84,29 @@ Sloty's canonical palette uses a distinct green brand identity:
 
 ### AppSuccessNotice (`src/shared/components/AppSuccessNotice/AppSuccessNotice.tsx`)
 - Standard non-intrusive floating feedback banner for successful actions (e.g. "تم تسجيل الدفعة بنجاح").
+
+### AppCollapsibleSection (`src/shared/components/AppCollapsibleSection/AppCollapsibleSection.tsx`)
+- Settings card that shows only its title until opened. The whole header (title + chevron) is one button with `aria-expanded`; the content stays mounted while closed (`hidden`), so unsaved edits survive closing and reopening.
+- Amber dot = unsaved changes inside; red dot + red title = something inside needs fixing.
+
+### CourtSurfaceChip (`src/shared/components/CourtSurfaceChip/CourtSurfaceChip.tsx`)
+- Small mint pill with a sprout icon for the Court grass type (`نجيلة طبيعية` / `نجيلة صناعي`). Labels and the parser live in `src/shared/court/courtSurface.ts`; an unknown or blank value renders nothing.
+
+### CourtSizeChip (`src/shared/components/CourtSizeChip/CourtSizeChip.tsx`)
+- The same mint pill with a people icon for the Court size (`خماسي` / `سداسي` / `سباعي`). It takes the label from `getCourtSizeLabel()` in `src/shared/court/courtSize.ts`, which is also the source of the court-settings size options. On discovery cards it sits before `CourtSurfaceChip` in one wrapping row.
+
+### Court image placeholder (`src/features/publicDiscovery/components/CourtImagePlaceholder.tsx`)
+- A Court without a picture (or with a broken one) shows the Sloty green field surface with a white `Sloty` wordmark, decorative (`aria-hidden`). Never a stock photo or invented URL.
+
+### Money
+- `formatMoneyAmount()` (`src/shared/utils/money.ts`) adds `ج.م` by default. Use that one suffix everywhere; never write `جنيه` next to an amount.
+
+### Settings save pattern (court settings)
+- `/settings/courts/:courtId` is three `AppCollapsibleSection`s, closed by default: `بيانات الملعب` (picture, name, Club address, `خماسي`/`سداسي`/`سباعي`, `نوع النجيلة`, description), `مواعيد العمل والأسعار` (embedded `CourtWorkingHoursSection`), `الحجز والدفع` (deposit, hold, refund days, digital reference, player booking switch, receiving numbers).
+- Every edit is a local draft. One floating save pill (fixed, top-left, level with the back icon below the header so it never covers the title; pinned to the very corner once that row scrolls away) appears only while something changed. There are no other save buttons on the page, including inside the hours editor and the payment-method sheet (`تمام` only updates the draft).
+- Beside it (RTL: to its right; «حفظ» keeps the corner), an orange «تراجع» pill (`RotateCcw`, `--sloty-hold` with dark amber text, aria `تراجع عن كل التعديلات`) shows while something changed. One press puts every section back to the last loaded/saved values (Court draft, Club address, picked picture, receiving numbers, and the hours editor via `CourtWorkingHoursSectionHandle.discard()`), clears errors, and sends nothing. No confirmation.
+- One press saves through the existing endpoints in order: working hours / Court PATCH (Court first only when the deposit goes down, because Backend keeps the deposit at or below the cheapest hour), Club PATCH for the address, primary image upload, payment-method create/deactivate, then a reload of the methods. Failed parts stay unsaved and their section turns red with the Backend message; succeeded parts are kept. `beforeunload` warns while there are unsaved changes.
+- Back is an icon-only link (`ArrowRight`, aria `رجوع للملاعب`) at the RTL start of the page.
 
 ---
 

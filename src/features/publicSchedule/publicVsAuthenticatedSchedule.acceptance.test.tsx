@@ -245,7 +245,7 @@ describe('Public vs Authenticated Schedule Independent Acceptance', () => {
     const loginButton = await screen.findByTestId('public-schedule-login-button')
     expect(loginButton).toBeInTheDocument()
     expect(loginButton).toHaveClass('w-11')
-    expect(loginButton).toHaveAttribute('aria-label', 'تسجيل الدخول لفريق العمل')
+    expect(loginButton).toHaveAttribute('aria-label', 'تسجيل الدخول')
     expect(loginButton.querySelector('span.hidden.sm\\:inline')).toHaveTextContent('تسجيل الدخول')
 
     const shareButton = screen.getByRole('button', { name: 'مشاركة الجدول' })

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { ScheduleBooking } from '../../schedule.types'
 import { VirtualRecurringSlotDetailsSheet } from './VirtualRecurringSlotDetailsSheet'
+import { byTextContent } from '../../../../test/textContent'
 
 const virtualSlot: ScheduleBooking = {
   id: 'slot-recurring',
@@ -38,8 +39,8 @@ describe('VirtualRecurringSlotDetailsSheet', () => {
     expect(screen.getByRole('dialog', { name: 'تفاصيل المعاد' }))
       .toBeInTheDocument()
     expect(screen.getByText('أحمد محمد')).toBeInTheDocument()
-    expect(screen.getByText('+201012345678')).toBeInTheDocument()
-    expect(screen.getByText('09:00 PM - 08:00 PM')).toHaveAttribute(
+    expect(screen.getByText('0101 234 5678')).toBeInTheDocument()
+    expect(screen.getByText(byTextContent('9:00 م - 8:00 م'))).toHaveAttribute(
       'dir',
       'ltr',
     )
@@ -85,7 +86,7 @@ describe('VirtualRecurringSlotDetailsSheet', () => {
       />,
     )
 
-    expect(screen.getByText('01:00 PM - 12:00 PM')).toHaveAttribute(
+    expect(screen.getByText(byTextContent('1:00 م - 12:00 م'))).toHaveAttribute(
       'dir',
       'ltr',
     )

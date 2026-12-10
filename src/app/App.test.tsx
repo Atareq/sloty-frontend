@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearAuthTokens } from '../core/auth/authStorage'
@@ -205,32 +205,21 @@ describe('App', () => {
     expect(canonical()).toEqual([])
   })
 
-  it('navigates from /login to the Public Courts Home (/) when المتابعة كزائر is clicked without creating auth state', async () => {
-    const user = userEvent.setup()
+  it('«المتابعة كزائر» on /login opens the Public Courts Home at /', async () => {
     render(<App />)
 
     await navigate('/login')
 
     expect(
-      await screen.findByText('مش من فريق العمل في الملعب؟'),
+      await screen.findByRole('button', { name: 'اعمل حساب' }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByText('تقدر تدخل كزائر وتشوف المواعيد المتاحة فقط.'),
-    ).toBeInTheDocument()
-    const guestButton = screen.getByRole('button', {
-      name: 'المتابعة كزائر',
-    })
-    await user.click(guestButton)
+    fireEvent.click(screen.getByRole('button', { name: 'المتابعة كزائر' }))
 
-    expect(router.state.location.pathname).toBe('/')
     expect(
       await screen.findByRole('heading', {
         level: 1,
         name: 'سلوتي لحجز ملاعب كرة القدم',
       }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'ملاعب كرة القدم' }),
     ).toBeInTheDocument()
     expect(robots()).toEqual(['index, follow'])
     expect(canonical()).toEqual(['https://sloty.baronlearning.com/'])

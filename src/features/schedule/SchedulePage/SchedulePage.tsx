@@ -122,6 +122,8 @@ import {
 } from '../../../offline/schedule/scheduleSyncWindow'
 import { getScheduleFreshnessLabel } from '../../../offline/schedule/scheduleFreshness'
 import { createBookingRequestClientRequestId } from '../../../offline/bookings/bookingRequestPersistence'
+import { PendingPlayerRequestsBanner } from '../../playerRequests/components/PendingPlayerRequestsBanner'
+import { appRoutes } from '../../../shared/navigation/appRoutes'
 
 const BOOKING_CANCELLATION_TIME_PASSED = 'BOOKING_CANCELLATION_TIME_PASSED'
 const FIRST_PAYMENT_BELOW_MINIMUM_DEPOSIT = 'FIRST_PAYMENT_BELOW_MINIMUM_DEPOSIT'
@@ -2048,6 +2050,12 @@ export function SchedulePage() {
       return
     }
 
+    // A player's request is decided on «طلبات اللاعبين», not with HOLD actions.
+    if (slot.booking?.payment_review_status === 'PENDING') {
+      navigate(appRoutes.playerRequest(slot.booking.id))
+      return
+    }
+
     if (slot.booking) {
       setSelectedSlot(slot)
       setHoldBooking(slot.status === 'hold' ? slot.booking : null)
@@ -2139,6 +2147,7 @@ export function SchedulePage() {
       ) : null}
 
       <div className="space-y-4 md:space-y-6">
+        <PendingPlayerRequestsBanner />
         <section
           className="space-y-4 rounded-2xl border border-[var(--sloty-border)] bg-[var(--sloty-surface)] p-4 shadow-[var(--sloty-shadow)] md:px-5"
           ref={daySectionRef}
@@ -2172,7 +2181,7 @@ export function SchedulePage() {
           ref={slotsSectionRef}
         >
           <h2 className="text-lg font-extrabold text-[var(--sloty-text-primary)]">
-            اختار المعاد
+            اختار الميعاد
           </h2>
           {freshness ? (
             <div

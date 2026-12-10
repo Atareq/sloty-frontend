@@ -1,3 +1,6 @@
+import { APP_DISPLAY_LOCALE } from '../../shared/utils/locale'
+import { formatTime12Hour } from '../schedule/scheduleBoard.helpers'
+
 const BOOKING_DETAIL_TIME_ZONE = 'Africa/Cairo'
 
 export interface BookingDetailTimePresentation {
@@ -11,7 +14,7 @@ export interface BookingDetailDateTimeRange {
   end: BookingDetailTimePresentation
 }
 
-const bookingDetailDateFormatter = new Intl.DateTimeFormat('ar-EG', {
+const bookingDetailDateFormatter = new Intl.DateTimeFormat(APP_DISPLAY_LOCALE, {
   day: 'numeric',
   month: 'long',
   timeZone: BOOKING_DETAIL_TIME_ZONE,
@@ -52,12 +55,9 @@ export function formatBookingDetailTime(
 
   const hour = Number(match[1])
   const minute = match[2]
-  const displayHour = hour % 12 || 12
-  const period = hour < 12 ? 'AM' : 'PM'
-  const value = `${String(displayHour).padStart(2, '0')}:${minute} ${period}`
 
   return {
-    value,
+    value: formatTime12Hour(displayedTime),
     clarification:
       options.includeClarification !== false && minute === '00'
         ? hour === 0

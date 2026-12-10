@@ -12,20 +12,20 @@ import { isRunningStandalone } from '../pwa/pwaInstall'
  * crawlers) get the public homepage. Everyone else keeps the existing
  * role-aware `AuthLandingRedirect`: signed-in users, session hydration and
  * session errors, and installed-PWA launches (`start_url: '/'`), which still
- * go straight to `/login` when signed out. The one standalone exception is an
- * explicit «المتابعة كزائر» from Login (`guestHomeEntryState`), which must
- * reach the public homepage instead of looping back to `/login`.
+ * go straight to `/login` when signed out, unless they tapped «المتابعة كزائر».
+ *
+ * Logged-in players (profile_role PLAYER) are customers, not staff: they always
+ * get the public homepage (court discovery), never the staff landing.
  */
 export function HomeRoute() {
-  const { isAuthenticated, isLoadingSession } = useAuth()
-  const location = useLocation()
-  const isGuestHomeEntry = isGuestHomeEntryState(location.state)
+  const { isAuthenticated, isLoadingSession, isPlayer } = useAuth()
+  const isGuestEntry = isGuestHomeEntryState(useLocation().state)
 
-  if (
-    !isAuthenticated &&
-    !isLoadingSession &&
-    (isGuestHomeEntry || !isRunningStandalone())
-  ) {
+  if (isPlayer) {
+    return <PublicHomePage />
+  }
+
+  if (!isAuthenticated && !isLoadingSession && (isGuestEntry || !isRunningStandalone())) {
     return <PublicHomePage />
   }
 

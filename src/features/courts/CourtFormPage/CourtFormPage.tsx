@@ -17,7 +17,7 @@ import { AppCard } from '../../../shared/components/AppCard/AppCard'
 import { AppSelect } from '../../../shared/components/AppSelect/AppSelect'
 import { PageActions } from '../../../shared/components/PageActions/PageActions'
 import { SlotyPhoneNumberInput } from '../../../shared/components/PhoneNumberInput/PhoneNumberInput'
-import { settingsCopy } from '../../../shared/copy/appCopy'
+import { courtSettingsCopy, settingsCopy } from '../../../shared/copy/appCopy'
 import { getPhoneValidationMessage } from '../../../shared/copy/phoneValidation'
 import { validatePhoneNumber } from '../../../shared/validation/phone'
 import { getClub, updateClub } from '../../clubs/clubsApi'
@@ -31,6 +31,7 @@ import {
   updateCourt,
 } from '../courtsApi'
 import type { CourtImage, CourtPayload } from '../courts.types'
+import { stripZeroDecimals } from '../../../shared/utils/money'
 
 type SportType =
   | 'FOOTBALL'
@@ -66,7 +67,7 @@ type CourtFormState = {
   is_active: boolean
   requires_digital_payment_reference: boolean
   internal_hold_expiry_hours: string
-  notes: string
+  description: string
 }
 
 const initialFormState: CourtFormState = {
@@ -78,7 +79,7 @@ const initialFormState: CourtFormState = {
   is_active: true,
   requires_digital_payment_reference: false,
   internal_hold_expiry_hours: '12',
-  notes: '',
+  description: '',
 }
 
 const slotDurationOptions = [
@@ -160,7 +161,7 @@ function buildPayload(formState: CourtFormState): CourtPayload {
     requires_digital_payment_reference:
       formState.requires_digital_payment_reference,
     internal_hold_expiry_hours: Number(formState.internal_hold_expiry_hours),
-    notes: optionalText(formState.notes),
+    description: optionalText(formState.description),
   }
 }
 
@@ -297,7 +298,7 @@ export function CourtFormPage() {
           setFormState({
             name: court.name,
             sport_type: toSportType(court.sport_type),
-            minimum_deposit: String(court.minimum_deposit),
+            minimum_deposit: stripZeroDecimals(String(court.minimum_deposit)),
             cancellation_refund_notice_days:
               court.cancellation_refund_notice_days === null
                 ? ''
@@ -307,7 +308,7 @@ export function CourtFormPage() {
             requires_digital_payment_reference:
               court.requires_digital_payment_reference,
             internal_hold_expiry_hours: String(court.internal_hold_expiry_hours),
-            notes: court.notes ?? '',
+            description: court.description ?? '',
           })
         }
       } catch (error) {
@@ -737,11 +738,11 @@ export function CourtFormPage() {
             </label>
 
             <label className="space-y-2 text-sm font-semibold lg:col-span-2">
-              <span>ملاحظات</span>
+              <span>{courtSettingsCopy.description}</span>
               <textarea
                 className={textareaClass}
-                onChange={(event) => updateField('notes', event.target.value)}
-                value={formState.notes}
+                onChange={(event) => updateField('description', event.target.value)}
+                value={formState.description}
               />
             </label>
 

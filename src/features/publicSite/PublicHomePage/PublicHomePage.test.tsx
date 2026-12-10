@@ -47,6 +47,7 @@ describe('PublicHomePage (public discovery)', () => {
           addressLabel: 'شارع عباس العقاد، القاهرة',
           imageUrl: null,
           matchingTimes: [],
+          acceptsPlayerBooking: false,
         },
       ],
       totalCount: 1,
@@ -65,12 +66,12 @@ describe('PublicHomePage (public discovery)', () => {
       name: 'ملاعب كرة القدم',
     })
     const courtLink = await screen.findByRole('link', { name: 'Testing Main Court' })
-    const aboutHeading = screen.getByRole('heading', { level: 2, name: 'تعرّف على سلوتي' })
+    const aboutLink = screen.getByRole('link', { name: 'عن سلوتي' })
 
     expect(precedes(h1, intro)).toBe(true)
-    expect(precedes(intro, courtsHeading)).toBe(true)
+    expect(precedes(intro, aboutLink)).toBe(true)
+    expect(precedes(aboutLink, courtsHeading)).toBe(true)
     expect(precedes(courtsHeading, courtLink)).toBe(true)
-    expect(precedes(courtLink, aboutHeading)).toBe(true)
   })
 
   it('loads real Courts from the public discovery API', async () => {
@@ -102,7 +103,6 @@ describe('PublicHomePage (public discovery)', () => {
     for (const term of ['Sloty', 'سلوتي', 'ملاعب كرة القدم', 'مواعيد الملاعب المتاحة']) {
       expect(text).toContain(term)
     }
-    expect(text).toContain('تواصل مع الملعب لتأكيد الحجز')
     expect(text).not.toContain('احجز بنفسك')
     expect(screen.queryByRole('heading', { name: 'نظام متكامل لأصحاب الملاعب وفريق العمل' }))
       .not.toBeInTheDocument()
@@ -135,24 +135,16 @@ describe('PublicHomePage (public discovery)', () => {
     expect(screen.getByText('صفحة تسجيل الدخول')).toBeInTheDocument()
   })
 
-  it('exposes footer navigation between public pages with the current page marked', () => {
+  it('ends with the Courts: no footer and no closing About card', async () => {
     renderPublicSite()
 
-    const footerNav = screen.getByRole('navigation', { name: 'روابط سلوتي' })
-    expect(within(footerNav).getByRole('link', { name: 'الرئيسية' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
-    expect(within(footerNav).getByRole('link', { name: 'عن سلوتي' })).toHaveAttribute(
-      'href',
-      '/about/',
-    )
-    expect(
-      within(footerNav).getByRole('link', { name: 'تسجيل الدخول لفريق العمل' }),
-    ).toHaveAttribute('rel', 'nofollow')
+    await screen.findByRole('link', { name: 'Testing Main Court' })
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'تعرّف على سلوتي' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'عن سلوتي' })).toHaveLength(1)
   })
 
-  it('has no staff login card in the page content; staff login stays in the header and footer only', () => {
+  it('has no staff login card in the page content; staff login stays in the header only', () => {
     renderPublicSite()
 
     const main = screen.getByRole('main')
